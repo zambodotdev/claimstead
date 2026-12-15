@@ -7,7 +7,7 @@
     <meta name="color-scheme" content="light" />
     <link rel="icon" href="data:," />
     <title>Claimstead, Denied Airbnb Claim &amp; Review Removal Help</title>
-    <meta name="description" content="Denied Airbnb claim or review you can't remove? We draft, you submit from your own account, we never ask for your password. Packet $99 plus 30%, or $299 flat." />
+    <meta name="description" content="Denied Airbnb claim or review you can't remove? We draft, you submit from your own account, we never ask for your password. Claim Packet $299 flat, and whatever comes back is 100% yours." />
     <link rel="canonical" href="https://claimstead.org/start/" />
     <meta property="og:title" content="Claimstead, Denied Airbnb Claim & Review Removal Help" />
     <meta property="og:description" content="Denied isn't final. The clock is." />
@@ -18,7 +18,7 @@
     <meta name="twitter:card" content="summary_large_image" />
     <link href="../fonts/fonts.css" rel="stylesheet" />
     <script type="application/ld+json">
-    {"@context":"https://schema.org","@type":"Service","name":"Claimstead","url":"https://claimstead.org/","serviceType":"Short-term rental dispute support","areaServed":"United States","provider":{"@type":"Organization","name":"Claimstead","url":"https://claimstead.org/"},"description":"Claimstead is a done-for-you dispute desk for short-term rental hosts: it drafts Airbnb and Vrbo damage-claim escalation packets and retaliatory-review removal packets that the host submits from their own account. We draft, you submit from your own account, we never ask for your password.","offers":[{"@type":"Offer","name":"Retaliatory Review Removal","price":"49","priceCurrency":"USD","description":"For a review left because you charged the guest or enforced your rules. You pay the success part only if it comes off."},{"@type":"Offer","name":"Claim Packet, Denied-Claim Escalation","price":"99","priceCurrency":"USD","description":"For a claim Airbnb already denied or underpaid. Start at $99 plus 30% of what is recovered, capped at $1,500 all-in, or pay one flat $299 instead. We rebuild it as a proper escalation, your denial answered point by point, your evidence in order, and you submit it from your own account."},{"@type":"Offer","name":"Pro","price":"97","priceCurrency":"USD","description":"Deadline watching and warnings for hosts who file their own claims. One price covers every listing you run."},{"@type":"Offer","name":"Elite, Portfolio, via Co-Host","price":"997","priceCurrency":"USD","description":"Dispute work across a portfolio, delivered through the host's full-access Airbnb co-host invite. Nothing is filed without your approval."}]}
+    {"@context":"https://schema.org","@type":"Service","name":"Claimstead","url":"https://claimstead.org/","serviceType":"Short-term rental dispute support","areaServed":"United States","provider":{"@type":"Organization","name":"Claimstead","url":"https://claimstead.org/"},"description":"Claimstead is a done-for-you dispute desk for short-term rental hosts: it drafts Airbnb and Vrbo damage-claim escalation packets and retaliatory-review removal packets that the host submits from their own account. We draft, you submit from your own account, we never ask for your password.","offers":[{"@type":"Offer","name":"Retaliatory Review Removal","price":"49","priceCurrency":"USD","description":"For a review left because you charged the guest or enforced your rules. You pay the success part only if it comes off."},{"@type":"Offer","name":"Claim Packet, Denied-Claim Escalation","price":"299","priceCurrency":"USD","description":"For a claim Airbnb already denied or underpaid. $299 flat. Whatever money comes back is 100% yours. We never take a cut of your recovery. We rebuild it as a proper escalation, your denial answered point by point, your evidence in order, and you submit it from your own account."},{"@type":"Offer","name":"Pro","price":"97","priceCurrency":"USD","description":"Deadline watching and warnings for hosts who file their own claims. One price covers every listing you run."},{"@type":"Offer","name":"Elite, Portfolio, via Co-Host","price":"997","priceCurrency":"USD","description":"Dispute work across a portfolio, delivered through the host's full-access Airbnb co-host invite. Nothing is filed without your approval."}]}
     </script>
     <style>
       /* Claimstead design system, visual spec tokens. Light theme.
@@ -235,6 +235,13 @@
       @media print {
         .topbar, footer, .no-print { display: none !important; }
         body { background: #fff; }
+        /* Case file printing: when a file's own Save or print button
+           starts the print, only that file is visible on the page.
+           The button marks its file (.cf-target) and the body
+           (.cf-printing) for exactly the length of the print. */
+        body.cf-printing * { visibility: hidden; }
+        body.cf-printing .case-file.cf-target, body.cf-printing .case-file.cf-target * { visibility: visible; }
+        body.cf-printing .case-file.cf-target { position: absolute; top: 0; left: 0; width: 100%; margin: 0; border: none; border-radius: 0; }
       }
     </style>
   </head>
@@ -376,6 +383,11 @@
           <p id="intake-carry" hidden style="margin:12px 0 0;border-radius:12px;padding:10px 14px;background:var(--surface-wash);font-size:13.5px;font-weight:600;color:var(--ink-900)"></p>
           <div class="steps-strip" style="margin-top:16px;display:grid;gap:12px;padding:16px" id="intake-expect" aria-label="How this works"></div>
           <p style="margin:12px 0 0;font-size:13px;font-weight:600;color:var(--ink-600)">No account, no phone, no uploads at intake, the only name we ever ask is optional, on the last step, and only so a cleaner or co-host who sent you gets their referral recorded. Your email is asked only after the verdict, as the deadline reminder.</p>
+          <div style="margin-top:16px;border-radius:16px;padding:14px 16px;background:var(--surface-wash);font-size:14px;line-height:1.65;color:var(--ink-900)">
+            <p style="margin:0">Free tools stop at a report. A builder files a first claim.</p>
+            <p style="margin:4px 0 0">This desk starts where both stop: your claim was already denied. We draft the escalation, you submit it from your own account.</p>
+            <p style="margin:4px 0 0;font-weight:700;color:var(--ink-950)">Every price is published before you pay anything. No quote call, no percentage agreed later.</p>
+          </div>
 
           <div style="margin-top:24px" role="progressbar" aria-valuemin="1" aria-valuemax="4" id="intake-progress" aria-label="Intake progress">
             <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px" id="intake-stepdots"></div>
@@ -432,7 +444,7 @@
             <button type="button" class="foot-link" data-nav="home-sample">Sample packet</button>
           </nav>
           <div style="max-width:280px;font-size:14px;color:rgba(255,255,255,.7)">
-            <p class="tnum" style="margin:0;font-weight:600;color:#fff">Review $49 + $100 if removed · Claim Packet $99 + 30% of recovery<br />Pro $97/mo · Elite $997/mo, auto-renewing monthly until cancelled</p>
+            <p class="tnum" style="margin:0;font-weight:600;color:#fff">Review $49 + $100 if removed · Claim Packet $299 flat, keep everything that comes back<br />Pro $97/mo · Elite $997/mo, auto-renewing monthly until cancelled</p>
             <p style="margin:8px 0 0;line-height:1.6">Claimstead prepares documents and organises your own evidence for platform claims. It is not a law firm, not an insurer, and not affiliated with Airbnb, Vrbo or Booking.com. No outcome is guaranteed. Insurance is out of scope. The desk never asks for your platform password.</p>
           </div>
         </div>
@@ -563,12 +575,10 @@
 
     // ---------- canonical copy (rulings applied; do not paraphrase) ----------
     var MODEL_LINE = "We draft, you submit from your own account, we never ask for your password.";
-    var SUCCESS_FEE_SENTENCE = "$99 now. If money comes back, you owe 30% of what comes back, and the $99 you already paid counts toward the $1,500 all-in cap, so you never pay more than $1,500 total.";
-    var RECOVERED_DEFINITION = "\u201cRecovered\u201d means money Airbnb or the guest pays toward this claim after the packet goes in. Part-payments count. A payment Airbnb later takes back stops counting.";
-    var SECOND_CHARGE_FLOW = "Before anything else is billed: you get an itemized accounting by email. You confirm the recovered amount or correct it, and nothing moves while a correction is open. Then the balance is invoiced to your email with a payment link, due on receipt. We never keep your card, so nothing is ever charged automatically.";
-    var SUCCESS_FEE_NONREPORT = "When money comes back, we send an itemized accounting first. You confirm it or correct it, and only then does the invoice go out.";
-    var SUCCESS_FEE_NOANSWER = "If we do not hear back, the invoice waits. We re-send the accounting, and the balance is invoiced only on numbers you have confirmed or corrected.";
-    var SUCCESS_FEE_CHARGEBACK = "If Airbnb later takes a payment back, it stops counting as recovered, and any fee already invoiced on it is credited back. If our numbers are wrong, the confirm-or-correct step fixes it free, before any invoice is sent.";
+    // The packet is one flat price (the percentage-of-recovery model
+    // was retired 2026-12-15: a recovery lands in the host's own
+    // account, where no fee on it could ever be tracked honestly).
+    var FLAT_PACKET_LINE = "$299 flat. Whatever money comes back is 100% yours. We never take a cut of your recovery.";
     var REVIEW_EARNED = "The $49 pays for the work itself, delivered on the date on your case page. It isn\u2019t refunded based on Airbnb\u2019s decision.";
     var PRO_NO_PRORATE = "Cancelling stops the renewal. This month isn\u2019t refunded, and watching and warnings run to the end of it.";
     var ELITE_REVOCATION = "If co-host access is removed or lapses on a listing, work there pauses. We tell your contact the same day, work restarts when access does, and the monthly fee doesn\u2019t change.";
@@ -599,7 +609,7 @@
       // actually captured, never a figure recomputed from the case's
       // current flags (a rush flag flipped later must not rewrite it).
       if (typeof c.capturedAmount === "number") return c.capturedAmount;
-      if (c.offer === "packet") return c.feeRoute === "success-fee" ? 99 + (c.rush ? 150 : 0) : 299 + (c.rush ? 150 : 0);
+      if (c.offer === "packet") return 299 + (c.rush ? 150 : 0);
       if (c.offer === "review-removal") return 49 + (c.outcome === "review-removed" ? 100 : 0);
       if (c.offer === "pro") return 97;
       if (c.offer === "elite") return 997;
@@ -637,7 +647,7 @@
         ]
       },
       {
-        id: "packet", name: "Claim Packet, Denied-Claim Escalation", price: "$99", cadence: "to start \u00b7 +30% only if money comes back, $1,500 all-in cap",
+        id: "packet", name: "Claim Packet, Denied-Claim Escalation", price: "$299", cadence: "flat \u00b7 one-off per claim",
         blurb: "For a claim Airbnb already denied or underpaid. We rebuild it as a proper escalation, your denial answered point by point, your evidence in order, and you submit it from your own account.",
         points: [
           "Written against Airbnb\u2019s exact denial wording",
@@ -646,7 +656,7 @@
           "Built to your day-14 deadline; the day-30 form prepared if they still say no",
           "Rush: in your hands within 48 hours, +$150"
         ],
-        altPrice: "$99 now. If money comes back, you owe 30% of what comes back, and the $99 you already paid counts toward the $1,500 all-in cap, so you never pay more than $1,500 total. Nothing back, nothing more owed. Prefer one number? The flat route is $299 one-off, per claim. Under about $667 recovered, the success route costs less; above it, the flat $299 does."
+        altPrice: "$299 flat. Whatever money comes back is 100% yours. We never take a cut of your recovery."
       },
       {
         id: "pro", name: "Pro", price: "$97", cadence: "/month, auto-renews monthly until cancelled",
@@ -696,7 +706,7 @@
       { q: "What are the Airbnb damage claim deadlines, really?", a: "Day 14: Airbnb Support involved and your evidence submitted. You can escalate as soon as the guest\u2019s 24-hour window passes. Day 30: the final payment form is due." },
       { q: "Do you need my Airbnb password or account access?", a: "Never. We draft, you submit from your own account, we never ask for your password. Airbnb bans password sharing, the one exception is Elite, which works through Airbnb\u2019s own co-host invite, never your login." },
       { q: "How does Claimstead work?", a: "Start with the free review: two minutes, no account. You get a verdict, is there a case, what\u2019s missing, which deadline matters. If the answer is no, there\u2019s no payment link at all. If it\u2019s yes, you pay, we draft, you submit." },
-      { q: "What does it cost?", a: "Review removal: $49 to start, $100 only if it comes off. Claim Packet: $99 now plus 30% of what comes back, capped at $1,500 all-in, or $299 flat. Pro: $97/month, it watches and warns, it doesn\u2019t draft. Elite: $997/month for portfolios." },
+      { q: "What does it cost?", a: "Review removal: $49 to start, $100 only if it comes off. Claim Packet: $299 flat, and whatever money comes back is 100% yours, we never take a cut of your recovery. Pro: $97/month, it watches and warns, it doesn\u2019t draft. Elite: $997/month for portfolios." },
       { q: "Which platforms do you cover, and how?", a: "Airbnb: denied damage claims and retaliatory reviews. Vrbo: damage claims (one per stay, 14 days) plus watching your numbers so you don\u2019t get suspended, Vrbo publishes no appeal, so we sell none. Booking.com: we prepare your internal complaint; it has no AirCover equivalent." },
       { q: "Do you create or improve evidence with AI?", a: "Never. Airbnb bans doctored evidence, including AI-edited files. We only organise your genuine photos, receipts and messages, exactly as you captured them." },
       { q: "Are you a law firm, an insurer, or part of Airbnb?", a: "None of the three. We prepare documents from your own evidence. No legal advice, no insurance, no affiliation with the platforms, and no outcome is guaranteed." }
@@ -726,7 +736,14 @@
         var raw = localStorage.getItem(CASES_KEY); var arr = raw ? JSON.parse(raw) : [];
         if (!Array.isArray(arr)) return [];
         arr = arr.filter(function (cs) { return !!cs && typeof cs === "object"; });
-        arr.forEach(function (cs) { cs.evidence = sanitizeEvidence(cs.evidence); });
+        arr.forEach(function (cs) {
+          cs.evidence = sanitizeEvidence(cs.evidence);
+          // Cases saved under the retired two-route model migrate to
+          // the single flat route here, at the one door every read
+          // passes through, so no surface ever prices or describes
+          // the old route again.
+          if (cs.offer === "packet" && cs.feeRoute === "success-fee") cs.feeRoute = "flat";
+        });
         reconcilePaidOrders(arr); stripStaleDeleteConfirms(arr); return arr;
       }
       catch (e) { return []; }
@@ -1096,15 +1113,10 @@
     function paidStateFor(c) {
       switch (c.offer) {
         case "packet":
-          return c.feeRoute === "success-fee"
-            ? {
-                title: "Paid, Claim Packet is in preparation.",
-                body: SUCCESS_FEE_SENTENCE + " Your packet is being drafted now, the stage tracker below moves as it does. " + SECOND_CHARGE_FLOW + " " + SUCCESS_FEE_NONREPORT + " " + SUCCESS_FEE_NOANSWER + " " + SUCCESS_FEE_CHARGEBACK + " When the platform decides, send the decision screenshot: that triggers your final accounting, and $0 recovered closes at $0." + (c.rush ? " Rush: in your hands within 48 hours." : "")
-              }
-            : {
-                title: "Paid, Claim Packet is in preparation.",
-                body: "Payment for this case is complete; there is nothing more to pay on it. Your packet is being drafted now, the stage tracker below moves as it does, and it lands here for you to submit from your own account. When it lands: if the platform\u2019s screens do not match the submit steps, reply with a screenshot and we walk you through it." + (c.rush ? " Rush: in your hands within 48 hours." : "")
-              };
+          return {
+            title: "Paid, Claim Packet is in preparation.",
+            body: "Payment for this case is complete; there is nothing more to pay on it. Your packet is being drafted now, the stage tracker below moves as it does, and it lands here for you to submit from your own account. When it lands: if the platform\u2019s screens do not match the submit steps, reply with a screenshot and we walk you through it." + (c.rush ? " Rush: in your hands within 48 hours." : "")
+          };
         case "review-removal":
           return {
             title: "Paid, your removal case is started.",
@@ -1336,6 +1348,250 @@
         $$("*", panel).forEach(function (n) { n.style.animation = "none"; });
       });
       return panel;
+    }
+
+    // ---------- your case file ----------
+    /** The verdict as a durable artifact: a desk case file the host
+     *  keeps. Everything on it is generated from the case's own
+     *  stored data (its dates, its evidence answers, its verdict)
+     *  plus, in this session only, the wording the host pasted,
+     *  decoded line by line against the denial decoder's sourced
+     *  set, ported whole below so the file can never decode from a
+     *  second, drifting list. A line outside the set is marked as
+     *  outside it; no reading is ever invented for it. The file
+     *  renders identically on the verdict view and on the saved
+     *  case in My Cases, for payable and honest-no cases alike;
+     *  the honest-no file carries no payment framing of any kind. */
+    var CASE_FILE_DECODES = {
+      wear: { label: "\u201cNormal wear and tear\u201d", meaning: "Airbnb is classifying the damage as gradual deterioration, not a guest-caused event. Wear and tear sits outside Host Damage Protection, so the classification itself is the denial: nothing about price or paperwork was ever reached.", answers: "Dated before-and-after photos from the same angles, plus the cleaner\u2019s turnover note from the day the damage was found." },
+      form: { label: "\u201cThe form was not filed in time\u201d", meaning: "Airbnb is saying the Host Damage Protection Payment Request Form missed its deadline, so the claim was closed on timing rather than on the damage.", answers: "Your dates: the day the damage happened, the day the form was filed, counted from the damage. If Airbnb counted from the denial instead, that gap is the case." },
+      attributed: { label: "\u201cThe damage cannot be attributed to this guest\u201d", meaning: "Airbnb accepts that something is damaged. It does not accept that this guest did it, so the claim fails on causation.", answers: "The guest message thread, the cleaner\u2019s notes from the turnover, and listing photos showing the item\u2019s condition before the stay." },
+      invoice: { label: "\u201cThe invoice cannot be verified\u201d", meaning: "Your cost documents failed Airbnb\u2019s evidence standard. The standard is \u201cLegitimate and Verifiable Evidence\u201d (Host Damage Protection Terms \u00a73.3), and this wording says your paperwork could not be verified against it.", answers: "Itemized repair or replacement quotes and receipts or invoices, each cost tied to the damage, never one lump sum. Original unedited files only: evidence doctored in any way, including by AI, is barred (Host Damage Protection Terms \u00a73.3)." },
+      theft: { label: "\u201cTheft is not substantiated\u201d", meaning: "Airbnb is not satisfied the item was at the property and then gone. A theft claim needs both halves proven, and this wording says at least one half is missing.", answers: "Pre-stay listing photos and purchase receipts showing the item was there, and the police report where the loss is a crime." },
+      care: { label: "\u201cThe host did not take reasonable care\u201d", meaning: "Airbnb is treating the damage as a maintenance failure on your side of the line, not a guest event. Under that reading the loss belongs to the host.", answers: "Service and maintenance records, plus dated before photos showing the item\u2019s condition before the stay." },
+      depreciated: { label: "\u201cPaid at depreciated value\u201d", meaning: "This one is not a denial, it is an underpayment. Airbnb valued the damaged item at what it was worth the day it broke, not what replacing it costs, and the gap between those two numbers stayed with you.", answers: "Original purchase receipts, age and condition proof from pre-stay photos, and current itemized replacement quotes, argued item by item inside the day-30 form." },
+      "review-first": { label: "A review removal request was declined, one request still unspent", meaning: "The first request argued the review was unfair, and fairness is not Airbnb\u2019s test. A review is removable when it meets the retaliation test: the guest committed a policy violation, the guest was notified of the issue during the stay, and the guest then left a biased review because it was reported (Help Center article 2673).", answers: "The review text mapped line by line against the Reviews Policy, the message where the guest was told about the issue during the stay, and the timeline showing the dispute came before the review." },
+      "review-spent": { label: "\u201cBoth removal requests were rejected\u201d", meaning: "Both of your removal requests are spent. Airbnb allows at most 2 requests per review (Help Center article 3582), so there is no third request, and anyone who offers to file one is selling something that does not exist.", answers: "The full record: both rejection letters, the review text, the notification message from during the stay, and the timeline. The free review reads it and says honestly whether a senior look has anything to stand on." }
+    };
+    function caseFileDecodeNormalize(s) { return (s || "").toLowerCase().replace(/[\u201c\u201d\u2018\u2019]/g, "'").replace(/\s+/g, " ").trim(); }
+    // The decoder's own matcher: exact phrases first, then the review
+    // shapes, then keyword scoring. Returns a decode key or null when
+    // the wording is outside the sourced set. One scoping the file
+    // adds and the standalone tool cannot: the two review entries
+    // describe the removal-request process itself, so they are only
+    // read on review cases. Without that, the word "review" inside
+    // "after careful review" would read a damage denial as a review
+    // outcome, which it cannot be.
+    function caseFileDecodeKey(raw, isReviewCase) {
+      var t = caseFileDecodeNormalize(raw);
+      if (!t) return null;
+      var phrases = [
+        ["wear", "normal wear and tear"],
+        ["form", "the form was not filed in time"],
+        ["attributed", "the damage cannot be attributed to this guest"],
+        ["invoice", "the invoice cannot be verified"],
+        ["theft", "theft is not substantiated"],
+        ["care", "the host did not take reasonable care"],
+        ["depreciated", "paid at depreciated value"],
+        ["review-spent", "both removal requests were rejected"],
+        ["review-spent", "declined, twice"]
+      ];
+      for (var i = 0; i < phrases.length; i++) {
+        if (!isReviewCase && phrases[i][0] === "review-spent") continue;
+        if (t.indexOf(phrases[i][1]) !== -1) return phrases[i][0];
+      }
+      var isReview = isReviewCase && /(review|removal|remove)/.test(t);
+      if (isReview) {
+        if (/(both|twice|second request|two requests|2 requests)/.test(t) && /(reject|declin|denied|refus|spent)/.test(t)) return "review-spent";
+        if (/(declin|reject|unable|denied|refus|not remove|cannot remove|can't remove|won't remove)/.test(t)) return "review-first";
+      }
+      var kw = [
+        ["wear", ["wear and tear", "wear-and-tear"]],
+        ["form", ["not filed in time", "filed late", "filed in time", "missed the deadline", "past the deadline", "late filing", "untimely", "form was not filed"]],
+        ["attributed", ["attributed", "attribution", "cannot be linked", "not linked to this guest", "unable to attribute"]],
+        ["invoice", ["invoice cannot", "cannot be verified", "unable to verify", "not verifiable", "insufficient documentation", "insufficient evidence", "documentation provided", "verify the invoice", "receipts provided"]],
+        ["theft", ["theft", "substantiated", "stolen", "police report"]],
+        ["care", ["reasonable care", "maintenance failure", "lack of maintenance", "neglect"]],
+        ["depreciated", ["depreciated", "depreciation", "actual cash value", "fair market value"]]
+      ];
+      var best = null, bestScore = 0;
+      for (var j = 0; j < kw.length; j++) {
+        var score = 0;
+        for (var k = 0; k < kw[j][1].length; k++) { if (t.indexOf(kw[j][1][k]) !== -1) score++; }
+        if (score > bestScore) { bestScore = score; best = kw[j][0]; }
+      }
+      return best;
+    }
+    function caseFileWordingLines(text) {
+      var lines = [];
+      String(text || "").split(/\n+/).forEach(function (chunk) {
+        var t = chunk.trim();
+        if (!t) return;
+        if (t.length > 240) {
+          t.split(/(?<=[.!?])\s+/).forEach(function (p) { var q = p.trim(); if (q) lines.push(q); });
+        } else lines.push(t);
+      });
+      return lines;
+    }
+    function caseFileNonEnglish(text) {
+      var said = String(text || "").toLowerCase();
+      return /[\u00e1\u00e9\u00ed\u00f3\u00fa\u00f1\u00bf\u00a1]/.test(said) || /\b(desgaste|rechazad|denegad|da\u00f1os)\b/.test(said);
+    }
+    function caseFileWordingBlock(heading, text, isReviewCase) {
+      var wrap = h("div", { style: "margin-top:14px" });
+      wrap.appendChild(h("p", { style: "margin:0;font-size:13px;font-weight:700;color:var(--ink-950)", text: heading }));
+      if (caseFileNonEnglish(text)) {
+        wrap.appendChild(h("p", { style: "margin:6px 0 0;font-size:13.5px;line-height:1.65;color:var(--ink-700);font-style:italic", text: "\u201c" + String(text).trim() + "\u201d" }));
+        wrap.appendChild(h("p", { style: "margin:4px 0 0;font-size:13.5px;line-height:1.65;color:var(--ink-700)", text: "This wording is not in English, so this file does not decode its language. The human review reads the wording itself." }));
+        return wrap;
+      }
+      var lines = caseFileWordingLines(text);
+      var shown = lines.slice(0, 12);
+      shown.forEach(function (line) {
+        var item = h("div", { style: "margin-top:10px;border-left:3px solid var(--hairline-strong);padding-left:12px" });
+        item.appendChild(h("p", { style: "margin:0;font-size:13.5px;line-height:1.65;color:var(--ink-900);font-style:italic", text: "\u201c" + line + "\u201d" }));
+        var key = caseFileDecodeKey(line, isReviewCase);
+        if (key && CASE_FILE_DECODES[key]) {
+          var d = CASE_FILE_DECODES[key];
+          item.appendChild(h("p", { style: "margin:4px 0 0;font-size:13.5px;line-height:1.65;color:var(--ink-700)" }, [h("strong", { style: "color:var(--ink-950)", text: "Decoded as " + d.label + ". " }), document.createTextNode(d.meaning)]));
+          item.appendChild(h("p", { style: "margin:2px 0 0;font-size:13.5px;line-height:1.65;color:var(--ink-700)" }, [h("strong", { style: "color:var(--ink-950)", text: "What answers it: " }), document.createTextNode(d.answers)]));
+        } else {
+          item.appendChild(h("p", { style: "margin:4px 0 0;font-size:13.5px;line-height:1.65;color:var(--ink-700)", text: "Not in the desk\u2019s sourced decode set, so this file does not invent a reading for these words. The human review reads them as written." }));
+        }
+        wrap.appendChild(item);
+      });
+      if (lines.length > shown.length) wrap.appendChild(h("p", { style: "margin:8px 0 0;font-size:12.5px;color:var(--ink-600)", text: "And " + (lines.length - shown.length) + " more line" + (lines.length - shown.length === 1 ? "" : "s") + " in the wording, read in the review." }));
+      return wrap;
+    }
+    function caseFileSection(file, name, title) {
+      var sec = h("div", { "data-cf-section": name, style: "margin-top:18px;border-top:1px solid var(--hairline);padding-top:14px" });
+      sec.appendChild(h("p", { class: "eyebrow", style: "color:var(--ink-600)", text: title }));
+      file.appendChild(sec);
+      return sec;
+    }
+    function caseFileRow(label, value) {
+      var row = h("div", { style: "display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:6px" });
+      row.appendChild(h("span", { style: "min-width:150px;font-size:11.5px;font-weight:700;letter-spacing:0.04em;text-transform:uppercase;color:var(--ink-600)", text: label }));
+      row.appendChild(h("span", { class: "tnum", style: "font-size:14px;font-weight:600;color:var(--ink-950)", text: value }));
+      return row;
+    }
+    function printCaseFile(fileEl) {
+      $$(".case-file.cf-target").forEach(function (el) { el.classList.remove("cf-target"); });
+      fileEl.classList.add("cf-target");
+      document.body.classList.add("cf-printing");
+      var done = function () {
+        document.body.classList.remove("cf-printing");
+        fileEl.classList.remove("cf-target");
+        window.removeEventListener("afterprint", done);
+      };
+      window.addEventListener("afterprint", done);
+      window.setTimeout(done, 60000);
+      if (window.print) window.print();
+    }
+    function makeCaseFile(c, v) {
+      var damageCase = ["damage-denied", "damage-new", "escalation"].indexOf(c.claimType) >= 0;
+      var clocks = clocksFor(c.checkoutDate);
+      var dateProblem = checkoutDateProblem(c.checkoutDate);
+      var file = h("section", { class: "case-file card", "data-case-file": String(c.id), "aria-label": "Your case file for case " + c.id, style: "margin-top:20px;padding:24px;border-top:3px solid var(--ink-950)" });
+      file.appendChild(h("p", { class: "eyebrow", style: "color:var(--ember-700)", text: "Claimstead \u00b7 your case file" }));
+      file.appendChild(h("p", { class: "font-display", style: "margin:6px 0 0;font-size:21px;font-weight:700;color:var(--ink-950)", text: "Case #" + c.id + ", " + claimTypeLabel(c.claimType) }));
+      file.appendChild(h("p", { style: "margin:4px 0 0;font-size:13.5px;line-height:1.6;color:var(--ink-600)", text: "This file is the review on one page: your dates, your evidence, the platform\u2019s wording, and the verdict, all from your own inputs. Save it or print it and it stays true to this case." }));
+      // the case, as recorded
+      var facts = caseFileSection(file, "facts", "The case");
+      facts.appendChild(caseFileRow("Platform", platformLabel(c.platform)));
+      facts.appendChild(caseFileRow("Claim type", claimTypeLabel(c.claimType)));
+      facts.appendChild(caseFileRow("Claim amount", c.amountAtStake > 0 ? "$" + fmtAmount(c.amountAtStake) : "No amount entered"));
+      facts.appendChild(caseFileRow("Checkout date", c.checkoutDate || "Not on this case"));
+      var opened = c.createdAt ? new Date(c.createdAt) : null;
+      if (opened && !isNaN(opened.getTime())) facts.appendChild(caseFileRow("Case opened", fmtDate(opened)));
+      var offer = offerById(c.offer);
+      if (offer) {
+        var route = offer.name;
+        if (c.offer === "packet") route += " (flat route" + (c.rush ? ", rush" : "") + ")";
+        facts.appendChild(caseFileRow("Route chosen", route));
+      }
+      var sourceLabels = { "evidence-check": "the evidence checker", "value-estimator": "the value estimator", "denial-decoder": "the denial decoder", "deadline-calculator": "the deadline calculator" };
+      if (c.source && sourceLabels[c.source]) facts.appendChild(caseFileRow("Started from", sourceLabels[c.source]));
+      // the two deadlines, computed for this case
+      var dl = caseFileSection(file, "deadlines", "Your deadlines, computed for this case");
+      if (dateProblem) {
+        dl.appendChild(h("p", { style: "margin:8px 0 0;font-size:13.5px;line-height:1.65;color:var(--ink-700)", text: dateProblem }));
+      } else if (!clocks) {
+        dl.appendChild(h("p", { style: "margin:8px 0 0;font-size:13.5px;line-height:1.65;color:var(--ink-700)", text: "No checkout date is on this case, so no deadline is computed on it." }));
+      } else if (c.platform === "airbnb" && c.claimType === "retaliatory-review") {
+        dl.appendChild(caseFileRow("Filing deadline", "None, a review case has no platform clock"));
+        dl.appendChild(caseFileRow("Removal requests", "At most 2 per review, ever (Help Center article 3582)" + (c.attemptsUsed != null ? ". Used on this case so far: " + c.attemptsUsed + "." : ".")));
+      } else if (c.platform === "airbnb") {
+        dl.appendChild(caseFileRow("Day 14, documentation to Support", clocks.fileDate + " (" + daysLabel(clocks.fileLeft) + ")"));
+        dl.appendChild(caseFileRow("Day 30, Host Damage Protection form", clocks.escDate + " (" + daysLabel(clocks.escLeft) + ")"));
+        dl.appendChild(h("p", { style: "margin:8px 0 0;font-size:12.5px;line-height:1.6;color:var(--ink-600)", text: "Both deadlines run from the damage; checkout is the latest they can start (Host Damage Protection Terms \u00a73.3)." }));
+      } else if (c.platform === "vrbo" && damageCase) {
+        dl.appendChild(caseFileRow("Vrbo filing deadline", clocks.fileDate + " (" + daysLabel(clocks.fileLeft) + ")"));
+        dl.appendChild(h("p", { style: "margin:8px 0 0;font-size:12.5px;line-height:1.6;color:var(--ink-600)", text: "One damage claim for this stay, filed within 14 days of checkout. There is no second filing." }));
+      } else if (c.platform === "booking") {
+        dl.appendChild(h("p", { style: "margin:8px 0 0;font-size:13.5px;line-height:1.65;color:var(--ink-700)", text: "Booking.com has no AirCover equivalent and no day-30 form, so this file carries no platform deadline." }));
+      } else {
+        dl.appendChild(h("p", { style: "margin:8px 0 0;font-size:13.5px;line-height:1.65;color:var(--ink-700)", text: "No platform filing deadline attaches to this case." }));
+      }
+      // evidence: what they have, what is missing, from their own answers
+      var ev = caseFileSection(file, "evidence", "Evidence, against the filing standard");
+      var have = Array.isArray(c.evidence) ? c.evidence : [];
+      var missing = (v && v.gaps) || [];
+      ev.appendChild(h("p", { style: "margin:8px 0 0;font-size:13px;font-weight:700;color:var(--ink-950)", text: "On hand" }));
+      if (have.length) {
+        var hul = h("ul", { style: "margin:4px 0 0;padding:0;list-style:none;display:grid;gap:4px" });
+        have.forEach(function (e) { hul.appendChild(h("li", { style: "font-size:13.5px;line-height:1.6;color:var(--ink-700)" }, [h("span", { style: "color:var(--state-ok);font-weight:700", text: "\u2713 " }), document.createTextNode(e)])); });
+        ev.appendChild(hul);
+      } else ev.appendChild(h("p", { style: "margin:4px 0 0;font-size:13.5px;line-height:1.65;color:var(--ink-700)", text: "Nothing ticked yet. The review names the first items to gather." }));
+      ev.appendChild(h("p", { style: "margin:12px 0 0;font-size:13px;font-weight:700;color:var(--ink-950)", text: "Missing, this list is the packet\u2019s work list" }));
+      if (missing.length) {
+        var mul = h("ul", { style: "margin:4px 0 0;padding:0;list-style:none;display:grid;gap:4px" });
+        missing.forEach(function (g) { mul.appendChild(h("li", { style: "font-size:13.5px;font-weight:600;color:var(--ink-900)", text: "\u00b7 " + g })); });
+        ev.appendChild(mul);
+      } else ev.appendChild(h("p", { style: "margin:4px 0 0;font-size:13.5px;line-height:1.65;color:var(--ink-700)", text: "Nothing is listed missing on the answers given." }));
+      ev.appendChild(h("p", { style: "margin:8px 0 0;font-size:12.5px;line-height:1.6;color:var(--ink-600)", text: "Original unedited files only, a gap is closed with a real document or named honestly, never filled with a created one." }));
+      // the platform's wording, decoded line by line (session wording only)
+      var w = sessionWording[c.id] || {};
+      var saidText = (w.platformSaid || "").trim();
+      var secondText = (w.secondRejection || "").trim();
+      if (saidText || secondText) {
+        var wd = caseFileSection(file, "wording", "The wording, decoded line by line");
+        wd.appendChild(h("p", { style: "margin:8px 0 0;font-size:12.5px;line-height:1.6;color:var(--ink-600)", text: "Decodes come only from the desk\u2019s sourced set, wording read against the platform\u2019s own terms in our guides. A line outside the set is marked, never guessed at." }));
+        if (saidText) wd.appendChild(caseFileWordingBlock("What the platform said", saidText, c.claimType === "retaliatory-review"));
+        if (secondText) wd.appendChild(caseFileWordingBlock("The second rejection", secondText, c.claimType === "retaliatory-review"));
+      }
+      // the verdict, in plain words
+      var vd = caseFileSection(file, "verdict", "The verdict, in plain words");
+      vd.appendChild(h("p", { style: "margin:8px 0 0;font-size:15px;font-weight:700;line-height:1.5;color:var(--ink-950)", text: v.title }));
+      (v.lines || []).forEach(function (l) { vd.appendChild(h("p", { style: "margin:6px 0 0;font-size:13.5px;line-height:1.65;color:var(--ink-700)", text: l })); });
+      // the offer, framed as the document that closes this file's gaps
+      var winnable = v.tone === "go" || v.tone === "tight";
+      if (winnable && !isPaid(c) && (c.offer === "packet" || c.offer === "review-removal")) {
+        var ns = caseFileSection(file, "next", "The next document");
+        var n = missing.length;
+        var lead = c.offer === "packet"
+          ? (n > 0 ? "The packet closes the " + n + " gap" + (n === 1 ? "" : "s") + " above." : "Your evidence closes every gap the filing standard names, so the packet is the drafting itself.")
+          : (n > 0 ? "The removal packet is built from the record in this file, and it closes the " + n + " gap" + (n === 1 ? "" : "s") + " above from your own record." : "Your record closes every gap the review names, so the packet is the drafting itself: the review mapped line by line against the policy.");
+        ns.appendChild(h("p", { style: "margin:8px 0 0;font-size:14px;font-weight:700;line-height:1.65;color:var(--ink-950)", text: lead }));
+        ns.appendChild(h("p", { style: "margin:4px 0 0;font-size:13.5px;line-height:1.65;color:var(--ink-700)", text: (c.offer === "packet" ? "It answers the platform\u2019s wording point by point, puts your evidence in filing order, and is built to the deadlines on this file. " : "It maps the review against the policy test, with the notification evidenced and the timeline attached. ") + MODEL_LINE }));
+        var cfg = paymentConfigFor(c);
+        if (cfg) ns.appendChild(h("p", { class: "tnum", style: "margin:6px 0 0;font-size:13.5px;font-weight:600;line-height:1.65;color:var(--ink-900)", text: cfg.offerName + ": " + cfg.priceLabel + "." }));
+        var cfKeep = makeKeepTable(c);
+        if (cfKeep) {
+          var ks = caseFileSection(file, "keep", "The arithmetic, on your numbers");
+          ks.appendChild(cfKeep);
+        }
+      } else if (v.tone === "no") {
+        var rec = caseFileSection(file, "record", "The record");
+        rec.appendChild(h("p", { style: "margin:8px 0 0;font-size:13.5px;line-height:1.65;color:var(--ink-700)", text: "This file is the record of the review, kept for your files. Nothing was sold on this case and nothing is owed." }));
+      }
+      file.appendChild(h("p", { style: "margin:18px 0 0;border-top:1px solid var(--hairline);padding-top:12px;font-size:12px;line-height:1.6;color:var(--ink-600)", text: "Claimstead prepares documents from your own evidence and the platform\u2019s own wording. Not a law firm, not an insurer, not affiliated with Airbnb, Vrbo or Booking.com. No outcome is guaranteed." }));
+      var actions = h("div", { class: "no-print", style: "margin-top:14px" });
+      var printBtn = h("button", { type: "button", class: "btn btn-ghost pressable", text: "Save or print this file" });
+      printBtn.addEventListener("click", function () { printCaseFile(file); });
+      actions.appendChild(printBtn);
+      file.appendChild(actions);
+      return file;
     }
 
     /** The published guarantee, rendered per case state. The block
@@ -1647,7 +1903,7 @@
       [
         { t: "Built for the denied claim", b: "The desk exists for the case after Airbnb says no: your denial answered point by point. Not filed yet? The same build sends your first filing in complete the first time." },
         { t: "Built from your denial", b: "Your packet answers Airbnb\u2019s exact wording, with your original evidence in order. See a sample below, before you pay." },
-        { t: "Two ways to pay", b: "$99 now and 30% only if money comes back, or $299 flat. Review removal: $49, plus $100 only if it comes off." }
+        { t: "One flat price", b: "$299 flat for the claim packet, and whatever comes back is 100% yours. Review removal: $49 to start, plus $100 only if it comes off." }
       ].forEach(function (c) {
         why.appendChild(h("div", { class: "card", style: "padding:20px" }, [
           h("p", { style: "margin:0;font-size:15px;font-weight:700;color:var(--ink-950)", text: c.t }),
@@ -1731,7 +1987,7 @@
     function makeOfferCard(offer) {
       var recommended = offer.id === "packet";
       var card = h("article", { class: "card-hover", style: "display:flex;height:100%;flex-direction:column;padding:24px;border-radius:20px;" + (recommended ? "background:var(--ember-050);border:1.5px solid var(--ember-600)" : "background:var(--surface-card);border:1px solid var(--hairline)") });
-      if (recommended) card.appendChild(h("p", { class: "eyebrow", style: "color:var(--ember-700)", text: "Lowest cost to start a claim" }));
+      if (recommended) card.appendChild(h("p", { class: "eyebrow", style: "color:var(--ember-700)", text: "Flat $299, keep everything" }));
       card.appendChild(h("h3", { style: "margin:8px 0 0;font-size:17px;line-height:1.35;font-weight:650;letter-spacing:-0.01em;color:var(--ink-950)", text: offer.name }));
       card.appendChild(h("p", { class: "tnum", style: "margin:12px 0 0;display:flex;align-items:baseline;gap:8px" }, [
         h("span", { style: "font-size:32px;line-height:1;font-weight:650;letter-spacing:-0.01em;color:var(--ink-950)", text: offer.price }),
@@ -1748,7 +2004,7 @@
       });
       card.appendChild(ul);
       if (offer.altPrice) {
-        card.appendChild(h("p", { style: "margin:16px 0 0;border-radius:12px;padding:10px 14px;font-size:13px;line-height:1.5;font-weight:600;background:var(--surface-card);color:var(--ink-900);border:1px solid var(--hairline)", text: offer.altPrice + " Our percentage is published here, in full; plenty of success-fee services hide theirs." }));
+        card.appendChild(h("p", { style: "margin:16px 0 0;border-radius:12px;padding:10px 14px;font-size:13px;line-height:1.5;font-weight:600;background:var(--surface-card);color:var(--ink-900);border:1px solid var(--hairline)", text: offer.altPrice }));
       }
       if (offer.fence) card.appendChild(h("p", { style: "margin:12px 0 0;font-size:13px;font-weight:600;color:var(--ink-900)", text: offer.fence }));
       var btn = h("button", { type: "button", class: "btn " + (recommended ? "btn-primary" : "btn-navy"), style: "margin-top:24px;width:100%;height:48px;border-radius:12px;font-size:15px;font-weight:650", text: "Start with " + offer.name.split(",")[0].trim() });
@@ -1781,7 +2037,7 @@
         platform: "airbnb", claimType: "damage-denied", checkoutDate: "", amount: "",
         platformSaid: "", secondRejection: "", retaliationFor: "", evidence: [],
         attempts: "", attemptsChip: "", partialOffer: false,
-        offerId: "packet", feeRoute: "success-fee", feeTouched: false, rush: false, referrer: "",
+        offerId: "packet", feeRoute: "flat", feeTouched: false, rush: false, referrer: "",
         propertyState: "", claimKind: "", source: ""
       };
     }
@@ -1818,6 +2074,10 @@
         }
         var s = blankIntake();
         DRAFT_FIELDS.forEach(function (k) { if (d[k] !== undefined) s[k] = d[k]; });
+        // A draft saved under the retired two-route model migrates to
+        // the single flat route on load: no crash, no stale copy, and
+        // the stored draft is rewritten flat on the next save.
+        if (s.feeRoute === "success-fee") s.feeRoute = "flat";
         return s;
       } catch (e) { return null; }
     }
@@ -1895,7 +2155,6 @@
         if (urlCarry.checkoutDate && !S.checkoutDate) S.checkoutDate = urlCarry.checkoutDate;
         if (urlCarry.amount && !S.amount) {
           S.amount = urlCarry.amount;
-          if (!S.feeTouched) S.feeRoute = parseAmount(S.amount) < 667 ? "success-fee" : "flat";
         }
         if (urlCarry.platformSaid && !S.platformSaid) S.platformSaid = urlCarry.platformSaid;
         if (urlCarry.evidence && S.evidence.length === 0) S.evidence = urlCarry.evidence.slice();
@@ -1966,7 +2225,7 @@
       ex.style.cssText = "margin-top:16px;display:grid;gap:12px;padding:16px";
       [
         ["1 \u00b7 Free Claim Review", "A verdict with the reasons, tied to the platform\u2019s own wording, plus your evidence gaps. Not just a document."],
-        ["2 \u00b7 Price", "Published, in the open: $99 + 30% of recovery, or flat $299. Every price is on the table before the verdict, and nothing is charged until after it."],
+        ["2 \u00b7 Price", "Published, in the open: $299 flat for the packet, $49 to start a review removal, and no percentage of any recovery, ever. Every price is on the table before the verdict, and nothing is charged until after it."],
         ["3 \u00b7 Packet", "Drafted to the Legitimate and Verifiable Evidence standard, provenance-checked, ready for you to submit."]
       ].forEach(function (row) {
         ex.appendChild(h("div", null, [
@@ -2214,10 +2473,6 @@
       amt.value = S.amount;
       amt.addEventListener("input", function () {
         S.amount = amt.value;
-        if (!S.feeTouched) {
-          var n = parseAmount(S.amount);
-          if (S.amount.trim() !== "" && !isNaN(n) && n > 0) S.feeRoute = n < 667 ? "success-fee" : "flat";
-        }
         saveDraft(); renderIntakeChrome();
       });
       // on blur, show the amount the way money reads: $ and thousands
@@ -2235,7 +2490,7 @@
       amtWrap.appendChild(h("p", { class: "fhelp", text: "The full amount, not what they offered. Type 0 if this case is not about money; the review runs exactly the same." }));
       var amtChips = h("div", { style: "margin-top:8px;display:flex;flex-wrap:wrap;gap:8px" });
       ["500", "1200", "2500"].forEach(function (v) {
-        amtChips.appendChild(chipBtn("$" + v, S.amount.trim() !== "" && parseAmount(S.amount) === Number(v), function () { S.amount = v; if (!S.feeTouched) S.feeRoute = parseAmount(v) < 667 ? "success-fee" : "flat"; saveDraft(); renderIntakeStep(); }));
+        amtChips.appendChild(chipBtn("$" + v, S.amount.trim() !== "" && parseAmount(S.amount) === Number(v), function () { S.amount = v; saveDraft(); renderIntakeStep(); }));
       });
       amtChips.appendChild(chipBtn("$0, not money", S.amount.trim() !== "" && parseAmount(S.amount) === 0, function () { S.amount = "0"; saveDraft(); renderIntakeStep(); }));
       amtWrap.appendChild(amtChips);
@@ -2324,6 +2579,7 @@
           h("span", { class: "tnum", style: "font-size:16px;font-weight:700;color:var(--ember-700)" }, [o.price, h("span", { style: "font-size:12px;font-weight:600;color:var(--ink-600)", text: " " + o.cadence })])
         ]);
         card.appendChild(top);
+        if (o.id === "packet") card.appendChild(h("span", { style: "display:block;margin-top:4px;font-size:13px;font-weight:700;line-height:1.55;color:var(--ink-950)", text: "This desk starts where both stop: your claim was already denied." }));
         card.appendChild(h("span", { style: "display:block;margin-top:4px;font-size:13px;line-height:1.55;color:var(--ink-600)", text: o.blurb }));
         if (o.altPrice) card.appendChild(h("span", { style: "display:block;margin-top:8px;border-radius:8px;padding:8px 12px;font-size:13px;font-weight:700;line-height:1.5;background:var(--ember-050);color:var(--ember-700)", text: o.altPrice }));
         if (o.fence) card.appendChild(h("span", { style: "display:block;margin-top:8px;font-size:12.5px;font-weight:700;letter-spacing:0.01em;color:var(--ink-900)", text: o.fence }));
@@ -2334,7 +2590,6 @@
       fs.appendChild(list);
       panel.appendChild(fs);
 
-      if (S.offerId === "packet") panel.appendChild(buildFeeRouteBlock());
       if (S.offerId === "packet") panel.appendChild(buildRushToggle());
       if (S.offerId === "review-removal") panel.appendChild(infoBlock("The review-removal price, in one screen:", [
         ["What the $49 covers:", " the read on both rejections, the filing built from your file, the exact submission steps, and the public response already drafted."],
@@ -2401,94 +2656,6 @@
       box.appendChild(ul);
       return box;
     }
-    function buildFeeRouteBlock() {
-      var fs = h("fieldset", { style: "border:none;margin:0;padding:0" });
-      fs.appendChild(h("legend", { class: "font-display", style: "font-size:20px;font-weight:700;color:var(--ink-950)", text: "Which price route?" }));
-      var grid = h("div", { style: "margin-top:12px;display:grid;gap:8px", role: "radiogroup", "aria-label": "Claim Packet price route" });
-      grid.className = "feeroute-grid";
-      function routeCard(id, title, body) {
-        var on = S.feeRoute === id;
-        var b = h("button", {
-          type: "button", role: "radio", "aria-checked": String(on), class: "pressable" + (on ? " sel-ring" : ""),
-          style: "border-radius:16px;border:1px solid " + (on ? "var(--ember-600)" : "var(--hairline)") + ";padding:16px;text-align:left;cursor:pointer;background:" + (on ? "var(--ember-050)" : "var(--surface-card)") + (on ? ";box-shadow:var(--shadow-float)" : "")
-        }, [
-          h("span", { style: "display:block;font-size:15px;font-weight:700;color:var(--ink-950)", text: title }),
-          h("span", { style: "display:block;margin-top:4px;font-size:13px;line-height:1.55;color:var(--ink-600)", text: body })
-        ]);
-        b.addEventListener("click", function () { S.feeRoute = id; S.feeTouched = true; saveDraft(); renderIntakeStep(); });
-        return b;
-      }
-      grid.appendChild(routeCard("success-fee", "Success fee, $99 + 30% of recovery", SUCCESS_FEE_SENTENCE + " No recovery, no further fee. $99 is a one-time start, not a subscription."));
-      grid.appendChild(routeCard("flat", "Flat, $299 one-off", "One price per claim. No percentage of your recovery is ever taken. Costs less when more than about $667 is recovered."));
-      fs.appendChild(grid);
-      var st = document.createElement("style");
-      st.textContent = "@media (min-width:640px){.feeroute-grid{grid-template-columns:1fr 1fr !important}}";
-      fs.appendChild(st);
-      // The success-fee route's own number, stated where the route is
-      // presented, selected or not: at the full claim, what the fees
-      // come to and what the host keeps.
-      var routeClaim = Math.round(parseAmount(S.amount) || 0);
-      if (routeClaim > 0) {
-        fs.appendChild(h("p", { class: "tnum", style: "margin:10px 0 0;font-size:13.5px;font-weight:700;line-height:1.6;color:var(--ink-950)", text: "Success-fee route, in numbers: " + successFeeKeepLine(routeClaim, S.rush) }));
-      }
-      if (S.feeRoute === "success-fee") {
-        var detail = h("div", { class: "anim-fade", style: "margin-top:12px;display:grid;gap:12px" });
-        detail.appendChild(h("p", { style: "margin:0;font-size:13.5px;font-weight:600;line-height:1.6;color:var(--ink-900)", text: "The $99 start is the main route; the flat route stays one tap away if you want one number instead. That trades a higher total on a big win for nothing owed on a loss. You can switch routes any time before you pay; once the $99 start is paid, this case runs on the success-fee route." }));
-        var box = h("div", { style: "border-radius:12px;padding:12px 16px;font-size:13px;line-height:1.6;background:var(--surface-wash);color:var(--ink-700)" });
-        var p1 = h("p", { style: "margin:0" }); p1.appendChild(h("strong", { style: "color:var(--ink-950)", text: "What counts: " })); p1.appendChild(document.createTextNode(RECOVERED_DEFINITION));
-        var p2 = h("p", { style: "margin:8px 0 0" }); p2.appendChild(h("strong", { style: "color:var(--ink-950)", text: "How the rest is billed: " })); p2.appendChild(document.createTextNode(SECOND_CHARGE_FLOW));
-        box.appendChild(p1); box.appendChild(p2);
-        [SUCCESS_FEE_NONREPORT, SUCCESS_FEE_NOANSWER, SUCCESS_FEE_CHARGEBACK].forEach(function (t) {
-          box.appendChild(h("p", { style: "margin:8px 0 0;font-weight:600;color:var(--ink-900)", text: t }));
-        });
-        detail.appendChild(box);
-        var claim = Math.round(parseAmount(S.amount) || 0);
-        if (claim > 0) detail.appendChild(buildWorkedTable(claim));
-        fs.appendChild(detail);
-      }
-      return fs;
-    }
-    /** Success-fee math at a given recovery, one definition for every
-     *  surface that presents it: the upfront ($99, plus the $150 rush
-     *  when it is on) comes first, then 30% of what came back, with
-     *  the total never passing the $1,500 all-in cap. "You keep" is
-     *  what is left of the recovery after ALL of it, never just after
-     *  the percentage. */
-    function successFeeFigures(recovered, rush) {
-      var upfront = 99 + (rush ? 150 : 0);
-      var fee = Math.min(Math.round(recovered * 0.3), Math.max(0, 1500 - upfront));
-      var total = upfront + fee;
-      return { upfront: upfront, fee: fee, total: total, keep: Math.max(0, recovered - total) };
-    }
-    function successFeeKeepLine(recovered, rush) {
-      var f = successFeeFigures(recovered, rush);
-      return "If the platform pays your $" + fmtAmount(recovered) + " in full, total fees are $" + fmtAmount(f.total) + " (your $" + fmtAmount(f.upfront) + " upfront plus $" + fmtAmount(f.fee) + "), and you keep $" + fmtAmount(f.keep) + ".";
-    }
-    function buildWorkedTable(claim) {
-      var upfront = 99 + (S.rush ? 150 : 0);
-      var wrap = h("div", { style: "overflow:hidden;border-radius:12px;border:1px solid var(--hairline)" });
-      var table = h("table", { style: "width:100%;border-collapse:collapse;text-align:left;font-size:13px;line-height:1.45" });
-      var thead = h("thead", null, [h("tr", { style: "background:var(--surface-wash)" }, [
-        h("th", { scope: "col", style: "padding:10px 14px;font-weight:700;color:var(--ink-950)", text: "At your $" + claim.toLocaleString("en-US") + " claim" }),
-        h("th", { scope: "col", style: "padding:10px 14px;font-weight:700;color:var(--ink-950)", text: "Total you pay" }),
-        h("th", { scope: "col", style: "padding:10px 14px;font-weight:700;color:var(--ink-950)", text: "You keep" })
-      ])]);
-      table.appendChild(thead);
-      var tbody = h("tbody");
-      [0, Math.round(claim / 2), claim].forEach(function (rec) {
-        var figs = successFeeFigures(rec, S.rush);
-        var tr = h("tr", { style: "border-top:1px solid var(--hairline)" }, [
-          h("td", { class: "tnum", style: "padding:10px 14px;font-weight:600;color:var(--ink-900)", text: rec === 0 ? "Platform pays $0" : "Platform pays $" + rec.toLocaleString("en-US") }),
-          h("td", { class: "tnum", style: "padding:10px 14px;color:var(--ink-700)", text: "$" + figs.total.toLocaleString("en-US") }),
-          h("td", { class: "tnum", style: "padding:10px 14px;color:var(--ink-700)", text: "$" + figs.keep.toLocaleString("en-US") + " of the recovery" })
-        ]);
-        tbody.appendChild(tr);
-      });
-      table.appendChild(tbody);
-      wrap.appendChild(table);
-      wrap.appendChild(h("p", { style: "margin:0;padding:10px 14px;font-size:12.5px;color:var(--ink-600);background:var(--surface-wash)", text: "Flat comparison: $299 once" + (S.rush ? " + $150 rush" : "") + ", nothing more at any recovery. The crossover is about $667 recovered." }));
-      return wrap;
-    }
     function buildRushToggle() {
       var on = S.rush;
       var clocks = intakeClocks();
@@ -2498,7 +2665,7 @@
           ? " Your wall is in " + clocks.fileLeft + " days: standard makes it with " + (clocks.fileLeft - STANDARD_DELIVERY_DAYS) + " days of margin. Rush buys certainty, not survival."
           : " Your wall is in " + clocks.fileLeft + " days: standard delivery does not make it. Rush is the route that does.";
       }
-      bodyText += S.feeRoute === "flat" ? " Total with rush: $449 flat." : " With the success-fee route: $249 upfront ($99 + $150 rush), plus 30% of recovery, capped at $1,500 total.";
+      bodyText += " Total with rush: $449 flat.";
       var b = h("button", {
         type: "button", role: "checkbox", "aria-checked": String(on), class: "pressable" + (on ? " sel-ring-plain" : ""),
         style: "display:flex;width:100%;align-items:flex-start;gap:12px;border-radius:16px;border:1px solid " + (on ? "var(--ember-600)" : "var(--hairline)") + ";padding:16px;text-align:left;cursor:pointer;background:" + (on ? "var(--ember-050)" : "var(--surface-card)")
@@ -2665,11 +2832,6 @@
     function paymentConfigFor(c) {
       var offer = offerById(c.offer);
       var name = offer ? offer.name : "Claimstead case";
-      if (c.offer === "packet" && c.feeRoute === "success-fee") {
-        return c.rush
-          ? { offerName: name, amount: 249, priceLabel: "$249 upfront: $99 + $150 rush (48 hours), plus 30% of what is recovered, capped at $1,500 total per case" }
-          : { offerName: name, amount: 99, priceLabel: "$99 upfront + 30% of what is recovered, capped at $1,500 total per case. No recovery, no further fee" };
-      }
       if (c.offer === "packet" && c.rush) {
         return { offerName: name, amount: 449, priceLabel: "$449 one-off: $299 packet + $150 rush (48 hours)" };
       }
@@ -2683,9 +2845,8 @@
         return { offerName: name, amount: 997, kind: "subscription", planId: SUBSCRIPTION_PLANS.elite, priceLabel: "$997/month \u00b7 auto-renews monthly until you cancel" };
       }
       if (c.offer === "packet") {
-        // Flat route without rush. The catalogue price field now
-        // leads with the $99 success-fee start, so the flat amount
-        // is stated here, never parsed out of the display price.
+        // The packet's one route: flat, stated here in full, never
+        // parsed out of a display price.
         return { offerName: name, amount: 299, priceLabel: "$299 one-off, per claim" };
       }
       // No branch above matched: the case carries no offer this
@@ -2760,8 +2921,11 @@
     // moments POST to the same endpoint: a reminder signup on an
     // unpaid case sends the case record the reminder list and the
     // pre-payment touches run from, and an outcome recorded on a
-    // paid case sends the outcome record the final accounting runs
-    // from. Both are fire-and-forget with the checklist's failure
+    // paid case sends the outcome record the satisfaction follow-up
+    // runs from (the review-removal $100, invoiced only after the
+    // removal is verified on the listing, is the one amount an
+    // outcome can ever bill; a packet outcome bills nothing, ever).
+    // Both are fire-and-forget with the checklist's failure
     // tolerance: nothing on screen depends on either landing, and
     // the on-screen promises never wait on them.
     function postDeskRecord(payload) {
@@ -3011,11 +3175,15 @@
       headBox.appendChild(h("p", { class: "eyebrow", style: "color:var(--ink-600)", text: "$" + fmtAmount(cfg.amount) + " \u00b7 through PayPal \u00b7 on this page" }));
       headBox.appendChild(h("p", { class: "tnum", style: "margin:6px 0 0;font-size:15px;font-weight:600;line-height:1.45;color:var(--ink-950)", text: cfg.offerName + " \u00b7 Claimstead \u00b7 " + cfg.priceLabel }));
       headBox.appendChild(h("p", { style: "margin:4px 0 0;font-size:13px;line-height:1.55;color:var(--ink-600)", text: "The service name and the amount are on the order line itself, so you see both before you approve. Every option below runs through PayPal, here on this page. You approve here. Nothing redirects you anywhere." }));
-      if (c.offer === "packet" && c.feeRoute === "success-fee") {
-        headBox.appendChild(h("p", { style: "margin:8px 0 0;font-size:13px;font-weight:600;line-height:1.6;color:var(--ink-900)", text: SUCCESS_FEE_SENTENCE + " Nothing back, nothing more owed." }));
-        if (c.amountAtStake > 0) {
-          headBox.appendChild(h("p", { class: "tnum", style: "margin:4px 0 0;font-size:13px;font-weight:600;line-height:1.6;color:var(--ink-900)", text: successFeeKeepLine(c.amountAtStake, c.rush) }));
-        }
+      if (c.offer === "packet" || c.offer === "review-removal") {
+        // The honest substitute for "no win, no fee" (winner mechanic
+        // 2): the post-payment, pre-drafting decline is refunded, the
+        // boundary is printed with it, and the non-guarantee sits at
+        // the same type size as the price, inside the panel.
+        var startFee = c.offer === "packet" ? "$299" : "$49";
+        headBox.appendChild(h("p", { style: "margin:8px 0 0;font-size:15px;font-weight:600;line-height:1.6;color:var(--ink-950)", text: "If our full read of your file finds no case, the " + startFee + " comes back in full. The quick verdict is a screen; the full read is the decision, and if the decision is no, you do not pay for it." }));
+        headBox.appendChild(h("p", { style: "margin:4px 0 0;font-size:13px;line-height:1.6;color:var(--ink-700)", text: "The refund applies when we decline after payment and before drafting starts. Once drafting starts, the standing guarantees apply instead: late delivery refunds in full, a procedural bounce is re-drafted free, the escalation round is included." }));
+        headBox.appendChild(h("p", { style: "margin:4px 0 0;font-size:15px;font-weight:600;line-height:1.6;color:var(--ink-950)", text: "What we do not guarantee: Airbnb\u2019s decision. That part is theirs. Anyone who guarantees it to you is guessing with your money." }));
       }
       if (c.offer === "review-removal") {
         headBox.appendChild(h("p", { style: "margin:8px 0 0;font-size:13px;font-weight:600;line-height:1.6;color:var(--ink-900)", text: "Your $100 is invoiced only if the review is confirmed removed, verified on your public listing and shown to you before and after first. It is never charged automatically, we do not keep your payment method, and no other invoice is ever sent on this case. " + REVIEW_EARNED }));
@@ -3132,7 +3300,6 @@
         if (state.note) {
           var noteP = h("p", { role: "status", class: "anim-fade", style: "margin:8px auto 0;max-width:52ch;text-align:center;font-size:13px;line-height:1.6;font-weight:600;color:var(--state-bad)" });
           noteP.appendChild(document.createTextNode(state.note + " You were not charged. Your case and your price are held."));
-          if (cfg.amount > 99) noteP.appendChild(document.createTextNode(" If the card is the problem, the success-fee route starts at $99 instead. Ask in your case reply and we switch it, no new intake."));
           errSlot.appendChild(noteP);
         }
         bodyBox.appendChild(errSlot);
@@ -3443,6 +3610,132 @@
       return section;
     }
 
+    /** The keep-table (winner mechanic 1): the verdict screen does
+     *  the arithmetic on the host's own amount, the fee as the one
+     *  small subtraction inside it, the keep figure last and
+     *  largest. Row one is the amount in dispute, in the host's
+     *  numbers, never money they "will recover". For a claim under
+     *  the packet price the break-even line is replaced by the
+     *  honest version: the math is stated, never dressed up. */
+    function makeKeepTable(c) {
+      if (c.offer === "review-removal") {
+        if (c.platform !== "airbnb") return null;
+        var rbox = h("div", { "data-keep-table": "review", style: "margin-top:12px;border-radius:12px;padding:14px 16px;background:var(--surface-wash)" });
+        rbox.appendChild(h("p", { class: "tnum", style: "margin:0;font-size:14px;font-weight:600;line-height:1.65;color:var(--ink-900)", text: "Today: $49 to start." }));
+        rbox.appendChild(h("p", { class: "tnum", style: "margin:4px 0 0;font-size:14px;font-weight:600;line-height:1.65;color:var(--ink-900)", text: "Only if the review comes off: $100, invoiced after you can see it is gone." }));
+        rbox.appendChild(h("p", { class: "tnum", style: "margin:6px 0 0;font-size:17px;font-weight:700;line-height:1.55;color:var(--ink-950)", text: "If it stays up: you pay nothing more. Total on success: $149." }));
+        rbox.appendChild(h("p", { style: "margin:6px 0 0;font-size:13px;font-weight:600;line-height:1.6;color:var(--ink-900)", text: "If our full read of your file finds no case, the $49 comes back in full." }));
+        return rbox;
+      }
+      if (c.offer !== "packet") return null;
+      var amount = Math.round(c.amountAtStake || 0);
+      if (!(amount > 0)) return null;
+      var total = 299 + (c.rush ? 150 : 0);
+      var box = h("div", { "data-keep-table": "packet", style: "margin-top:12px;border-radius:12px;padding:14px 16px;background:var(--surface-wash)" });
+      box.appendChild(h("p", { class: "tnum", style: "margin:0;font-size:14px;font-weight:600;line-height:1.65;color:var(--ink-900)", text: platformLabel(c.platform) + (c.claimType === "damage-new" ? " claim: $" : " denied: $") + fmtAmount(amount) + ", the amount in dispute, in your numbers." }));
+      box.appendChild(h("p", { class: "tnum", style: "margin:4px 0 0;font-size:14px;font-weight:600;line-height:1.65;color:var(--ink-900)", text: c.rush ? "The packet with rush: $449, once ($299 + $150 rush). Whatever comes back, that number does not move." : "The packet: $299, once. Whatever comes back, that number does not move." }));
+      box.appendChild(h("p", { class: "tnum", style: "margin:6px 0 0;font-size:17px;font-weight:700;line-height:1.55;color:var(--ink-950)", text: "If $" + fmtAmount(amount) + " comes back, you keep $" + fmtAmount(amount) + ". All of it." }));
+      box.appendChild(h("p", { style: "margin:4px 0 0;font-size:13.5px;font-weight:600;line-height:1.6;color:var(--ink-900)", text: FLAT_PACKET_LINE }));
+      if (amount >= total) {
+        box.appendChild(h("p", { class: "tnum", style: "margin:6px 0 0;font-size:13.5px;line-height:1.6;color:var(--ink-700)", text: "The packet pays for itself if $" + fmtAmount(total) + " of the $" + fmtAmount(amount) + " comes back." }));
+      } else {
+        box.appendChild(h("p", { class: "tnum", style: "margin:6px 0 0;font-size:13.5px;line-height:1.6;color:var(--ink-700)", text: "Your claim is smaller than the packet price. The math only works if the listing rating and the next bookings matter more than the $" + fmtAmount(amount) + "; the free verdict above says whether we think the case is there." }));
+      }
+      box.appendChild(h("p", { style: "margin:6px 0 0;font-size:13px;font-weight:600;line-height:1.6;color:var(--ink-900)", text: "If our full read of your file finds no case, the $299 comes back in full." }));
+      return box;
+    }
+
+    /** The offer as a three-row milestone table (winner mechanic
+     *  4): step 1 already done free, step 2 carries a real computed
+     *  delivery date and the flat price, step 3 is included. Rush
+     *  is a priced toggle inside row 2, never a separate offer, and
+     *  toggling it recomputes the date and the panel total through
+     *  the case's own rush flag. The one add-on slot holds only the
+     *  second review on the same stay, on review cases. */
+    function makeMilestoneTable(c) {
+      var isPacket = c.offer === "packet";
+      var isReview = c.offer === "review-removal" && c.platform === "airbnb";
+      if (!isPacket && !isReview) return null;
+      var wrap = h("div", { "data-milestone-table": c.offer, class: "card", style: "margin-top:20px;padding:20px" });
+      wrap.appendChild(h("p", { class: "eyebrow", style: "color:var(--ember-700)", text: "The work, in order" }));
+      var rows = h("div", { style: "margin-top:2px;display:grid" });
+      function row(n, title, detail, price) {
+        var r = h("div", { style: "display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;justify-content:space-between;border-top:1px solid var(--hairline);padding-top:10px;margin-top:10px" });
+        var left = h("div", { style: "flex:1 1 300px" });
+        left.appendChild(h("p", { style: "margin:0;font-size:14.5px;font-weight:700;line-height:1.55;color:var(--ink-950)", text: n + ". " + title }));
+        if (detail) left.appendChild(h("p", { style: "margin:2px 0 0;font-size:13px;line-height:1.6;color:var(--ink-600)", text: detail }));
+        r.appendChild(left);
+        r.appendChild(h("p", { class: "tnum", style: "margin:0;font-size:14.5px;font-weight:700;color:var(--ember-700)", text: price }));
+        rows.appendChild(r);
+        return r;
+      }
+      if (isPacket) {
+        row(1, "Full read and gap list", "Done, free. It is in your case file above.", "Free");
+        var stdDate = deliveryDateFor(c.createdAt, false);
+        var rushDate = deliveryDateFor(c.createdAt, true);
+        var r2 = row(2, "Escalation packet, drafted against " + (c.platform === "airbnb" ? "Airbnb\u2019s" : "the platform\u2019s") + " exact wording, in your hands by " + (c.rush ? rushDate : stdDate), c.rush ? "Rush is on: 48-hour delivery." : "Standard delivery, " + STANDARD_DELIVERY_DAYS + " days.", c.rush ? "$449 flat" : "$299 flat");
+        var tog = h("button", { type: "button", class: "btn btn-ghost pressable", "data-rush-toggle": "", style: "flex:1 1 100%;margin-top:8px", text: c.rush ? "Rush is on (+$150). Tap to return to standard delivery by " + stdDate + ", $299 flat." : "+$150: in your hands by " + rushDate + " instead." });
+        tog.addEventListener("click", function () {
+          // Rush is priced into the PayPal order, so it can only be
+          // switched while the case is unpaid; a paid case never
+          // gains or sheds it here.
+          var fresh = getCase(c.id);
+          if (!fresh || isPaid(fresh)) return;
+          updateCase(c.id, { rush: !fresh.rush });
+          renderVerdictView(c.id);
+          showView("verdict");
+        });
+        r2.appendChild(tog);
+        row(3, "Escalation round if " + (c.platform === "airbnb" ? "Airbnb" : "the platform") + " pushes back", c.platform === "airbnb" ? "The day-30 form is prepared if they still say no." : "Prepared from the same file, no second fee.", "Included, $0");
+      } else {
+        row(1, "Scan and bucket verdict", "Done, free. It is in your case file above.", "Free");
+        row(2, "Removal packet, built from your record, in your hands by " + deliveryDateFor(c.createdAt, false), "You file it from your own account, with the exact submission steps.", "$49 to start");
+        row(3, "Second request round, if the platform allows one", "You get 2 removal requests per review, ever; while one is left, that round is free.", "Included, $0");
+      }
+      wrap.appendChild(rows);
+      if (isReview) wrap.appendChild(h("p", { style: "margin:12px 0 0;font-size:13px;line-height:1.6;color:var(--ink-600)", text: "Second review, same stay: +$49 to start, +$100 only if it comes off. It is the one add-on; nothing else is ever added to this case." }));
+      return wrap;
+    }
+
+    var caseFileSent = null; // { id, email } once this session sent a case file from the verdict view
+    /** The case file is the email capture (winner mechanic 3): one
+     *  ask, under the file, framed as delivery of the file itself.
+     *  Sending it fires the same case record the reminder list and
+     *  the pre-payment touches run from, and the case number goes on
+     *  screen at the same moment. The reminder signup stays a
+     *  separate control with its own two-email promise. */
+    function makeCaseFileEmailStrip(c) {
+      var wrap = h("div", { class: "card", "data-case-file-email": "", style: "margin-top:20px;padding:20px" });
+      if (caseFileSent && caseFileSent.id === c.id) {
+        wrap.appendChild(h("p", { role: "status", style: "margin:0;font-size:14.5px;font-weight:600;line-height:1.65;color:var(--state-ok)", text: "Case #" + c.id + ". This file is on its way to " + caseFileSent.email + "." }));
+        return wrap;
+      }
+      wrap.appendChild(h("p", { class: "font-display", style: "margin:0;font-size:17px;font-weight:700;color:var(--ink-950)", text: "Email me this case file" }));
+      wrap.appendChild(h("p", { style: "margin:6px 0 0;font-size:13.5px;line-height:1.6;color:var(--ink-600)", text: "The file, your two dates, and your case number. Case updates come to this address. Nothing else is sold to it, and every email carries a stop line." }));
+      var form = h("form", { style: "margin-top:12px;display:flex;flex-wrap:wrap;gap:8px" });
+      var input = h("input", { class: "field", type: "email", required: "", autocomplete: "email", placeholder: "you@example.com", "aria-label": "Email me this case file", style: "flex:1 1 240px" });
+      var btn = h("button", { type: "submit", class: "btn btn-primary pressable", style: "flex-shrink:0", text: "Send my case file" });
+      form.appendChild(input); form.appendChild(btn);
+      form.addEventListener("submit", function (ev) {
+        ev.preventDefault();
+        var email = input.value.trim();
+        if (!email || email.indexOf("@") < 0) return;
+        updateCase(c.id, { contactEmail: email });
+        var fresh = getCase(c.id);
+        // Same split as the reminder signup: a paid case forwards
+        // the email with its delivery; an unpaid case sends the case
+        // record the desk's follow-up runs from.
+        if (fresh && isPaid(fresh)) deliverCase(fresh, fresh.paymentOrderId || "");
+        else if (fresh) postDeskRecord(caseRecordPayload(fresh));
+        caseFileSent = { id: c.id, email: email };
+        renderVerdictView(c.id);
+        showView("verdict");
+      });
+      wrap.appendChild(form);
+      wrap.appendChild(privacyLine());
+      return wrap;
+    }
+
     function makeDeliveryEmailStrip(c) {
       var wrap = h("div", { class: "card anim-strip", style: "margin-top:20px;padding:20px" });
       wrap.appendChild(h("p", { class: "font-display", style: "margin:0;font-size:17px;font-weight:700;color:var(--ink-950)", text: "Where your packet and your review reply go" }));
@@ -3535,11 +3828,13 @@
       // verdict panel
       root.appendChild(makeVerdictPanel(v));
       fireFunnelEvent(c, "verdict_shown", v.tone);
-      if (winnable && c.offer === "packet" && c.feeRoute === "success-fee" && c.amountAtStake > 0) {
-        var keepBox = h("div", { style: "margin-top:12px;border-radius:12px;padding:12px 16px;background:var(--surface-wash)" });
-        keepBox.appendChild(h("p", { class: "tnum", style: "margin:0;font-size:14px;font-weight:700;line-height:1.65;color:var(--ink-950)", text: successFeeKeepLine(c.amountAtStake, c.rush) }));
-        root.appendChild(keepBox);
-      }
+      var keepTable = (winnable && !isPaid(c)) ? makeKeepTable(c) : null;
+      if (keepTable) root.appendChild(keepTable);
+      // your case file: the durable artifact of this review, rendered
+      // before the delivery card so the payment panel below follows it
+      root.appendChild(makeCaseFile(c, v));
+      fireFunnelEvent(c, "case_file_viewed", v.tone);
+      if (!c.contactEmail || (caseFileSent && caseFileSent.id === c.id)) root.appendChild(makeCaseFileEmailStrip(c));
       // packet delivery card + cleaner-originals protocol
       if (winnable && c.offer === "packet" && clocks && !dateProblem) {
         var delivery = deliveryDateFor(c.createdAt, c.rush);
@@ -3577,6 +3872,8 @@
       if (winnable && !isPaid(c)) {
         root.appendChild(makeGuaranteeBlock(c.platform, c.claimType));
         if (!c.contactEmail) root.appendChild(makeDeliveryEmailStrip(c));
+        var msTable = makeMilestoneTable(c);
+        if (msTable) root.appendChild(msTable);
         root.appendChild(makePaymentPanel(c, { onPaid: function () { refreshCaseCount(); } }));
       }
       if (winnable && isPaid(c)) {
@@ -3689,31 +3986,6 @@
         wrap.appendChild(h("p", { class: "tnum", style: "margin:4px 0 0;font-size:13px;font-weight:700;color:var(--ink-950)", text: "Delivery committed for " + deliveryDateFor(c.createdAt, c.rush) + ". Miss it and you are refunded in full. That date is the guarantee trigger." }));
       }
       return wrap;
-    }
-
-    function makeDealBox(c) {
-      var paidTotal = amountPaidFor(c);
-      var feeAccrued = c.outcomeAmount != null && c.outcomeAmount > 0 ? Math.min(Math.round(c.outcomeAmount * 0.3), Math.max(0, 1500 - paidTotal)) : 0;
-      var capRemaining = Math.max(0, 1500 - paidTotal - feeAccrued);
-      var box = h("div", { class: "card", style: "margin-top:16px;padding:16px" });
-      box.appendChild(h("p", { class: "font-display", style: "margin:0;font-size:16px;font-weight:700;color:var(--ink-950)", text: "Your success-fee deal, in numbers" }));
-      box.appendChild(h("p", { style: "margin:6px 0 0;font-size:13.5px;line-height:1.65;color:var(--ink-700)", text: SUCCESS_FEE_SENTENCE }));
-      var dl = h("dl", { style: "margin:12px 0 0;display:grid;grid-template-columns:1fr 1fr;gap:10px 16px" });
-      [
-        ["Paid so far", "$" + fmtAmount(paidTotal)],
-        ["Fee accrued on what came back", c.outcomeAmount == null ? "Nothing recovered yet" : "$" + fmtAmount(Math.max(0, feeAccrued))],
-        ["Cap left before the $1,500 ceiling", "$" + fmtAmount(capRemaining)],
-        ["Still owed if nothing comes back", "$0"]
-      ].forEach(function (r) {
-        dl.appendChild(h("div", null, [
-          h("dt", { style: "font-size:11.5px;font-weight:700;letter-spacing:0.04em;text-transform:uppercase;color:var(--ink-600)", text: r[0] }),
-          h("dd", { class: "tnum", style: "margin:2px 0 0;font-size:16px;font-weight:700;color:var(--ink-950)", text: r[1] })
-        ]));
-      });
-      box.appendChild(dl);
-      box.appendChild(h("p", { style: "margin:10px 0 0;font-size:13px;line-height:1.6;color:var(--ink-600)", text: SECOND_CHARGE_FLOW + " " + SUCCESS_FEE_NONREPORT + " " + SUCCESS_FEE_NOANSWER + " " + SUCCESS_FEE_CHARGEBACK }));
-      box.appendChild(h("p", { style: "margin:8px 0 0;font-size:13px;line-height:1.6;font-weight:600;color:var(--ink-900)", text: "When the platform decides, send the decision screenshot or record the outcome below: that triggers your final accounting. $0 back closes the fee at $0." }));
-      return box;
     }
 
     function makeProPanel(c) {
@@ -3868,7 +4140,6 @@
         if (c.paymentOrderId) paidBox.appendChild(h("p", { class: "tnum", style: "margin:4px 0 0;font-size:12.5px;font-weight:600;color:var(--ink-700)", text: (c.subscriptionId ? "PayPal subscription " : "PayPal order ") + c.paymentOrderId + (c.subscriptionId ? ", your subscription reference. Keep it with the case." : ", your payment reference. Keep it with the case.") }));
         card.appendChild(paidBox);
         card.appendChild(makeStageTracker(c));
-        if (c.offer === "packet" && c.feeRoute === "success-fee") card.appendChild(makeDealBox(c));
         if (c.offer === "packet") {
           var checklist = h("div", { class: "card", style: "margin-top:16px;padding:16px" });
           checklist.appendChild(h("p", { class: "font-display", style: "margin:0;font-size:16px;font-weight:700;color:var(--ink-950)", text: "Your packet\u2019s evidence checklist" }));
@@ -3891,6 +4162,7 @@
           card.appendChild(makePaymentPanel(c, { onPaid: function () { refreshCaseCount(); renderCases(); } }));
         }
       }
+      card.appendChild(makeCaseFile(c, v));
       var del = h("button", { type: "button", class: "btn btn-danger pressable", style: "margin-top:16px", text: deleteLabelFor(c) });
       del.addEventListener("click", function () {
         // The handler reads the confirm off the case object, freshly
@@ -3923,9 +4195,8 @@
         var recovered = c.outcomeAmount != null ? c.outcomeAmount : 0;
         var paidTotal = amountPaidFor(c);
         var line;
-        if (c.offer === "packet" && c.feeRoute === "success-fee") {
-          var fee = Math.min(Math.round(recovered * 0.3), Math.max(0, 1500 - paidTotal));
-          line = "The accounting: you paid $" + fmtAmount(paidTotal) + " upfront. The platform paid $" + fmtAmount(recovered) + ". The success fee on it is $" + fmtAmount(Math.max(0, fee)) + ", invoiced only after the itemized accounting and your confirm-or-correct window. Your all-in total stays under the $1,500 cap.";
+        if (c.offer === "packet") {
+          line = "The record: you paid $" + fmtAmount(paidTotal) + " for the packet, flat. The platform paid $" + fmtAmount(recovered) + ", and all of it is yours: we never take a cut of a recovery, so nothing further is owed on this case.";
         } else if (c.offer === "review-removal") {
           line = recovered > 0
             ? "The accounting: you paid $49 to start. Removal is verified on your public listing, so the $100 success part is invoiced, only after the removal was verified on your public listing and shown to you. If the review is reinstated within 30 days the $100 comes back."
@@ -3943,7 +4214,7 @@
       }
       var box2 = h("div", { class: "card", style: "padding:16px" });
       box2.appendChild(h("p", { class: "font-display", style: "margin:0;font-size:16px;font-weight:700;color:var(--ink-950)", text: "Tell us the decision" }));
-      box2.appendChild(h("p", { style: "margin:4px 0 0;font-size:13.5px;line-height:1.65;color:var(--ink-700)", text: "When the platform decides, send the decision here. That triggers your final accounting, and $0 closes at $0." }));
+      box2.appendChild(h("p", { style: "margin:4px 0 0;font-size:13.5px;line-height:1.65;color:var(--ink-700)", text: c.offer === "review-removal" ? "When the platform decides, send the decision here. The $100 turns on it: it is invoiced only after the removal is verified on your public listing." : "When the platform decides, send the decision here. It closes the case on this page and the desk\u2019s follow-up runs from it. Nothing is billed on an outcome." }));
       var form = h("form", { style: "margin-top:12px;display:grid;gap:10px" });
       var sel = h("select", { class: "field", "aria-label": "Platform outcome" });
       Object.keys(OUTCOME_LABELS).forEach(function (k) { sel.appendChild(h("option", { value: k, text: OUTCOME_LABELS[k] })); });
