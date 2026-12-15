@@ -122,6 +122,10 @@
       @keyframes stripIn { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
       @keyframes circleDraw { from { stroke-dashoffset: 63; } to { stroke-dashoffset: 0; } }
       .anim-step { animation: stepIn var(--dur-slow) var(--ease-out) backwards; }
+      @keyframes stepInBack { from { opacity: 0; transform: translateX(-16px) translateY(var(--rise-md)); } to { opacity: 1; transform: translateX(0) translateY(0); } }
+      .anim-step-back { animation-name: stepInBack; }
+      [data-focus-anchor]:focus { outline: none; }
+      .sdk-skeleton { height: 52px; border-radius: 12px; background: var(--surface-wash); animation: statusPulse 1.6s ease-in-out infinite; }
       .anim-caption { animation: captionIn var(--dur-base) var(--ease-out) backwards; }
       .verdict-panel { animation: verdictStamp 420ms var(--ease-out) backwards; }
       .sel-ring { animation: ringSettle 460ms var(--ease-out); }
@@ -146,6 +150,7 @@
         .card-hover:hover { transform: none; }
         .anim-step, .anim-caption, .anim-strip, .verdict-panel, .sel-ring, .sel-ring-plain, .pay-reveal { animation: none; }
         .check-circle-path { animation: none; stroke-dashoffset: 0; }
+        .sdk-skeleton { animation: none; }
         .field { transition: none; }
         .btn::after, .method-btn::after { display: none; }
         .method-btn:active { transform: none; }
@@ -169,7 +174,7 @@
       .eyebrow { font-size: 11px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; }
 
       /* ---------- Buttons ---------- */
-      .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; border: none; cursor: pointer; text-decoration: none; transition: background-color var(--dur-fast) var(--ease-out), transform var(--dur-instant) var(--ease-out), opacity var(--dur-fast) var(--ease-out); }
+      .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; border: none; cursor: pointer; text-decoration: none; min-height: 48px; padding: 10px 22px; border-radius: 12px; font-weight: 650; transition: background-color var(--dur-fast) var(--ease-out), transform var(--dur-instant) var(--ease-out), opacity var(--dur-fast) var(--ease-out); }
       #intake-actions .btn { min-height: 48px; }
       .btn:active { transform: scale(0.98); }
       .btn-primary { background: var(--ember-600); color: #fff; }
@@ -182,7 +187,7 @@
       .text-action:hover { text-decoration-color: var(--ember-600); }
 
       /* ---------- Cards & panels ---------- */
-      .card { background: var(--surface-card); border: 1px solid var(--hairline); border-radius: 16px; }
+      .card { background: var(--surface-card); border: 1px solid var(--hairline); border-radius: 20px; }
       .panel-wash { background: var(--surface-wash); border: 1px solid var(--hairline); border-radius: 16px; }
       .hairline-top { border-top: 1px solid var(--hairline); }
 
@@ -224,7 +229,7 @@
 
       /* ---------- Footer ---------- */
       footer { background: var(--ink-950); color: #fff; }
-      .foot-link { display: block; text-align: left; background: none; border: none; color: rgba(255,255,255,.85); font-size: 14px; font-weight: 600; cursor: pointer; padding: 8px 0; min-height: 40px; }
+      .foot-link { display: block; text-align: left; background: none; border: none; color: rgba(255,255,255,.85); font-size: 14px; font-weight: 600; cursor: pointer; padding: 8px 0; min-height: 44px; }
       .foot-link:hover { color: #fff; }
 
       @media print {
@@ -368,6 +373,7 @@
           <p class="eyebrow" style="color:var(--ember-700)">Free Claim Review · No account · Nothing charged</p>
           <h1 class="font-display" style="margin:8px 0 0;font-size:34px;line-height:1.12;font-weight:560;letter-spacing:-0.01em;color:var(--ink-950)">Two minutes. Then it&rsquo;s our problem.</h1>
           <p style="margin:12px 0 0;padding:12px 16px;border-radius:16px;border:1px solid rgba(194,65,12,0.35);background:var(--ember-050);font-size:14.5px;line-height:1.6;font-weight:600;color:var(--ink-900)">We draft, you submit from your own account, we never ask for your password. Airbnb bans credential sharing, and drafting is the legitimate route. (Elite portfolio cases run through your Airbnb co-host invite instead.)</p>
+          <p id="intake-carry" hidden style="margin:12px 0 0;border-radius:12px;padding:10px 14px;background:var(--surface-wash);font-size:13.5px;font-weight:600;color:var(--ink-900)"></p>
           <div class="steps-strip" style="margin-top:16px;display:grid;gap:12px;padding:16px" id="intake-expect" aria-label="How this works"></div>
           <p style="margin:12px 0 0;font-size:13px;font-weight:600;color:var(--ink-600)">No account, no phone, no uploads at intake, the only name we ever ask is optional, on the last step, and only so a cleaner or co-host who sent you gets their referral recorded. Your email is asked only after the verdict, as the deadline reminder.</p>
 
@@ -389,9 +395,9 @@
               <p class="tnum" style="margin:4px 0 0;font-size:12.5px;color:var(--ink-600)" id="intake-error-case"></p>
             </div>
             <div style="margin-top:28px;display:flex;gap:12px" id="intake-actions">
-              <button type="button" class="btn btn-ghost pressable" id="intake-back" style="height:52px;padding:0 24px;border-radius:999px;font-size:15px;font-weight:650" hidden>&larr; Back</button>
-              <button type="button" class="btn btn-primary" id="intake-next" style="flex:1;height:52px;border-radius:999px;font-size:15.5px;font-weight:650">Continue &rarr;</button>
-              <button type="submit" class="btn btn-primary" id="intake-submit" style="flex:1;height:52px;border-radius:999px;font-size:15.5px;font-weight:650" hidden>Start my Free Claim Review</button>
+              <button type="button" class="btn btn-ghost pressable" id="intake-back" style="height:52px;padding:0 24px;border-radius:12px;font-size:15px;font-weight:650" hidden>&larr; Back</button>
+              <button type="button" class="btn btn-primary" id="intake-next" style="flex:1;height:52px;border-radius:12px;font-size:15.5px;font-weight:650">Continue &rarr;</button>
+              <button type="submit" class="btn btn-primary" id="intake-submit" style="flex:1;height:52px;border-radius:12px;font-size:15.5px;font-weight:650" hidden>Start my Free Claim Review</button>
             </div>
             <p style="margin:8px 0 0;text-align:center;font-size:12px;font-weight:500;color:var(--ink-600)" id="intake-footnote"></p>
           </form>
@@ -1165,6 +1171,27 @@
           actionPill.appendChild(pick);
         }
       }
+      // A pasted ISO date (copied from a confirmation email, a
+      // spreadsheet, the platform's own message) lands in one move:
+      // the clipboard text is read, and only when it is exactly a real
+      // calendar date in YYYY-MM-DD form does the field take it, fire
+      // the same change path as a pick, and keep the paste out of the
+      // native segment editor, whose per-segment commits are the
+      // hostile path batch 3B removed. Anything else pastes natively,
+      // untouched.
+      input.addEventListener("paste", function (ev) {
+        var text = "";
+        try { text = (ev.clipboardData || window.clipboardData).getData("text") || ""; } catch (e) { return; }
+        text = String(text).trim();
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(text)) return;
+        var dp = text.split("-");
+        var d = new Date(text + "T00:00:00");
+        if (isNaN(d.getTime()) || d.getFullYear() !== Number(dp[0]) || d.getMonth() !== Number(dp[1]) - 1 || d.getDate() !== Number(dp[2])) return;
+        ev.preventDefault();
+        input.value = text;
+        render();
+        if (opts.onChange) opts.onChange(input.value);
+      });
       input.addEventListener("change", function () { render(); if (opts.onChange) opts.onChange(input.value); });
       wrap.appendChild(visual);
       wrap.appendChild(input);
@@ -1231,7 +1258,7 @@
     function clockCell(title, left, dateStr, pct, urgentAt) {
       var urgent = left <= urgentAt;
       var fill = h("div", { class: "progress-fill", style: "height:100%;width:100%;border-radius:999px;transform:scaleX(" + Math.max(0.02, pct / 100) + ");background:" + (urgent ? "var(--ember-500)" : "var(--ink-950)"), role: "presentation" });
-      return h("div", { class: "card", style: "padding:16px;border-radius:16px" }, [
+      return h("div", { class: "card", style: "padding:16px;border-radius:20px" }, [
         h("p", { class: "eyebrow", style: "color:var(--ink-600)", text: title }),
         h("p", { class: "tnum", style: "margin:6px 0 0;font-size:28px;line-height:1;font-weight:700;letter-spacing:-0.01em;color:" + (urgent ? "var(--ember-700)" : "var(--ink-950)"), text: daysLabel(left) }),
         h("p", { style: "margin:6px 0 0;font-size:12px;font-weight:500;color:var(--ink-600)", text: "Deadline " + dateStr }),
@@ -1257,7 +1284,7 @@
     /** Per-platform clock note for Vrbo / Booking.com cases. */
     function makePlatformClockNote(platform, claimType, checkoutDate, clocks) {
       if (platform === "airbnb") return makeClockReadout(clocks, checkoutDate, true);
-      var box = h("div", { class: "card", style: "padding:16px;border-radius:16px", role: "note" });
+      var box = h("div", { class: "card", style: "padding:16px;border-radius:20px", role: "note" });
       if (platform === "vrbo" && ["damage-denied", "damage-new", "escalation"].indexOf(claimType) >= 0) {
         var left = 14 - clocks.daysSince;
         box.appendChild(h("p", { class: "eyebrow", style: "color:var(--ink-600)", text: "Vrbo damage, one claim per stay" }));
@@ -1331,7 +1358,7 @@
     function makeGuaranteeBlock(platform, claimType) {
       var airbnbReview = platform === "airbnb" && claimType === "retaliatory-review";
       var nonAirbnbReview = platform !== "airbnb" && claimType === "retaliatory-review";
-      var box = h("div", { class: "card", style: "padding:20px;border-radius:16px" });
+      var box = h("div", { class: "card", style: "padding:20px;border-radius:20px" });
       box.appendChild(h("p", { class: "eyebrow", style: "color:var(--ink-600)", text: "The published guarantee" }));
       var ul = h("ul", { style: "margin:8px 0 0;padding:0;list-style:none;display:grid;gap:6px;font-size:14px;font-weight:600;line-height:1.6;color:var(--ink-900)" });
       var items = [
@@ -1352,7 +1379,7 @@
     /** A labeled sample packet (ruling 1.5): the work product, visible
      *  before payment. Clearly a redacted composite, never a real case. */
     function makeSamplePacket() {
-      var box = h("div", { class: "card", style: "border-radius:16px;overflow:hidden" });
+      var box = h("div", { class: "card", style: "border-radius:20px;overflow:hidden" });
       var chev = h("span", { class: "faq-chevron", "aria-hidden": "true", style: "font-size:18px;color:var(--ember-600)", text: "\u2304" });
       var body = h("div", { class: "faq-panel", "aria-hidden": "true" });
       var btn = h("button", { type: "button", class: "pressable", "aria-expanded": "false", style: "display:flex;width:100%;align-items:center;justify-content:space-between;gap:12px;padding:16px 20px;background:none;border:none;cursor:pointer;text-align:left" }, [
@@ -1566,6 +1593,14 @@
 
     // ---------- router ----------
     var currentView = "home";
+    function focusAnchor(root) {
+      if (!root) return;
+      var anchor = root.querySelector("h1") || root.querySelector("h2") || root.querySelector("legend") || root.querySelector(".font-display");
+      if (!anchor) return;
+      if (!anchor.hasAttribute("tabindex")) anchor.setAttribute("tabindex", "-1");
+      anchor.setAttribute("data-focus-anchor", "");
+      try { anchor.focus({ preventScroll: true }); } catch (e) { anchor.focus(); }
+    }
     function showView(name) {
       stopAllLive();
       closeAllPaymentPanels($("#view-" + name));
@@ -1578,7 +1613,8 @@
       main.classList.remove("anim-page");
       void main.offsetWidth;
       main.classList.add("anim-page");
-      window.scrollTo({ top: 0, behavior: "auto" });
+      window.scrollTo({ top: 0, behavior: "instant" });
+      focusAnchor($("#view-" + name));
       refreshCaseCount();
     }
     function goHome(anchor) {
@@ -1675,7 +1711,7 @@
       document.head.appendChild(style);
     }
     function makeFaqItem(q, a, openFirst) {
-      var box = h("div", { class: "card", style: "border-radius:16px;overflow:hidden" });
+      var box = h("div", { class: "card", style: "border-radius:20px;overflow:hidden" });
       var chev = h("span", { class: "faq-chevron" + (openFirst ? " open" : ""), "aria-hidden": "true", style: "flex-shrink:0;font-size:18px;color:var(--ember-600)", text: "\u2304" });
       var body = h("div", { class: "faq-panel" + (openFirst ? " open" : ""), "aria-hidden": String(!openFirst) });
       var btn = h("button", { type: "button", class: "pressable", "aria-expanded": String(!!openFirst), style: "display:flex;width:100%;align-items:center;justify-content:space-between;gap:12px;padding:16px 20px;background:none;border:none;cursor:pointer;text-align:left" }, [
@@ -1694,7 +1730,7 @@
     }
     function makeOfferCard(offer) {
       var recommended = offer.id === "packet";
-      var card = h("article", { class: "card-hover", style: "display:flex;height:100%;flex-direction:column;padding:24px;border-radius:16px;" + (recommended ? "background:var(--ember-050);border:1.5px solid var(--ember-600)" : "background:var(--surface-card);border:1px solid var(--hairline)") });
+      var card = h("article", { class: "card-hover", style: "display:flex;height:100%;flex-direction:column;padding:24px;border-radius:20px;" + (recommended ? "background:var(--ember-050);border:1.5px solid var(--ember-600)" : "background:var(--surface-card);border:1px solid var(--hairline)") });
       if (recommended) card.appendChild(h("p", { class: "eyebrow", style: "color:var(--ember-700)", text: "Lowest cost to start a claim" }));
       card.appendChild(h("h3", { style: "margin:8px 0 0;font-size:17px;line-height:1.35;font-weight:650;letter-spacing:-0.01em;color:var(--ink-950)", text: offer.name }));
       card.appendChild(h("p", { class: "tnum", style: "margin:12px 0 0;display:flex;align-items:baseline;gap:8px" }, [
@@ -1737,6 +1773,7 @@
     var INTAKE_STEPS = ["What happened", "Clock and wording", "Your evidence", "How we handle it"];
     var S = null; // intake state
     var intakeStep = 0;
+    var lastIntakeStep = -1; // last rendered step, for transition direction + focus
     var submitArmed = true;
 
     function blankIntake() {
@@ -1745,10 +1782,10 @@
         platformSaid: "", secondRejection: "", retaliationFor: "", evidence: [],
         attempts: "", attemptsChip: "", partialOffer: false,
         offerId: "packet", feeRoute: "success-fee", feeTouched: false, rush: false, referrer: "",
-        propertyState: "", claimKind: ""
+        propertyState: "", claimKind: "", source: ""
       };
     }
-    var DRAFT_FIELDS = ["platform", "claimType", "checkoutDate", "amount", "platformSaid", "secondRejection", "evidence", "attempts", "attemptsChip", "partialOffer", "offerId", "feeRoute", "feeTouched", "rush", "referrer", "retaliationFor", "propertyState", "claimKind"];
+    var DRAFT_FIELDS = ["platform", "claimType", "checkoutDate", "amount", "platformSaid", "secondRejection", "evidence", "attempts", "attemptsChip", "partialOffer", "offerId", "feeRoute", "feeTouched", "rush", "referrer", "retaliationFor", "propertyState", "claimKind", "source"];
     function loadDraft() {
       try {
         var raw = localStorage.getItem(DRAFT_KEY);
@@ -1794,9 +1831,85 @@
     }
     function clearDraft() { try { localStorage.removeItem(DRAFT_KEY); } catch (e) {} }
 
+    // ---------- carry-over from the estate's free tools ----------
+    // The tools link here carrying what the host already told them:
+    // /start/?from=evidence-check&platform=airbnb&ev=Before%20photos,...
+    // Read once at boot. openIntake applies a carried field only where
+    // the host has not already answered: a restored draft is the host's
+    // own later word and always wins over the link. Unknown sources and
+    // malformed values are ignored silently, field by field, and the
+    // parse never throws: a bad link lands on the same clean intake as
+    // no link at all.
+    var CARRY_LINES = {
+      "evidence-check": "Your evidence answers came with you from the evidence checker. Nothing to retype.",
+      "value-estimator": "Your documented cost came with you from the value estimator. Nothing to retype.",
+      "denial-decoder": "The wording you decoded came with you from the denial decoder. Nothing to retype.",
+      "deadline-calculator": "Your checkout date came with you from the deadline calculator. Nothing to retype."
+    };
+    function readCarry() {
+      try {
+        var qs = (window.location && window.location.search) || "";
+        if (!qs || qs.charAt(0) !== "?") return null;
+        var params = {};
+        qs.slice(1).split("&").forEach(function (pair) {
+          var i = pair.indexOf("=");
+          if (i < 0) return;
+          try { params[decodeURIComponent(pair.slice(0, i))] = decodeURIComponent(pair.slice(i + 1).replace(/\+/g, " ")); } catch (e) { /* one bad pair never sinks the rest */ }
+        });
+        if (!params.from || !CARRY_LINES[params.from]) return null;
+        var carry = { from: params.from };
+        if (params.platform && PLATFORMS.some(function (p) { return p.id === params.platform; })) carry.platform = params.platform;
+        if (params.checkout && !checkoutDateProblem(params.checkout)) carry.checkoutDate = params.checkout;
+        if (params.amount !== undefined && params.amount.trim() !== "") {
+          var n = parseAmount(params.amount);
+          if (!isNaN(n) && n > 0) carry.amount = String(Math.round(n));
+        }
+        if (params.said && params.said.trim() && params.said.length <= 4000) carry.platformSaid = params.said;
+        if (params.ev) {
+          var allowedEvidence = EVIDENCE_OPTIONS.concat(["Charge or claim record", "Senior manager\u2019s written instructions"]);
+          var evs = [];
+          params.ev.split(",").forEach(function (s) {
+            var v = s.trim();
+            if (allowedEvidence.indexOf(v) >= 0 && evs.indexOf(v) < 0) evs.push(v);
+          });
+          if (evs.length) carry.evidence = evs;
+        }
+        return carry;
+      } catch (e) { return null; }
+    }
+    var urlCarry = readCarry();
+    var carryNoteText = "";
     function openIntake(seed) {
       seed = seed || {};
-      S = loadDraft() || blankIntake();
+      var draft = loadDraft();
+      S = draft || blankIntake();
+      carryNoteText = "";
+      if (urlCarry) {
+        // The link fills only what the host has not already answered.
+        // Platform is the one field whose blank and answered states
+        // look alike (airbnb is both the default and a real answer),
+        // so a restored draft keeps its platform untouched; the rest
+        // fill only while they still hold their blank values.
+        var before = [S.platform, S.checkoutDate, S.amount, S.platformSaid, S.evidence.join("\n")];
+        if (!draft && urlCarry.platform) S.platform = urlCarry.platform;
+        if (urlCarry.checkoutDate && !S.checkoutDate) S.checkoutDate = urlCarry.checkoutDate;
+        if (urlCarry.amount && !S.amount) {
+          S.amount = urlCarry.amount;
+          if (!S.feeTouched) S.feeRoute = parseAmount(S.amount) < 667 ? "success-fee" : "flat";
+        }
+        if (urlCarry.platformSaid && !S.platformSaid) S.platformSaid = urlCarry.platformSaid;
+        if (urlCarry.evidence && S.evidence.length === 0) S.evidence = urlCarry.evidence.slice();
+        S.source = urlCarry.from;
+        // The note names the cargo, so it shows only when the cargo
+        // itself actually landed: evidence for the checker, the amount
+        // for the estimator, the wording for the decoder, the date for
+        // the calculators. A link that carried nothing readable shows
+        // no line at all.
+        var cargo = { "evidence-check": "evidence", "value-estimator": "amount", "denial-decoder": "platformSaid", "deadline-calculator": "checkoutDate" }[urlCarry.from];
+        var cargoBefore = cargo === "evidence" ? before[4] : cargo === "amount" ? before[2] : cargo === "platformSaid" ? before[3] : before[1];
+        var cargoAfter = cargo === "evidence" ? S.evidence.join("\n") : cargo === "amount" ? S.amount : cargo === "platformSaid" ? S.platformSaid : S.checkoutDate;
+        if (cargoAfter && cargoAfter !== cargoBefore) carryNoteText = CARRY_LINES[urlCarry.from];
+      }
       if (seed.platform) S.platform = seed.platform;
       if (seed.claimType) S.claimType = seed.claimType;
       if (seed.checkoutDate && !checkoutDateProblem(seed.checkoutDate)) S.checkoutDate = seed.checkoutDate;
@@ -1840,6 +1953,12 @@
     }
 
     function renderIntake() {
+      // carry-over line: one quiet note when a tool handed its work in
+      var carryEl = $("#intake-carry");
+      if (carryEl) {
+        if (carryNoteText) { carryEl.textContent = carryNoteText; carryEl.hidden = false; }
+        else { carryEl.hidden = true; carryEl.textContent = ""; }
+      }
       // expectation strip
       var ex = $("#intake-expect");
       clearEl(ex);
@@ -1870,7 +1989,7 @@
           h("span", { style: "display:flex;height:32px;width:32px;align-items:center;justify-content:center;border-radius:999px;font-size:13px;font-weight:700;background:" + (i < intakeStep ? "var(--state-ok)" : i === intakeStep ? "var(--ink-950)" : "var(--surface-deep)") + ";color:" + (i <= intakeStep ? "#fff" : "var(--ink-600)"), text: i < intakeStep ? "\u2713" : String(i + 1) }),
           h("span", { style: "font-size:11px;font-weight:700;color:" + (i === intakeStep ? "var(--ink-950)" : "var(--ink-600)"), text: s })
         ]);
-        if (i < intakeStep) b.addEventListener("click", function () { setIntakeError(""); intakeStep = i; renderIntakeChrome(); renderIntakeStep(); });
+        if (i < intakeStep) b.addEventListener("click", function () { setIntakeError(""); intakeStep = i; renderIntakeChrome(); renderIntakeStep(); window.scrollTo({ top: 0, behavior: "smooth" }); });
         dots.appendChild(b);
       });
       $("#intake-progressbar").style.transform = "scaleX(" + ((intakeStep + 1) / INTAKE_STEPS.length) + ")";
@@ -1910,7 +2029,8 @@
     function renderIntakeStep() {
       var root = $("#intake-panels");
       clearEl(root);
-      var panel = h("div", { class: "anim-step" });
+      var stepChanged = intakeStep !== lastIntakeStep;
+      var panel = h("div", { class: stepChanged && intakeStep < lastIntakeStep ? "anim-step anim-step-back" : "anim-step" });
       panel.style.display = "grid"; panel.style.gap = "24px";
       root.appendChild(panel);
       if (intakeStep === 0) buildStep0(panel);
@@ -1918,6 +2038,21 @@
       else if (intakeStep === 2) buildStep2(panel);
       else buildStep3(panel);
       renderIntakeChrome();
+      if (stepChanged) {
+        lastIntakeStep = intakeStep;
+        // A real step change (Next, Back, step dot) lands keyboard and
+        // screen-reader focus on the new step's heading; a same-step
+        // re-render (chip taps) never moves focus. While the intake is
+        // still being opened, showView owns the focus landing instead.
+        if (currentView === "intake") {
+          var anchor = panel.querySelector("legend") || panel.querySelector(".font-display") || panel.querySelector(".flabel");
+          if (anchor) {
+            if (!anchor.hasAttribute("tabindex")) anchor.setAttribute("tabindex", "-1");
+            anchor.setAttribute("data-focus-anchor", "");
+            try { anchor.focus({ preventScroll: true }); } catch (e) { anchor.focus(); }
+          }
+        }
+      }
     }
 
     function buildStep0(panel) {
@@ -2239,7 +2374,7 @@
 
       // before-you-save summary
       var clocks = intakeClocks();
-      var sumBox = h("div", { class: "card", style: "padding:16px;border-radius:16px" });
+      var sumBox = h("div", { class: "card", style: "padding:16px;border-radius:20px" });
       var sumText;
       if (clocks && S.platform === "airbnb") {
         sumText = "Before you save: checkout " + S.checkoutDate + " \u00b7 ";
@@ -2454,7 +2589,7 @@
         partialOffer: false, retaliationFor: null,
         propertyState: S.propertyState || "", claimKind: S.claimKind || "",
         offer: S.offerId, feeRoute: null, rush: false,
-        contactName: null, contactEmail: "", status: "new",
+        contactName: null, contactEmail: "", status: "new", source: S.source || "",
         verdict: { tone: verdict.tone, title: verdict.title, lines: verdict.lines, gaps: verdict.gaps },
         paymentOrderId: null, paidAt: null,
         outcome: null, outcomeAmount: null, outcomeReview: null,
@@ -2504,6 +2639,7 @@
         contactName: S.referrer.trim() || null,
         contactEmail: "",
         status: "new",
+        source: S.source || "",
         verdict: { tone: verdict.tone, title: verdict.title, lines: verdict.lines, gaps: verdict.gaps },
         paymentOrderId: null, paidAt: null,
         outcome: null, outcomeAmount: null, outcomeReview: null,
@@ -2962,9 +3098,13 @@
           : state.payState === "ready" ? "Confirm with " + selectedLabel() + " in the PayPal button below. It opens right here on this page."
           : "Tap a payment method above. Its PayPal confirmation opens right here.";
         bodyBox.appendChild(statusLine);
-        var sdkZone = h("div", { style: "margin:8px auto 0;max-width:420px", "aria-label": selectedLabel() + " checkout through PayPal" });
+        var sdkZone = h("div", { style: "margin:8px auto 0;max-width:420px" + (state.interacted && state.payState !== "unavailable" ? ";min-height:52px" : ""), "aria-label": selectedLabel() + " checkout through PayPal" });
         bodyBox.appendChild(sdkZone);
         state.sdkZone = sdkZone;
+        // While the SDK loads, a calm pulsing placeholder holds the
+        // button's exact space, so the panel never grows under the
+        // reader. mountButtons clears it when the real button lands.
+        if (state.interacted && state.payState !== "unavailable") sdkZone.appendChild(h("div", { class: "sdk-skeleton", "aria-hidden": "true" }));
         // Reserved error slot: the panel never jumps, the space exists
         // from first render.
         var errSlot = h("div", { style: "min-height:44px", "aria-live": "polite" });
@@ -2993,9 +3133,10 @@
           : state.payState === "ready" ? "Confirm the subscription in the PayPal button below. It opens right here on this page."
           : "Tap the PayPal button below to start the subscription. Its confirmation opens right here, on this page.";
         bodyBox.appendChild(statusLine);
-        var sdkZone = h("div", { style: "margin:8px auto 0;max-width:420px", "aria-label": "Subscribe through PayPal" });
+        var sdkZone = h("div", { style: "margin:8px auto 0;max-width:420px" + (!state.subLoadFailed ? ";min-height:52px" : ""), "aria-label": "Subscribe through PayPal" });
         bodyBox.appendChild(sdkZone);
         state.sdkZone = sdkZone;
+        if (!state.subLoadFailed) sdkZone.appendChild(h("div", { class: "sdk-skeleton", "aria-hidden": "true" }));
         var errSlot = h("div", { style: "min-height:44px", "aria-live": "polite" });
         if (state.note) {
           var noteP = h("p", { role: "status", class: "anim-fade", style: "margin:8px auto 0;max-width:52ch;text-align:center;font-size:13px;line-height:1.6;font-weight:600;color:var(--state-bad)" });
