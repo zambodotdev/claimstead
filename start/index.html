@@ -2968,8 +2968,29 @@
       }
       var isSub = cfg.kind === "subscription";
       var paid = paidStateFor(c);
-      var state = { selected: (window.ApplePaySession && window.ApplePaySession.canMakePayments && window.ApplePaySession.canMakePayments()) ? "applepay" : "card", interacted: false, payState: "idle", orderId: "", subscriptionId: "", recordFailed: false, deliveryFailed: false, note: "", instance: null, cancelled: false };
+      var state = { selected: (window.ApplePaySession && window.ApplePaySession.canMakePayments && window.ApplePaySession.canMakePayments()) ? "applepay" : "card", interacted: false, payState: "idle", orderId: "", subscriptionId: "", recordFailed: false, deliveryFailed: false, note: "", instance: null, cancelled: false, approvalStarted: false };
       livePaymentPanels.push(state);
+
+      // Role-play swarm guards (2026-12-15): two hostile paths the
+      // batch audits never drove. (1) A verdict is a judgment with a
+      // shelf life: if the case's filing window closes while this
+      // panel sits open, the stored go is stale, and no order,
+      // subscription, or capture may start from it; the panel
+      // re-renders the verdict view, which re-runs the verdict and
+      // lands on the honest no. (2) An approval is a single event:
+      // a double-fired onApprove (double-click, double-tap, SDK
+      // retry) must never capture twice or deliver the paid case
+      // twice, so the first approval marks the panel and every
+      // later one returns without touching PayPal or the desk.
+      function panelVerdictLive() {
+        var fresh = getCase(c.id) || c;
+        var v = verdictForCase(fresh);
+        return !!v && (v.tone === "go" || v.tone === "tight");
+      }
+      function refuseStaleVerdict() {
+        renderVerdictView(c.id);
+        showView("verdict");
+      }
 
       var section = h("section", { "aria-label": "Payment", class: "pay-panel pay-reveal", style: "margin-top:20px" });
       state.sectionEl = section;
@@ -3162,6 +3183,7 @@
         // failure starts from a clean flag, not from whatever an
         // earlier teardown left behind.
         state.cancelled = false;
+        if (!panelVerdictLive()) { refuseStaleVerdict(); return; }
         state.payState = "loading";
         var mountSeq = (state.mountSeq || 0) + 1;
         state.mountSeq = mountSeq;
@@ -3194,6 +3216,7 @@
             var instance = sdk.Buttons({
               style: { layout: "vertical", label: "subscribe", height: 48 },
               createSubscription: function (_data, actions) {
+                if (!panelVerdictLive()) { refuseStaleVerdict(); return Promise.reject(new Error("The deadline on this case has passed, so there is nothing to pay.")); }
                 return actions.subscription.create({
                   plan_id: cfg.planId,
                   custom_id: String(c.id)
@@ -3201,6 +3224,9 @@
               },
               onApprove: function (data) {
                 if (state.cancelled) return;
+                if (state.approvalStarted || state.payState === "approved") return;
+                if (!panelVerdictLive()) { refuseStaleVerdict(); return; }
+                state.approvalStarted = true;
                 var sid = data.subscriptionID || "";
                 state.orderId = sid;
                 state.subscriptionId = sid;
@@ -3259,6 +3285,7 @@
         });
       }
       function mountButtons() {
+        if (!panelVerdictLive()) { refuseStaleVerdict(); return; }
         state.payState = "loading";
         var statusLine = bodyBox.children[1];
         if (statusLine) statusLine.textContent = "Connecting " + selectedLabel() + " through PayPal\u2026";
@@ -3282,6 +3309,7 @@
               fundingSource: funding.sdkSource,
               style: { layout: "vertical", label: "pay", height: 48 },
               createOrder: function (_data, actions) {
+                if (!panelVerdictLive()) { refuseStaleVerdict(); return Promise.reject(new Error("The deadline on this case has passed, so there is nothing to pay.")); }
                 return actions.order.create({
                   intent: "CAPTURE",
                   purchase_units: [{
@@ -3292,6 +3320,9 @@
                 });
               },
               onApprove: function (data, actions) {
+                if (state.approvalStarted || state.payState === "approved") return Promise.resolve();
+                if (!panelVerdictLive()) { refuseStaleVerdict(); return Promise.resolve(); }
+                state.approvalStarted = true;
                 return actions.order.capture().then(function () {
                   if (state.cancelled) return;
                   var oid = data.orderID || "";
