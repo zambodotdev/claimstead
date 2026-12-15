@@ -169,6 +169,17 @@ main p a[href^="/"]:not(.cta):active{color:var(--ember7)}
 .toolbox input[type="date"]{min-width:0;max-width:100%}
 @supports (-webkit-touch-callout:none){.toolbox input[type="date"]{-webkit-appearance:none;appearance:none}}
 </style>
+<style id="cs-feel">
+a,button,input,select,textarea,summary,label{-webkit-tap-highlight-color:transparent}
+a,button,input,select,textarea,[role="button"]{touch-action:manipulation}
+footer a{min-height:44px}
+.cs-a,.cs-plat{transition:transform .12s var(--ease),background-color .16s var(--ease),color .16s var(--ease),border-color .16s var(--ease)}
+.cs-a:active,.cs-plat:active{transform:scale(.97)}
+#dd-go{transition:transform .12s var(--ease),background-color .16s var(--ease)}
+#dd-go:active{transform:scale(.99)}
+@media (pointer:coarse){nav.crumb a{display:inline-flex;align-items:center;min-height:44px}}
+@media (prefers-reduced-motion:reduce){.cs-a,.cs-plat,#dd-go{transition:none}.cs-a:active,.cs-plat:active,#dd-go:active{transform:none}}
+</style>
 </head>
 <body>
 <header><a class="logo" href="/"><svg aria-hidden="true" viewBox="0 0 24 24" width="26" height="26"><path d="M3 13 L12 4 L21 13" fill="none" stroke="#0A1120" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/><path d="M7.5 16.5 L10.8 20 L17 12.5" fill="none" stroke="#C2410C" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg>claimstead</a><a class="navcta" href="/start/">Free Claim Review</a></header>
@@ -252,6 +263,22 @@ main p a[href^="/"]:not(.cta):active{color:var(--ember7)}
       miss.innerHTML='';
     }
   }
+  // The closing CTA carries the file into the free review: the lines
+  // marked Have it that have a real equivalent among the review's
+  // evidence options travel as pre-ticked answers, so the host never
+  // retypes work this page already holds. Lines with no equivalent
+  // (photo dates, the item inventory, serial numbers, a police
+  // report) pass nothing. The link is built at click time from the
+  // current answers; the static href stays the plain funnel.
+  var EV_MAP={before:'Before photos',after:'After photos',cleaner:'Cleaner notes',quotes:'Repair / replacement quotes',receipts:'Receipts or invoices',messages:'Message thread with guest'};
+  var cta=box.querySelector('a.cta[href="/start/"]');
+  if(cta){cta.addEventListener('click',function(){
+    var ev=[];
+    Object.keys(EV_MAP).forEach(function(id){ if(state[id]==='have') ev.push(EV_MAP[id]); });
+    var url='/start/?from=evidence-check&platform=airbnb';
+    if(ev.length) url+='&ev='+ev.map(encodeURIComponent).join(',');
+    cta.setAttribute('href',url);
+  });}
   box.querySelectorAll('.cs-q').forEach(function(q){
     var id=q.getAttribute('data-q');
     q.querySelectorAll('.cs-a').forEach(function(b){
@@ -348,6 +375,21 @@ main p a[href^="/"]:not(.cta):active{color:var(--ember7)}
   }
   box.querySelectorAll('.cs-plat').forEach(function(b){b.addEventListener('click',function(){plat=b.getAttribute('data-p');render();});});
   dateEl.addEventListener('change',render);
+  // The CTA under the calculator carries the entered checkout date
+  // (and the platform it was counted for) into the free review's
+  // intake, so the date the host just typed is already in place when
+  // they land. Only a real calendar date travels; the static href
+  // stays the plain funnel.
+  var cta=box.querySelector('a.cta[href="/start/"]');
+  if(cta){cta.addEventListener('click',function(){
+    var v=dateEl.value||'';
+    if(/^\d{4}-\d{2}-\d{2}$/.test(v)){
+      var d=new Date(v+'T00:00:00'), p=v.split('-');
+      if(!isNaN(d.getTime())&&d.getFullYear()===Number(p[0])&&d.getMonth()===Number(p[1])-1&&d.getDate()===Number(p[2])){
+        cta.setAttribute('href','/start/?from=deadline-calculator&checkout='+v+'&platform='+plat);
+      }
+    }
+  });}
   render();
 })();
 </script>
