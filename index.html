@@ -215,6 +215,46 @@ footer a{min-height:44px}
 @media (pointer:coarse){nav.crumb a{display:inline-flex;align-items:center;min-height:44px}}
 @media (prefers-reduced-motion:reduce){.cs-a,.cs-plat,#dd-go{transition:none}.cs-a:active,.cs-plat:active,#dd-go:active{transform:none}}
 </style>
+<style id="elevate">
+:root{--sh-float:0 1px 2px rgba(59,36,18,.05),0 16px 40px -12px rgba(59,36,18,.18);--sh-panel:0 2px 4px rgba(59,36,18,.06),0 32px 64px -20px rgba(59,36,18,.3)}
+body{background:radial-gradient(880px 460px at 82% -140px,rgba(234,88,12,.13),transparent 62%),linear-gradient(180deg,#FAEFDB 0%,#FBF6ED 720px)}
+header{max-width:none;padding:12px max(20px,calc(50vw - 400px));background:rgba(251,246,237,.85);backdrop-filter:blur(14px) saturate(1.5);-webkit-backdrop-filter:blur(14px) saturate(1.5)}
+.wrap{max-width:800px;padding-top:34px}
+footer{padding-left:max(20px,calc(50vw - 400px));padding-right:max(20px,calc(50vw - 400px));border-top:3px solid var(--ember)}
+.kicker{display:flex;align-items:center;gap:14px;margin-top:22px;font-size:13px;letter-spacing:.18em}
+.kicker:before{content:"";width:36px;height:2px;background:var(--ember);border-radius:2px;flex:none}
+h1{font-size:clamp(47px,12.6vw,88px);line-height:.99;letter-spacing:-.022em;margin:14px 0 18px}
+.standfirst{font-size:clamp(18px,2.6vw,21.5px);line-height:1.52}
+.human{font-size:17.5px}
+.heroline{margin:28px 0 14px;gap:12px 20px}
+.cta-hero{padding:18px 36px;font-size:17.5px;box-shadow:0 1px 2px rgba(59,36,18,.1),0 18px 36px -12px rgba(194,65,12,.55)}
+.micro{font-size:14.5px}
+.trustline{font-size:17px;margin:6px 0 20px}
+main>h2{font-size:clamp(27px,4.4vw,32px);margin:60px 0 12px}
+main>h2:before{content:"";display:block;width:26px;height:3px;border-radius:2px;background:var(--ember);margin-bottom:16px}
+.toolbox{position:relative;overflow:hidden}
+.toolbox:before{content:"";position:absolute;top:0;left:26px;right:26px;height:13px;background:repeating-linear-gradient(90deg,rgba(255,255,255,.14) 0 1px,transparent 1px 14px);pointer-events:none}
+.toolbox .cs-out strong:first-child{display:block;font-family:"Source Serif 4",Georgia,serif;font-weight:600;font-size:clamp(27px,4.4vw,36px);line-height:1.12;letter-spacing:-.015em;margin-bottom:8px}
+.cs-demo{border-radius:24px;padding:clamp(22px,3.6vw,28px);box-shadow:var(--sh-float),inset 0 1px 0 #fff}
+.cs-marquee{background:linear-gradient(150deg,#131E33 0%,#0A1120 75%);border-top:none;border-bottom:none;border-radius:20px;padding:18px 0;margin:30px 0 10px;box-shadow:var(--sh-float)}
+.cs-marquee-track{animation-duration:64s}
+.cs-marquee-track span{color:rgba(251,246,237,.72);font-size:13px;font-weight:650;letter-spacing:.13em;text-transform:uppercase}
+ol.steps li{padding:16px 18px 16px 64px;border-radius:18px;margin:10px 0}
+ol.steps li:before{width:34px;height:34px;left:17px;top:13px;font-size:16px}
+main table{font-variant-numeric:tabular-nums}
+main table th{font-size:12.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--ink700)}
+#cs-checklist-form{background:#fff;border:1px solid var(--hair);border-radius:20px;padding:18px;box-shadow:var(--sh-float)}
+#cs-checklist-form input[type="email"]{background:var(--wash)}
+.card{padding:clamp(24px,3.8vw,32px);border-radius:22px}
+.card .price{font-size:42px;letter-spacing:-.02em}
+.card.rec{background:linear-gradient(var(--ember),var(--ember)) top/100% 3px no-repeat,linear-gradient(180deg,var(--ember050),#fff 55%)}
+.rv{transform:translateY(18px);transition:opacity .85s var(--ease),transform .85s var(--ease)}
+.closeband{padding:clamp(34px,5vw,50px);border-radius:28px;margin-top:64px}
+.closeband h2{font-size:clamp(28px,4.6vw,36px)}
+.closeband .cta{padding:16px 30px;font-size:16.5px}
+@media (max-width:640px){.wrap{padding-top:22px}main>h2{margin-top:48px}}
+@media (prefers-reduced-motion:reduce){.cs-marquee-track{animation:none}.rv{transition:none;transform:none}}
+</style>
 </head>
 <body>
 <header><a class="logo" href="/"><svg aria-hidden="true" viewBox="0 0 24 24" width="26" height="26"><path d="M3 13 L12 4 L21 13" fill="none" stroke="#0A1120" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/><path d="M7.5 16.5 L10.8 20 L17 12.5" fill="none" stroke="#C2410C" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg>claimstead</a><a class="navcta" href="/start/">Free Claim Review</a></header>
@@ -226,9 +266,9 @@ footer a{min-height:44px}
 <p class="heroline"><a class="cta cta-hero" href="/start/">Start my Free Claim Review</a><span class="micro">Free, start to finish. The verdict comes first.</span></p>
 <p class="trustline">We draft, you submit from your own account, we never ask for your password.</p>
 <p>The day-14 clock runs from the damage, and checkout is the latest it can start. The free review gives you a verdict before you pay anything.</p>
-<div class="toolbox" style="background:linear-gradient(150deg,#2B211A 0%,#171009 70%);border-radius:24px;padding:clamp(22px,4vw,32px);margin:20px 0;color:#fff;box-shadow:0 2px 4px rgba(59,36,18,.06),0 24px 48px -16px rgba(59,36,18,.3)">
-<p style="margin:0;font-family:Georgia,serif;font-size:clamp(26px,4vw,34px);font-weight:600;line-height:1.1">How many days do you have left?</p>
-<p style="margin:8px 0 0;font-size:15px;line-height:1.6;color:rgba(255,255,255,.85)">Two taps: pick your platform, pick the checkout date. Your real deadlines appear right here, free, no account, no email.</p>
+<div class="toolbox" style="background:linear-gradient(155deg,#261B11 0%,#120C07 74%);border-radius:28px;padding:clamp(26px,4.5vw,40px);margin:26px 0;color:#fff;box-shadow:0 2px 4px rgba(59,36,18,.08),0 34px 68px -22px rgba(59,36,18,.5),inset 0 1px 0 rgba(255,255,255,.09),inset 0 0 0 1px rgba(255,255,255,.05)">
+<p style="margin:0;font-family:'Source Serif 4',Georgia,serif;font-size:clamp(30px,4.6vw,40px);font-weight:600;letter-spacing:-.015em;line-height:1.08">How many days do you have left?</p>
+<p style="margin:10px 0 0;font-size:15.5px;line-height:1.6;color:rgba(255,255,255,.8);max-width:52ch">Two taps: pick your platform, pick the checkout date. Your real deadlines appear right here, free, no account, no email.</p>
 <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:16px">
 <button type="button" class="cs-plat" data-p="airbnb" style="flex:1 1 120px;min-height:48px;border-radius:12px;border:1px solid rgba(255,255,255,.25);background:#fff;color:#0A1120;font-weight:700;font-size:15px;cursor:pointer">Airbnb</button>
 <button type="button" class="cs-plat" data-p="vrbo" style="flex:1 1 120px;min-height:48px;border-radius:12px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.08);color:rgba(255,255,255,.88);font-weight:700;font-size:15px;cursor:pointer">Vrbo</button>
@@ -236,8 +276,8 @@ footer a{min-height:44px}
 <label style="display:block;margin-top:14px;font-size:13px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:rgba(255,255,255,.65)">Guest checkout date
 <input type="date" class="cs-date" style="display:block;width:100%;margin-top:8px;min-height:56px;border-radius:12px;border:none;padding:0 16px;font-size:19px;font-weight:700;color:#0A1120;background:#fff;box-sizing:border-box">
 </label>
-<div class="cs-out" aria-live="polite" style="margin-top:16px;font-size:15.5px;line-height:1.65;color:rgba(255,255,255,.9)">Your deadlines appear the moment you pick a date.</div>
-<div class="cs-meter" style="display:none;margin-top:14px"><div style="font-size:11.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:rgba(255,255,255,.6);margin-bottom:6px">Share of the day-14 window left</div><div style="height:8px;border-radius:999px;background:rgba(255,255,255,.16);overflow:hidden"><div class="cs-meter-fill" style="height:100%;width:0;border-radius:999px;background:#fff;transition:width .8s cubic-bezier(.23,1,.32,1)"></div></div></div>
+<div class="cs-out" aria-live="polite" style="margin-top:18px;font-size:16.5px;line-height:1.65;color:rgba(255,255,255,.9)">Your deadlines appear the moment you pick a date.</div>
+<div class="cs-meter" style="display:none;margin-top:16px"><div style="font-size:11.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.6);margin-bottom:8px">Share of the day-14 window left</div><div style="height:10px;border-radius:999px;background:rgba(255,255,255,.14);box-shadow:inset 0 1px 3px rgba(0,0,0,.4);overflow:hidden"><div class="cs-meter-fill" style="height:100%;width:0;border-radius:999px;background:#fff;transition:width .8s cubic-bezier(.23,1,.32,1)"></div></div></div>
 <p style="margin:14px 0 0"><a class="cta" href="/start/">Start my Free Claim Review</a></p>
 <p style="margin:10px 0 0;font-size:14px"><a href="/deadline-clock/" style="color:rgba(255,255,255,.85)">Prefer it on its own page? Open the deadline clock</a></p>
 </div>
