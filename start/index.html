@@ -786,6 +786,23 @@
       } catch (e) {}
       refreshCaseCount();
     }
+    // Delete-confirm arm state, keyed by case id and held outside the
+    // DOM. renderCases() rebuilds every card from scratch, so an armed
+    // flag kept on the button element or in its closure is destroyed by
+    // any re-render between the two taps (the live clocks re-render the
+    // list as often as once a second) and the second tap lands on a
+    // fresh unarmed button that only re-arms. The arm lives here with
+    // its own expiry timestamp; the render reads it, so a re-render can
+    // neither reset nor replace the armed confirm, and an expired arm
+    // simply reads as unarmed and re-arms cleanly on the next tap.
+    var DELETE_ARM_MS = 15000;
+    var deleteArmUntil = {};
+    function deleteArmed(id) {
+      var until = deleteArmUntil[id];
+      if (until == null) return false;
+      if (Date.now() >= until) { delete deleteArmUntil[id]; return false; }
+      return true;
+    }
     function refreshCaseCount() {
       var n = loadCases().length;
       var badge = $("#cases-count");
@@ -1241,15 +1258,21 @@
     }
 
     /** The published guarantee, rendered per case state (ruling 1.7):
-     *  a capped review case gets no request-count promise. */
-    function makeGuaranteeBlock(cappedReview) {
+     *  a capped review case gets no request-count promise. The $49
+     *  review-product wording (the refund line, the filing variant) is
+     *  Airbnb-only: review removal is never sold on any other platform,
+     *  so a Vrbo review case (vrboReview) gets the generic refund line,
+     *  the generic re-draft line, and the removal-honesty line, never a
+     *  promise priced on a product it cannot buy. */
+    function makeGuaranteeBlock(cappedReview, vrboReview) {
+      var review49 = cappedReview && !vrboReview;
       var box = h("div", { class: "card", style: "padding:20px;border-radius:16px" });
       box.appendChild(h("p", { class: "eyebrow", style: "color:var(--ink-600)", text: "The published guarantee" }));
       var ul = h("ul", { style: "margin:8px 0 0;padding:0;list-style:none;display:grid;gap:6px;font-size:14px;font-weight:600;line-height:1.6;color:var(--ink-900)" });
       var items = [
-        "If we miss the delivery date we commit to, " + (cappedReview ? "the $49 comes back" : "full refund") + ".",
-        "If a " + (cappedReview ? "filing is bounced as procedurally incomplete" : "packet is rejected on procedural grounds") + ", the re-draft is free.",
-        cappedReview
+        "If we miss the delivery date we commit to, " + (review49 ? "the $49 comes back" : "full refund") + ".",
+        "If a " + (review49 ? "filing is bounced as procedurally incomplete" : "packet is rejected on procedural grounds") + ", the re-draft is free.",
+        (cappedReview || vrboReview)
           ? "Nobody can promise the platform removes anything, and this guarantee never pretends to."
           : "Escalation rounds on the same case are always free; a second review-removal request is free whenever one of your two requests is still unspent.",
         "If the written review reply reverses this verdict, the fee for this case comes back in full."
@@ -1543,7 +1566,7 @@
       });
       // guarantee + offers
       var gh = $("#home-guarantee"); gh.id = "home-prices";
-      gh.appendChild(makeGuaranteeBlock(false));
+      gh.appendChild(makeGuaranteeBlock(false, false));
       var grid = $("#offers-grid");
       var order = ["packet", "elite", "review-removal", "pro"];
       order.forEach(function (id) { grid.appendChild(makeOfferCard(offerById(id))); });
@@ -2065,7 +2088,7 @@
 
     function buildStep3(panel) {
       var cappedReview = S.claimType === "retaliatory-review" && S.attempts.trim() !== "" && Number(S.attempts) >= 2;
-      panel.appendChild(makeGuaranteeBlock(cappedReview));
+      panel.appendChild(makeGuaranteeBlock(cappedReview, S.platform === "vrbo" && S.claimType === "retaliatory-review"));
       // offer choice
       var fs = h("fieldset", { style: "border:none;margin:0;padding:0" });
       fs.appendChild(h("legend", { class: "font-display", style: "font-size:20px;font-weight:700;color:var(--ink-950)", text: "How do you want it handled?" }));
@@ -3135,7 +3158,7 @@
       if (winnable && (c.offer === "packet" || c.offer === "review-removal")) root.appendChild(makeSamplePacket(c.offer));
       if (winnable && !isPaid(c)) {
         var cappedReview = c.claimType === "retaliatory-review" && c.attemptsUsed != null && c.attemptsUsed >= 2;
-        root.appendChild(makeGuaranteeBlock(cappedReview));
+        root.appendChild(makeGuaranteeBlock(cappedReview, c.platform === "vrbo" && c.claimType === "retaliatory-review"));
         if (!c.contactEmail) root.appendChild(makeDeliveryEmailStrip(c));
         root.appendChild(makePaymentPanel(c, { onPaid: function () { refreshCaseCount(); } }));
       }
@@ -3440,23 +3463,29 @@
         if (winnable) {
           if (c.offer === "packet" || c.offer === "review-removal") card.appendChild(makeSamplePacket(c.offer));
           var cappedReview = isReview && c.attemptsUsed != null && c.attemptsUsed >= 2;
-          card.appendChild(makeGuaranteeBlock(cappedReview));
+          card.appendChild(makeGuaranteeBlock(cappedReview, isReview && c.platform === "vrbo"));
           card.appendChild(makePaymentPanel(c, { onPaid: function () { refreshCaseCount(); renderCases(); } }));
         }
       }
-      var del = h("button", { type: "button", class: "btn btn-danger pressable", style: "margin-top:16px", text: "Delete this case" });
-      var delArmed = false, delTimer = null;
+      var del = h("button", { type: "button", class: "btn btn-danger pressable", style: "margin-top:16px", text: deleteArmed(c.id) ? "Tap again to delete case #" + c.id + " for good" : "Delete this case" });
       del.addEventListener("click", function () {
-        if (delArmed) {
-          if (delTimer) window.clearTimeout(delTimer);
+        if (deleteArmed(c.id)) {
+          delete deleteArmUntil[c.id];
           deleteCase(c.id);
           delete sessionWording[c.id];
           renderCases();
           refreshCaseCount();
         } else {
-          delArmed = true;
+          deleteArmUntil[c.id] = Date.now() + DELETE_ARM_MS;
           del.textContent = "Tap again to delete case #" + c.id + " for good";
-          delTimer = window.setTimeout(function () { delArmed = false; del.textContent = "Delete this case"; }, 4000);
+          // If no re-render replaces this button first, revert its label
+          // once the arm has expired. A re-rendered button reads the arm
+          // map instead, so this timer only ever touches a live element,
+          // and the click handler re-checks the timestamp either way.
+          var armBtn = del;
+          window.setTimeout(function () {
+            if (armBtn.isConnected && !deleteArmed(c.id)) armBtn.textContent = "Delete this case";
+          }, DELETE_ARM_MS + 50);
         }
       });
       card.appendChild(del);
