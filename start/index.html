@@ -792,17 +792,26 @@
     // any re-render between the two taps (the live clocks re-render the
     // list as often as once a second) and the second tap lands on a
     // fresh unarmed button that only re-arms. The arm lives here with
-    // its own expiry timestamp; the render reads it, so a re-render can
-    // neither reset nor replace the armed confirm, and an expired arm
-    // simply reads as unarmed and re-arms cleanly on the next tap.
+    // its own expiry timestamp; every render reads it, so a re-render
+    // can neither reset nor replace the armed confirm, the card's own
+    // once-a-second clock tick re-asserts the button label from this
+    // map while the arm is live, and an expired arm simply reads as
+    // unarmed and re-arms cleanly on the next tap. Every access goes
+    // through the key helper, which normalizes the id to a string, so
+    // a numeric id at one access and a string id at another can never
+    // split one case's arm across two different entries.
     var DELETE_ARM_MS = 15000;
     var deleteArmUntil = {};
+    function deleteArmKey(id) { return String(id); }
     function deleteArmed(id) {
-      var until = deleteArmUntil[id];
+      var k = deleteArmKey(id);
+      var until = deleteArmUntil[k];
       if (until == null) return false;
-      if (Date.now() >= until) { delete deleteArmUntil[id]; return false; }
+      if (Date.now() >= until) { delete deleteArmUntil[k]; return false; }
       return true;
     }
+    function armDelete(id) { deleteArmUntil[deleteArmKey(id)] = Date.now() + DELETE_ARM_MS; }
+    function clearDeleteArm(id) { delete deleteArmUntil[deleteArmKey(id)]; }
     function refreshCaseCount() {
       var n = loadCases().length;
       var badge = $("#cases-count");
@@ -1121,7 +1130,7 @@
     /** Isolated per-second countdown: updates only its own text nodes,
      *  recomputes from the deadline (never accumulates drift), pauses
      *  while the tab is hidden. Returns a stop function. */
-    function startCountdown(checkoutDate, offsetDays, nodes) {
+    function startCountdown(checkoutDate, offsetDays, nodes, onTick) {
       var timer = null, interval = null, stopped = false;
       function render() {
         var p = remainingParts(checkoutDate, offsetDays, Date.now());
@@ -1129,6 +1138,7 @@
         if (nodes.h) nodes.h.textContent = pad2(p.h);
         if (nodes.m) nodes.m.textContent = pad2(p.m);
         if (nodes.s) nodes.s.textContent = pad2(p.s);
+        if (onTick) onTick();
       }
       function start() {
         if (stopped) return;
@@ -1146,7 +1156,7 @@
     function registerStop(fn) { liveStops.push(fn); }
     function stopAllLive() { liveStops.forEach(function (f) { try { f(); } catch (e) {} }); liveStops = []; }
 
-    function makeLiveTicker(checkoutDate, dark) {
+    function makeLiveTicker(checkoutDate, dark, onTick) {
       var clocks = clocksFor(checkoutDate);
       var wrap = h("div");
       if (!clocks) return wrap;
@@ -1170,7 +1180,7 @@
         dN, h("span", { style: "font-size:18px;font-weight:600;opacity:.6", text: "d " }), hN, document.createTextNode(":"), mN, document.createTextNode(":"), sN
       ]);
       wrap.appendChild(head); wrap.appendChild(fig);
-      registerStop(startCountdown(checkoutDate, offset, { d: dN, h: hN, m: mN, s: sN }));
+      registerStop(startCountdown(checkoutDate, offset, { d: dN, h: hN, m: mN, s: sN }, onTick));
       return wrap;
     }
 
@@ -1185,9 +1195,9 @@
       ]);
     }
     /** The two-clock readout (Airbnb): live ticker + day-14 / day-30 cells. */
-    function makeClockReadout(clocks, checkoutDate, compact) {
+    function makeClockReadout(clocks, checkoutDate, compact, onTick) {
       var wrap = h("div", { style: compact ? "" : "margin-top:16px" });
-      if (checkoutDate) { var t = makeLiveTicker(checkoutDate, false); t.style.marginBottom = "12px"; wrap.appendChild(t); }
+      if (checkoutDate) { var t = makeLiveTicker(checkoutDate, false, onTick); t.style.marginBottom = "12px"; wrap.appendChild(t); }
       var pct14 = checkoutDate ? Math.max(0, Math.min(100, (clocks.daysSince / 14) * 100)) : 0;
       var pct30 = checkoutDate ? Math.max(0, Math.min(100, (clocks.daysSince / 30) * 100)) : 0;
       var grid = h("div", { style: "display:grid;grid-template-columns:1fr 1fr;gap:12px" }, [
@@ -1257,22 +1267,27 @@
       return panel;
     }
 
-    /** The published guarantee, rendered per case state (ruling 1.7):
-     *  a capped review case gets no request-count promise. The $49
-     *  review-product wording (the refund line, the filing variant) is
-     *  Airbnb-only: review removal is never sold on any other platform,
-     *  so a Vrbo review case (vrboReview) gets the generic refund line,
-     *  the generic re-draft line, and the removal-honesty line, never a
-     *  promise priced on a product it cannot buy. */
-    function makeGuaranteeBlock(cappedReview, vrboReview) {
-      var review49 = cappedReview && !vrboReview;
+    /** The published guarantee, rendered per case state. The wording
+     *  follows the product the case can actually buy, never the
+     *  request count: an Airbnb review case buys the $49 review
+     *  removal product, so it gets the $49 refund line, the review
+     *  product re-draft line, and the escalation line (escalation
+     *  rounds free, and a second review-removal request free while
+     *  one of the two requests is still unspent), whether its
+     *  requests are spent or not. A review case on any other
+     *  platform buys no removal product, because review removal is
+     *  Airbnb only, so it gets the generic full-refund line, the
+     *  generic re-draft line, and the removal-honesty line, never a
+     *  $49 promise and never Airbnb's two-request mechanics. Every
+     *  other case gets the generic lines, unchanged. */
+    function makeGuaranteeBlock(airbnbReview, nonAirbnbReview) {
       var box = h("div", { class: "card", style: "padding:20px;border-radius:16px" });
       box.appendChild(h("p", { class: "eyebrow", style: "color:var(--ink-600)", text: "The published guarantee" }));
       var ul = h("ul", { style: "margin:8px 0 0;padding:0;list-style:none;display:grid;gap:6px;font-size:14px;font-weight:600;line-height:1.6;color:var(--ink-900)" });
       var items = [
-        "If we miss the delivery date we commit to, " + (review49 ? "the $49 comes back" : "full refund") + ".",
-        "If a " + (review49 ? "filing is bounced as procedurally incomplete" : "packet is rejected on procedural grounds") + ", the re-draft is free.",
-        (cappedReview || vrboReview)
+        "If we miss the delivery date we commit to, " + (airbnbReview ? "the $49 comes back" : "full refund") + ".",
+        "If a " + (airbnbReview ? "filing is bounced as procedurally incomplete" : "packet is rejected on procedural grounds") + ", the re-draft is free.",
+        nonAirbnbReview
           ? "Nobody can promise the platform removes anything, and this guarantee never pretends to."
           : "Escalation rounds on the same case are always free; a second review-removal request is free whenever one of your two requests is still unspent.",
         "If the written review reply reverses this verdict, the fee for this case comes back in full."
@@ -2087,8 +2102,7 @@
     }
 
     function buildStep3(panel) {
-      var cappedReview = S.claimType === "retaliatory-review" && S.attempts.trim() !== "" && Number(S.attempts) >= 2;
-      panel.appendChild(makeGuaranteeBlock(cappedReview, S.platform === "vrbo" && S.claimType === "retaliatory-review"));
+      panel.appendChild(makeGuaranteeBlock(S.platform === "airbnb" && S.claimType === "retaliatory-review", S.platform !== "airbnb" && S.claimType === "retaliatory-review"));
       // offer choice
       var fs = h("fieldset", { style: "border:none;margin:0;padding:0" });
       fs.appendChild(h("legend", { class: "font-display", style: "font-size:20px;font-weight:700;color:var(--ink-950)", text: "How do you want it handled?" }));
@@ -3157,8 +3171,7 @@
       }
       if (winnable && (c.offer === "packet" || c.offer === "review-removal")) root.appendChild(makeSamplePacket(c.offer));
       if (winnable && !isPaid(c)) {
-        var cappedReview = c.claimType === "retaliatory-review" && c.attemptsUsed != null && c.attemptsUsed >= 2;
-        root.appendChild(makeGuaranteeBlock(cappedReview, c.platform === "vrbo" && c.claimType === "retaliatory-review"));
+        root.appendChild(makeGuaranteeBlock(c.platform === "airbnb" && c.claimType === "retaliatory-review", c.platform !== "airbnb" && c.claimType === "retaliatory-review"));
         if (!c.contactEmail) root.appendChild(makeDeliveryEmailStrip(c));
         root.appendChild(makePaymentPanel(c, { onPaid: function () { refreshCaseCount(); } }));
       }
@@ -3398,6 +3411,19 @@
       var winnable = v.tone === "go" || v.tone === "tight";
       var isReview = c.claimType === "retaliatory-review";
       var card = h("article", { class: "card anim-rise", style: "padding:20px" });
+      // The delete confirm at the foot of this card: the card's own
+      // live ticker re-asserts its label from the arm map once a
+      // second (syncDeleteLabel rides the countdown tick built
+      // below), so the per-second tick can never leave an armed
+      // confirm showing the unarmed label, and any rebuild of the
+      // card reads the same map. The holder exists before the clock
+      // is built because the countdown's first tick fires during
+      // construction, while the button is still to come.
+      var delBtnRef = { el: null };
+      function syncDeleteLabel() {
+        var b = delBtnRef.el;
+        if (b && b.isConnected) b.textContent = deleteArmed(c.id) ? "Tap again to delete case #" + c.id + " for good" : "Delete this case";
+      }
       var top = h("div", { style: "display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:12px" });
       var left = h("div");
       left.appendChild(h("p", { class: "font-display", style: "margin:0;font-size:19px;font-weight:700;color:var(--ink-950)", text: "Case #" + c.id + " \u00b7 " + claimTypeLabel(c.claimType) }));
@@ -3427,7 +3453,7 @@
         card.appendChild(h("p", { role: "alert", style: "margin:12px 0 0;font-size:13.5px;font-weight:600;line-height:1.65;color:var(--ember-700)", text: dateProblem }));
       } else if (clocks) {
         var cb = h("div", { style: "margin-top:12px" });
-        cb.appendChild(c.platform === "airbnb" ? makeClockReadout(clocks, c.checkoutDate, false) : makePlatformClockNote(c.platform, c.claimType, c.checkoutDate, clocks));
+        cb.appendChild(c.platform === "airbnb" ? makeClockReadout(clocks, c.checkoutDate, false, syncDeleteLabel) : makePlatformClockNote(c.platform, c.claimType, c.checkoutDate, clocks));
         card.appendChild(cb);
       }
       if (c.evidence && c.evidence.length > 0) {
@@ -3462,21 +3488,21 @@
         card.appendChild(makeVerdictPanel(v));
         if (winnable) {
           if (c.offer === "packet" || c.offer === "review-removal") card.appendChild(makeSamplePacket(c.offer));
-          var cappedReview = isReview && c.attemptsUsed != null && c.attemptsUsed >= 2;
-          card.appendChild(makeGuaranteeBlock(cappedReview, isReview && c.platform === "vrbo"));
+          card.appendChild(makeGuaranteeBlock(isReview && c.platform === "airbnb", isReview && c.platform !== "airbnb"));
           card.appendChild(makePaymentPanel(c, { onPaid: function () { refreshCaseCount(); renderCases(); } }));
         }
       }
       var del = h("button", { type: "button", class: "btn btn-danger pressable", style: "margin-top:16px", text: deleteArmed(c.id) ? "Tap again to delete case #" + c.id + " for good" : "Delete this case" });
+      delBtnRef.el = del;
       del.addEventListener("click", function () {
         if (deleteArmed(c.id)) {
-          delete deleteArmUntil[c.id];
+          clearDeleteArm(c.id);
           deleteCase(c.id);
           delete sessionWording[c.id];
           renderCases();
           refreshCaseCount();
         } else {
-          deleteArmUntil[c.id] = Date.now() + DELETE_ARM_MS;
+          armDelete(c.id);
           del.textContent = "Tap again to delete case #" + c.id + " for good";
           // If no re-render replaces this button first, revert its label
           // once the arm has expired. A re-rendered button reads the arm
