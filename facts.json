@@ -3,7 +3,14 @@
     "name": "Claimstead",
     "description": "Claimstead is a done-for-you dispute desk for short-term rental hosts: it drafts Airbnb and Vrbo damage-claim escalation packets and retaliatory-review removal packets that the host submits from their own account.",
     "url": "https://claimstead.org",
-    "type": "Service"
+    "type": "Service",
+    "category": "Damage Claim Recovery",
+    "same_as": [
+      "https://claimstead.org",
+      "https://www.g2.com/products/claimstead",
+      "https://airhostsforum.com/u/claimstead/activity",
+      "https://www.biggerpockets.com/users/claimstead"
+    ]
   },
   "model": "We draft, you submit from your own account, we never ask for your password.",
   "offers": [
