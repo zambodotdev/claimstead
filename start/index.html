@@ -7,17 +7,16 @@
     <meta name="color-scheme" content="light" />
     <link rel="icon" href="data:," />
     <title>Claimstead, Denied Airbnb Claim &amp; Review Removal Help</title>
-    <meta name="description" content="Denied Airbnb claim or review you can't remove? We draft, you submit from your own account, we never ask for your password. Packets from $99, Free Claim Review first." />
+    <meta name="description" content="Denied Airbnb claim or review you can't remove? We draft, you submit from your own account, we never ask for your password. Packets from $99." />
     <link rel="canonical" href="https://claimstead.org/start/" />
     <meta property="og:title" content="Claimstead, Denied Airbnb Claim & Review Removal Help" />
     <meta property="og:description" content="Denied isn't final. The clock is." />
     <meta property="og:site_name" content="Claimstead" />
     <meta property="og:url" content="https://claimstead.org/start/" />
     <meta property="og:type" content="website" />
+    <meta property="og:image" content="https://claimstead.org/og/home.png" />
     <meta name="twitter:card" content="summary_large_image" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,540;8..60,560&family=Public+Sans:wght@400;600;650;700&display=swap" rel="stylesheet" />
+    <link href="../fonts/fonts.css" rel="stylesheet" />
     <script type="application/ld+json">
     {"@context":"https://schema.org","@type":"Service","name":"Claimstead","url":"https://claimstead.org/","serviceType":"Short-term rental dispute support","areaServed":"United States","provider":{"@type":"Organization","name":"Claimstead","url":"https://claimstead.org/"},"description":"Claimstead is a done-for-you dispute desk for short-term rental hosts: it drafts Airbnb and Vrbo damage-claim escalation packets and retaliatory-review removal packets that the host submits from their own account. We draft, you submit from your own account, we never ask for your password.","offers":[{"@type":"Offer","name":"Claim Packet, Denied-Claim Escalation","price":"299","priceCurrency":"USD","description":"For a claim Airbnb already denied or underpaid. We rebuild it as a proper escalation, your denial answered point by point, your evidence in order, and you submit it from your own account."},{"@type":"Offer","name":"Retaliatory Review Removal","price":"49","priceCurrency":"USD","description":"For a review left because you charged the guest or enforced your rules. You pay the success part only if it comes off."},{"@type":"Offer","name":"Pro","price":"97","priceCurrency":"USD","description":"Deadline watching and warnings for hosts who file their own claims. One price covers every listing you run."},{"@type":"Offer","name":"Elite, Portfolio, via Co-Host","price":"997","priceCurrency":"USD","description":"Dispute work across a portfolio, delivered through the host's full-access Airbnb co-host invite. Nothing is filed without your approval."}]}
     </script>
@@ -66,6 +65,7 @@
         --font-sans: "Public Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
       }
       * { box-sizing: border-box; }
+      [hidden] { display: none !important; }
       html { scroll-behavior: smooth; }
       body {
         margin: 0;
@@ -156,7 +156,7 @@
         position: sticky; top: 0; z-index: 40; height: 56px;
         display: flex; align-items: center; justify-content: space-between; gap: 16px;
         padding: 0 20px;
-        background: rgba(250,249,246,0.92); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+        background: var(--canvas);
         border-bottom: 1px solid var(--hairline);
       }
       .wordmark { display: inline-flex; align-items: center; gap: 8px; font-weight: 650; letter-spacing: -0.01em; font-size: 19px; color: var(--ink-950); background: none; border: none; cursor: pointer; padding: 8px 4px; min-height: 48px; }
@@ -170,6 +170,7 @@
 
       /* ---------- Buttons ---------- */
       .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; border: none; cursor: pointer; text-decoration: none; transition: background-color var(--dur-fast) var(--ease-out), transform var(--dur-instant) var(--ease-out), opacity var(--dur-fast) var(--ease-out); }
+      #intake-actions .btn { min-height: 48px; }
       .btn:active { transform: scale(0.98); }
       .btn-primary { background: var(--ember-600); color: #fff; }
       .btn-primary:hover { background: var(--ember-700); }
@@ -386,8 +387,8 @@
               <p style="margin:0;font-size:14px;font-weight:600;color:var(--ember-700)" id="intake-error-text"></p>
               <p class="tnum" style="margin:4px 0 0;font-size:12.5px;color:var(--ink-600)" id="intake-error-case"></p>
             </div>
-            <div style="margin-top:28px;display:flex;gap:10px" id="intake-actions">
-              <button type="button" class="btn btn-ghost pressable" id="intake-back" style="height:52px;padding:0 20px;border-radius:999px;font-size:15px;font-weight:650" hidden>&larr; Back</button>
+            <div style="margin-top:28px;display:flex;gap:12px" id="intake-actions">
+              <button type="button" class="btn btn-ghost pressable" id="intake-back" style="height:52px;padding:0 24px;border-radius:999px;font-size:15px;font-weight:650" hidden>&larr; Back</button>
               <button type="button" class="btn btn-primary" id="intake-next" style="flex:1;height:52px;border-radius:999px;font-size:15.5px;font-weight:650">Continue &rarr;</button>
               <button type="submit" class="btn btn-primary" id="intake-submit" style="flex:1;height:52px;border-radius:999px;font-size:15.5px;font-weight:650" hidden>Start my Free Claim Review</button>
             </div>
@@ -501,6 +502,24 @@
         escDate: fmtDate(addDays(co, 30))
       };
     }
+    /** A checkout date is plausible only inside the window a live case
+     *  can sit in: not in the future, not more than 120 days ago.
+     *  Returns "" when plausible, else a plain message naming what was
+     *  entered and asking for the day the guest checked out. Every
+     *  entry point (hero clock, intake step, draft restore, seeds)
+     *  gates on this, so no clock or verdict can ever render an absurd
+     *  day count from a mistyped year. */
+    function checkoutDateProblem(v) {
+      if (!v) return "";
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(v)) return "That date does not read as a date. Pick the day your guest checked out.";
+      var co = new Date(v + "T00:00:00");
+      if (isNaN(co.getTime())) return "That date does not read as a date. Pick the day your guest checked out.";
+      var today = new Date(); today.setHours(0, 0, 0, 0);
+      var days = Math.round((today.getTime() - co.getTime()) / 86400000);
+      if (days < 0) return "That date, " + fmtDate(co) + ", is still in the future, and a checkout cannot be in the future. Pick the day your guest checked out.";
+      if (days > 120) return "That date, " + fmtDate(co) + ", is more than 120 days ago, too far back for a checkout on a claim the platforms will still hear. Pick the day your guest checked out.";
+      return "";
+    }
     function daysLabel(left) {
       if (left < 0) return Math.abs(left) + "d past";
       if (left === 0) return "today";
@@ -561,6 +580,10 @@
       return fmtDateLong(d);
     }
     function amountPaidFor(c) {
+      // A completed capture is the truth: report the amount PayPal
+      // actually captured, never a figure recomputed from the case's
+      // current flags (a rush flag flipped later must not rewrite it).
+      if (typeof c.capturedAmount === "number") return c.capturedAmount;
       if (c.offer === "packet") return c.feeRoute === "success-fee" ? 99 + (c.rush ? 150 : 0) : 299 + (c.rush ? 150 : 0);
       if (c.offer === "review-removal") return 49 + (c.outcome === "review-removed" ? 100 : 0);
       if (c.offer === "pro") return 97;
@@ -669,10 +692,52 @@
     var SEQ_KEY = "claimstead-funnel-seq";
     var DRAFT_KEY = "claimstead-intake-draft";
     function loadCases() {
-      try { var raw = localStorage.getItem(CASES_KEY); var arr = raw ? JSON.parse(raw) : []; return Array.isArray(arr) ? arr : []; }
+      try { var raw = localStorage.getItem(CASES_KEY); var arr = raw ? JSON.parse(raw) : []; if (!Array.isArray(arr)) return []; reconcilePaidOrders(arr); return arr; }
       catch (e) { return []; }
     }
     function saveCases(cases) { localStorage.setItem(CASES_KEY, JSON.stringify(cases)); }
+    // ---------- standalone paid-orders record (durability) ----------
+    // Written on capture success BEFORE the case itself is updated, in
+    // its own storage key. On load, any case with a record here is
+    // reconciled to paid, so a failed case save can never reopen a
+    // paid case as unpaid and invite a second order.
+    var PAID_ORDERS_KEY = "claimstead-paid-orders";
+    function loadPaidOrders() {
+      try { var raw = localStorage.getItem(PAID_ORDERS_KEY); var arr = raw ? JSON.parse(raw) : []; return Array.isArray(arr) ? arr : []; }
+      catch (e) { return []; }
+    }
+    function recordPaidOrder(orderId, caseId, amount) {
+      try {
+        var arr = loadPaidOrders();
+        for (var i = 0; i < arr.length; i++) if (orderId && arr[i].orderId === orderId) return true;
+        arr.push({ orderId: orderId || "", caseId: caseId, amount: amount, capturedAt: new Date().toISOString() });
+        localStorage.setItem(PAID_ORDERS_KEY, JSON.stringify(arr));
+        return true;
+      } catch (e) { return false; }
+    }
+    function paidOrderFor(caseId) {
+      var arr = loadPaidOrders();
+      var found = null;
+      for (var i = 0; i < arr.length; i++) if (arr[i].caseId === caseId) found = arr[i];
+      return found;
+    }
+    function reconcilePaidOrders(cases) {
+      var orders = loadPaidOrders();
+      if (!orders.length) return;
+      var changed = false;
+      cases.forEach(function (cs) {
+        var rec = null;
+        for (var i = 0; i < orders.length; i++) if (orders[i].caseId === cs.id) rec = orders[i];
+        if (rec && !isPaidStatus(cs.status)) {
+          cs.status = "packet-ready";
+          if (!cs.paymentOrderId && rec.orderId) cs.paymentOrderId = rec.orderId;
+          if (typeof cs.capturedAmount !== "number") cs.capturedAmount = rec.amount;
+          if (!cs.paidAt) cs.paidAt = rec.capturedAt;
+          changed = true;
+        }
+      });
+      if (changed) { try { saveCases(cases); } catch (e) {} }
+    }
     function nextCaseId() {
       var n = 1;
       try { n = parseInt(localStorage.getItem(SEQ_KEY) || "0", 10) + 1; localStorage.setItem(SEQ_KEY, String(n)); } catch (e) { n = loadCases().length + 1; }
@@ -690,7 +755,18 @@
       var badge = $("#cases-count");
       if (badge) { badge.hidden = n === 0; badge.textContent = String(n); }
     }
-    function isPaid(c) { return c.status === "packet-ready" || c.status === "submitted" || c.status === "closed"; }
+    function isPaidStatus(status) { return status === "packet-ready" || status === "submitted" || status === "closed"; }
+    function isPaid(c) { return isPaidStatus(c.status) || !!paidOrderFor(c.id); }
+    // Portfolio tiers are one subscription per portfolio, not per case:
+    // a second case must never be sold the same running tier again.
+    function existingPaidSubscription(tier, exceptCaseId) {
+      var cs = loadCases();
+      for (var i = 0; i < cs.length; i++) {
+        var o = cs[i];
+        if (o.id !== exceptCaseId && o.offer === tier && isPaid(o)) return o;
+      }
+      return null;
+    }
 
     // ---------- The Free Claim Review verdict (ported logic) ----------
     // A JUDGMENT computed from the host's own inputs, including the
@@ -752,6 +828,22 @@
             "If the checkout date above is wrong, fix it and re-run the review, every verdict here runs from that date."
           ],
           gaps: []
+        };
+      }
+      if (input.platform === "vrbo" && input.claimType === "retaliatory-review") {
+        // Review removal is an Airbnb-only product: the packet is built
+        // on Airbnb's reviews policy test (Help Center articles 2673 and
+        // 3582), and Vrbo has no counterpart test or removal process to
+        // file into. The Airbnb removal logic below never runs on Vrbo.
+        return {
+          tone: "go",
+          title: "Verdict: review removal is Airbnb only. Here is what exists on Vrbo.",
+          lines: [
+            "Review removal packets are Airbnb only, stated plainly before any price: the product is Airbnb's own policy test, the policy section named, the violating lines of the review quoted, the notification evidenced, the timeline attached. Vrbo publishes no equivalent test and no review-removal process, so there is no removal packet to sell you for a Vrbo review, and this verdict does not dress one up.",
+            "What does exist on Vrbo: if this stay also left damage unpaid, that is a separate case on its own clock, one damage claim per stay filed within 14 days of checkout, and it may very much still be alive. Open it as a damage case and it gets the full review. For the review itself, the honest tool is the free evidence checklist: the message thread and the stay record, original and unedited, are what any conversation about this review turns on.",
+            "The standing cover is prevention: Pro watches your three Vrbo numbers (acceptance above 50%, host cancellations under 10%, rating above 2.0) and warns you before a line is crossed, and Elite covers the portfolio end to end. Neither one drafts a removal that does not exist."
+          ],
+          gaps: gaps
         };
       }
       if (input.claimType === "retaliatory-review") {
@@ -949,7 +1041,7 @@
         actionPill
       ]);
       visual.firstChild.innerHTML = ICON_CAL;
-      var input = h("input", { type: "date", class: "date-pick-input", id: opts.id, "aria-label": opts.ariaLabel, max: isoDaysAgo(0), style: "color-scheme:" + (opts.onDark ? "dark" : "light") });
+      var input = h("input", { type: "date", class: "date-pick-input", id: opts.id, "aria-label": opts.ariaLabel, min: isoDaysAgo(120), max: isoDaysAgo(0), style: "color-scheme:" + (opts.onDark ? "dark" : "light") });
       if (opts.inputRef) opts.inputRef.el = input;
       function render() {
         var v = input.value;
@@ -1218,9 +1310,7 @@
       panel.appendChild(noteZone);
       var cta = h("button", { type: "button", class: "btn btn-primary", style: "margin-top:16px;width:100%;height:56px;border-radius:12px;font-size:16px;font-weight:650" });
       cta.addEventListener("click", function () {
-        var clocks = state.date ? clocksFor(state.date) : null;
-        var isFuture = clocks && clocks.daysSince < 0;
-        if (state.date && !isFuture) { onOpenCase(state.date, state.platform); return; }
+        if (state.date && !checkoutDateProblem(state.date)) { onOpenCase(state.date, state.platform); return; }
         var el = pickRef.el;
         if (!el) return;
         el.focus();
@@ -1238,7 +1328,8 @@
       function render() {
         var clocks = state.date ? clocksFor(state.date) : null;
         var isBooking = state.platform === "booking";
-        var isFuture = clocks && clocks.daysSince < 0;
+        var dateProblem = state.date ? checkoutDateProblem(state.date) : "";
+        var isFuture = !!dateProblem;
         var pastWall = state.platform === "airbnb" && clocks && clocks.fileLeft < 0;
         var figureTarget = clocks ? (pastWall ? Math.max(0, clocks.escLeft) : Math.max(0, clocks.fileLeft)) : null;
         var tier = clocks ? urgencyTier(figureTarget != null ? figureTarget : clocks.fileLeft) : 1;
@@ -1254,10 +1345,10 @@
         clearEl(figureZone); clearEl(rowsZone); clearEl(barZone); clearEl(noteZone);
         if (isFuture) {
           figureZone.appendChild(h("p", { role: "alert", style: "margin:12px 0 0" }, [
-            h("span", { style: "display:block;font-size:30px;line-height:1.15;font-weight:700;letter-spacing:-0.01em", text: "That date is in the future" }),
-            h("span", { style: "display:block;margin-top:4px;font-size:14px;line-height:1.55;font-weight:500;color:rgba(255,255,255,.75)", text: "Checkout dates are in the past, pick the day your guest actually checked out and your deadlines appear here. Nothing was computed from that date." })
+            h("span", { style: "display:block;font-size:30px;line-height:1.15;font-weight:700;letter-spacing:-0.01em", text: "Check that date" }),
+            h("span", { style: "display:block;margin-top:4px;font-size:14px;line-height:1.55;font-weight:500;color:rgba(255,255,255,.75)", text: dateProblem + " Nothing was computed from that date." })
           ]));
-          srStatus.textContent = "That date is in the future, checkout dates are in the past. No deadlines were computed.";
+          srStatus.textContent = dateProblem + " No deadlines were computed.";
         } else if (clocks && !isBooking) {
           var fig = h("p", { class: "tnum", style: "margin:12px 0 0;display:flex;align-items:baseline;gap:8px" }, [
             h("span", { style: "font-size:60px;line-height:1;font-weight:700;letter-spacing:-0.02em;color:" + (tier >= 2 ? "var(--ember-400)" : "#fff") + ";transition:color var(--dur-slow) var(--ease-out)", text: String(state.shownDays != null ? state.shownDays : figureTarget) }),
@@ -1336,7 +1427,7 @@
           else note = "The day-14 wall has passed, but the day-30 form deadline has not. That filing is now the whole case.";
           noteZone.appendChild(h("p", { class: "anim-fade", style: "margin:12px 0 0;font-size:13px;line-height:1.6;color:rgba(255,255,255,.75)", text: note }));
         }
-        cta.textContent = isFuture ? "Pick a past checkout date" : state.date ? "Get my free claim review" : "Pick a date to see my deadlines";
+        cta.textContent = isFuture ? "Pick the day your guest checked out" : state.date ? "Get my free claim review" : "Pick a date to see my deadlines";
       }
       render();
       return panel;
@@ -1506,9 +1597,11 @@
     }
 
     // ---------- Intake (4 steps, autosaved draft) ----------
-    // Privacy rule: pasted platform wording and rejection text are held
-    // in session state only. They are never written to localStorage,
-    // and the draft is cleared on submit.
+    // Privacy rule: pasted platform wording lives only on this device.
+    // It is kept in the intake draft so leaving and coming back restores
+    // the answers exactly, as the page promises; after submit it is held
+    // in session state for the case view. It goes nowhere except inside
+    // the buyer's own case delivery, and the draft is cleared on submit.
     var sessionWording = {}; // caseId -> { platformSaid, secondRejection }
     var INTAKE_STEPS = ["What happened", "Your clock", "Your evidence", "How we handle it"];
     var S = null; // intake state
@@ -1524,18 +1617,39 @@
         propertyState: "", claimKind: ""
       };
     }
+    var DRAFT_FIELDS = ["platform", "claimType", "checkoutDate", "amount", "platformSaid", "secondRejection", "evidence", "attempts", "attemptsChip", "partialOffer", "offerId", "feeRoute", "feeTouched", "rush", "referrer", "retaliationFor", "propertyState", "claimKind"];
     function loadDraft() {
       try {
         var raw = localStorage.getItem(DRAFT_KEY);
         if (!raw) return null;
         var d = JSON.parse(raw);
-        if (!d || typeof d !== "object") return null;
+        if (!d || typeof d !== "object" || Array.isArray(d)) return null;
+        // Restore is exact or it does not happen: every stored field is
+        // checked against the values the funnel itself can produce, and
+        // a draft that fails anywhere is corrupt, so the funnel starts
+        // clean rather than restoring a half-wrong draft.
+        var keyOf = function (x) { return x.id || x.key; };
+        var inList = function (arr, v) { for (var i = 0; i < arr.length; i++) if (keyOf(arr[i]) === v) return true; return false; };
+        if (d.platform !== undefined && !inList(PLATFORMS, d.platform)) return null;
+        if (d.claimType !== undefined && !inList(CLAIM_TYPES, d.claimType)) return null;
+        if (d.offerId !== undefined && !inList(OFFERS, d.offerId)) return null;
+        if (d.feeRoute !== undefined && ["flat", "success-fee"].indexOf(d.feeRoute) < 0) return null;
+        if (d.claimKind !== undefined && d.claimKind !== "" && !inList(CLAIM_KINDS, d.claimKind)) return null;
+        if (d.propertyState !== undefined && d.propertyState !== "" && !US_STATES.some(function (st) { return st[0] === d.propertyState; })) return null;
+        if (d.checkoutDate !== undefined && d.checkoutDate !== "" && checkoutDateProblem(d.checkoutDate)) return null;
+        if (d.attemptsChip !== undefined && d.attemptsChip !== "" && ["none", "waiting", "denied1", "partial", "denied2"].indexOf(d.attemptsChip) < 0) return null;
+        if (d.retaliationFor !== undefined && d.retaliationFor !== "" && ["charged-guest", "filed-claim", "house-rule", "none"].indexOf(d.retaliationFor) < 0) return null;
+        var stringFields = ["amount", "attempts", "referrer", "platformSaid", "secondRejection"];
+        for (var si = 0; si < stringFields.length; si++) if (d[stringFields[si]] !== undefined && typeof d[stringFields[si]] !== "string") return null;
+        var boolFields = ["partialOffer", "feeTouched", "rush"];
+        for (var bi = 0; bi < boolFields.length; bi++) if (d[boolFields[bi]] !== undefined && typeof d[boolFields[bi]] !== "boolean") return null;
+        if (d.evidence !== undefined) {
+          if (!Array.isArray(d.evidence)) return null;
+          var allowedEvidence = EVIDENCE_OPTIONS.concat(["Charge or claim record", "Senior manager\u2019s written instructions"]);
+          for (var ei = 0; ei < d.evidence.length; ei++) if (typeof d.evidence[ei] !== "string" || allowedEvidence.indexOf(d.evidence[ei]) < 0) return null;
+        }
         var s = blankIntake();
-        ["platform", "claimType", "checkoutDate", "amount", "evidence", "attempts", "attemptsChip", "partialOffer", "offerId", "feeRoute", "feeTouched", "rush", "referrer", "retaliationFor", "propertyState", "claimKind"].forEach(function (k) {
-          if (d[k] !== undefined) s[k] = d[k];
-        });
-        // platformSaid / secondRejection are deliberately NOT restored:
-        // pasted wording never persists on this device between visits.
+        DRAFT_FIELDS.forEach(function (k) { if (d[k] !== undefined) s[k] = d[k]; });
         return s;
       } catch (e) { return null; }
     }
@@ -1543,7 +1657,7 @@
       if (!S) return;
       try {
         var d = {};
-        ["platform", "claimType", "checkoutDate", "amount", "evidence", "attempts", "attemptsChip", "partialOffer", "offerId", "feeRoute", "feeTouched", "rush", "referrer", "retaliationFor", "propertyState", "claimKind"].forEach(function (k) { d[k] = S[k]; });
+        DRAFT_FIELDS.forEach(function (k) { d[k] = S[k]; });
         localStorage.setItem(DRAFT_KEY, JSON.stringify(d));
       } catch (e) { /* storage unavailable, the funnel still works */ }
     }
@@ -1554,7 +1668,7 @@
       S = loadDraft() || blankIntake();
       if (seed.platform) S.platform = seed.platform;
       if (seed.claimType) S.claimType = seed.claimType;
-      if (seed.checkoutDate) S.checkoutDate = seed.checkoutDate;
+      if (seed.checkoutDate && !checkoutDateProblem(seed.checkoutDate)) S.checkoutDate = seed.checkoutDate;
       if (seed.offerId) S.offerId = seed.offerId;
       if (seed.attempts !== undefined) S.attempts = seed.attempts;
       if (seed.attemptsChip) {
@@ -1634,7 +1748,7 @@
       var capText = "Step " + (intakeStep + 1) + " of " + INTAKE_STEPS.length + " \u00b7 " + INTAKE_STEPS[intakeStep];
       if (capEl.textContent !== capText) { capEl.textContent = capText; capEl.classList.remove("anim-caption"); void capEl.offsetWidth; capEl.classList.add("anim-caption"); }
       // live case summary: the case visibly assembles as answers land
-      var clocks = intakeClocks();
+      var clocks = S.checkoutDate && !checkoutDateProblem(S.checkoutDate) ? intakeClocks() : null;
       var amt = parseAmount(S.amount);
       var sum = "Your case so far: " + platformLabel(S.platform) + " \u00b7 " + claimTypeLabel(S.claimType);
       if (S.amount.trim() !== "" && !isNaN(amt) && amt > 0) sum += " \u00b7 $" + fmtAmount(amt) + " at stake";
@@ -1652,7 +1766,7 @@
       var box = $("#intake-error");
       if (!msg) { box.hidden = true; return; }
       $("#intake-error-text").textContent = msg;
-      var clocks = intakeClocks();
+      var clocks = S.checkoutDate && !checkoutDateProblem(S.checkoutDate) ? intakeClocks() : null;
       var line = "Your case is still here: " + platformLabel(S.platform) + " \u00b7 " + claimTypeLabel(S.claimType);
       if (clocks) line += " \u00b7 Day 14: " + clocks.fileDate;
       line += ". Nothing was lost.";
@@ -1704,7 +1818,7 @@
         ]);
         b.addEventListener("click", function () {
           S.claimType = c.id;
-          if (c.id === "retaliatory-review" && S.offerId === "packet") S.offerId = "review-removal";
+          if (c.id === "retaliatory-review" && S.offerId === "packet") S.offerId = S.platform === "airbnb" ? "review-removal" : "elite";
           if (c.id !== "retaliatory-review" && S.offerId === "review-removal") S.offerId = "packet";
           saveDraft(); renderIntakeStep();
         });
@@ -1760,7 +1874,10 @@
       dateWrap.appendChild(pickHolder);
       var clockZone = h("div", { style: "margin-top:16px" });
       var clocks = intakeClocks();
-      if (clocks && S.checkoutDate) {
+      var dateProblem = S.checkoutDate ? checkoutDateProblem(S.checkoutDate) : "";
+      if (dateProblem) {
+        clockZone.appendChild(h("p", { role: "alert", style: "margin:0;font-size:14px;font-weight:600;line-height:1.6;color:var(--ember-700)", text: dateProblem }));
+      } else if (clocks && S.checkoutDate) {
         clockZone.classList.add("anim-fade");
         clockZone.appendChild(S.platform === "airbnb" ? makeClockReadout(clocks, S.checkoutDate, true) : makePlatformClockNote(S.platform, S.claimType, S.checkoutDate, clocks));
       } else {
@@ -1776,7 +1893,7 @@
       pasteWrap.appendChild(fieldLabel(isReview ? "Paste the FIRST removal rejection" : "Paste the exact words " + platformLabel(S.platform) + " used", "platform-said", "Open the denial message and paste it here. The wording decides the route."));
       var ta = h("textarea", { class: "field", id: "platform-said", rows: "5", placeholder: "Paste the denial wording here, the exact sentence. The verdict reads their words, not a summary.", style: "min-height:120px;margin-top:8px" });
       ta.value = S.platformSaid;
-      ta.addEventListener("input", function () { S.platformSaid = ta.value; /* session only, never saved */ });
+      ta.addEventListener("input", function () { S.platformSaid = ta.value; saveDraft(); });
       pasteWrap.appendChild(ta);
       pasteWrap.appendChild(h("p", { style: "margin:6px 0 0;font-size:12.5px;font-weight:600;color:var(--ink-600)", text: "It stays with your case, never shared, never sold, never used for anything else." }));
       pasteWrap.appendChild(privacyLine());
@@ -1787,7 +1904,7 @@
         secondWrap.appendChild(fieldLabel("Paste the SECOND rejection (the most recent one, if you have it)", "second-rejection", "A capped case is judged on both rejections, and the second one decides the bucket. One box is not enough for this case type, so there are two."));
         var ta2 = h("textarea", { class: "field", id: "second-rejection", rows: "4", placeholder: "Paste the second, most recent rejection here, its exact wording.", style: "min-height:96px;margin-top:8px" });
         ta2.value = S.secondRejection;
-        ta2.addEventListener("input", function () { S.secondRejection = ta2.value; });
+        ta2.addEventListener("input", function () { S.secondRejection = ta2.value; saveDraft(); });
         secondWrap.appendChild(ta2);
         secondWrap.appendChild(privacyLine());
         panel.appendChild(secondWrap);
@@ -1816,13 +1933,24 @@
         }
         saveDraft(); renderIntakeChrome();
       });
+      // on blur, show the amount the way money reads: $ and thousands
+      // separators. parseAmount strips both back out, so every reader of
+      // S.amount (validation, clocks, verdict, payload) sees the same number.
+      amt.addEventListener("blur", function () {
+        var raw = amt.value.trim();
+        if (raw === "") return;
+        var n = parseAmount(raw);
+        if (isNaN(n) || n < 0) return;
+        var formatted = "$" + fmtAmount(n);
+        if (amt.value !== formatted) { amt.value = formatted; S.amount = formatted; saveDraft(); renderIntakeChrome(); }
+      });
       amtWrap.appendChild(amt);
-      amtWrap.appendChild(h("p", { class: "fhelp", text: "Blank means $0. Some cases are about the review, not the money. The review runs exactly the same." }));
+      amtWrap.appendChild(h("p", { class: "fhelp", text: "The full amount, not what they offered. Type 0 if this case is not about money; the review runs exactly the same." }));
       var amtChips = h("div", { style: "margin-top:8px;display:flex;flex-wrap:wrap;gap:8px" });
       ["500", "1200", "2500"].forEach(function (v) {
-        amtChips.appendChild(chipBtn("$" + v, S.amount === v, function () { S.amount = v; if (!S.feeTouched) S.feeRoute = parseAmount(v) < 667 ? "success-fee" : "flat"; saveDraft(); renderIntakeStep(); }));
+        amtChips.appendChild(chipBtn("$" + v, S.amount.trim() !== "" && parseAmount(S.amount) === Number(v), function () { S.amount = v; if (!S.feeTouched) S.feeRoute = parseAmount(v) < 667 ? "success-fee" : "flat"; saveDraft(); renderIntakeStep(); }));
       });
-      amtChips.appendChild(chipBtn("$0, not money", S.amount === "0", function () { S.amount = "0"; saveDraft(); renderIntakeStep(); }));
+      amtChips.appendChild(chipBtn("$0, not money", S.amount.trim() !== "" && parseAmount(S.amount) === 0, function () { S.amount = "0"; saveDraft(); renderIntakeStep(); }));
       amtWrap.appendChild(amtChips);
       panel.appendChild(amtWrap);
 
@@ -1888,7 +2016,12 @@
       var list = h("div", { style: "margin-top:12px;display:grid;gap:8px", role: "radiogroup", "aria-label": "Service" });
       var visibleOffers = OFFERS.filter(function (o) {
         if (S.platform === "booking") return o.id === "elite";
-        if (S.claimType === "retaliatory-review") return o.id !== "packet";
+        if (S.claimType === "retaliatory-review") {
+          // Review removal is Airbnb only: on any other platform the
+          // $49 removal product is not offered at all.
+          if (S.platform !== "airbnb") return o.id !== "packet" && o.id !== "review-removal";
+          return o.id !== "packet";
+        }
         return o.id !== "review-removal";
       });
       if (!visibleOffers.some(function (o) { return o.id === S.offerId; })) S.offerId = visibleOffers[0].id;
@@ -1946,7 +2079,7 @@
       // referrer (the one name we ask, and only for the referral)
       var refWrap = h("div");
       refWrap.appendChild(fieldLabel("Did a cleaner or co-host send you? (optional)", "referrer"));
-      var ref = h("input", { class: "field", id: "referrer", type: "text", autocomplete: "off", placeholder: "Their name, so their 20% referral is recorded with your case", style: "margin-top:12px" });
+      var ref = h("input", { class: "field", id: "referrer", type: "text", autocomplete: "off", placeholder: "Who sent you? Their name earns them 20%", style: "margin-top:12px" });
       ref.value = S.referrer;
       ref.addEventListener("input", function () { S.referrer = ref.value; saveDraft(); });
       refWrap.appendChild(ref);
@@ -2039,7 +2172,7 @@
         var tr = h("tr", { style: "border-top:1px solid var(--hairline)" }, [
           h("td", { class: "tnum", style: "padding:10px 14px;font-weight:600;color:var(--ink-900)", text: rec === 0 ? "Platform pays $0" : "Platform pays $" + rec.toLocaleString("en-US") }),
           h("td", { class: "tnum", style: "padding:10px 14px;color:var(--ink-700)", text: "$" + total.toLocaleString("en-US") }),
-          h("td", { class: "tnum", style: "padding:10px 14px;color:var(--ink-700)", text: "$" + Math.max(0, rec - Math.max(0, fee)).toLocaleString("en-US") + " of the recovery" })
+          h("td", { class: "tnum", style: "padding:10px 14px;color:var(--ink-700)", text: "$" + Math.max(0, rec - total).toLocaleString("en-US") + " of the recovery" })
         ]);
         tbody.appendChild(tr);
       });
@@ -2073,15 +2206,32 @@
     }
 
     function validateStep1() {
-      var cl = S.checkoutDate ? clocksFor(S.checkoutDate) : null;
-      if (S.claimType === "retaliatory-review" && !S.checkoutDate) {
-        // A review case has no filing deadline; the date is optional here.
-        if (S.amount.trim() !== "" && (isNaN(parseAmount(S.amount)) || parseAmount(S.amount) < 0)) { setIntakeError("Amounts are a positive number, or leave it blank. Your words above are untouched; fix just this field, or clear it and continue."); return false; }
-        return true;
+      var damageCase = ["damage-denied", "damage-new", "escalation"].indexOf(S.claimType) >= 0;
+      var needsWording = damageCase || S.claimType === "retaliatory-review";
+      // The date gates everything: an implausible date blocks Continue
+      // and any verdict, so no clock can render an absurd day count.
+      if (S.checkoutDate) {
+        var prob = checkoutDateProblem(S.checkoutDate);
+        if (prob) { setIntakeError(prob + " Nothing else on this page was cleared."); return false; }
+      } else if (S.claimType !== "retaliatory-review") {
+        // A review case has no filing deadline; its date stays optional.
+        setIntakeError("Pick the guest\u2019s checkout date. The count runs from it, the latest start your deadlines can have. Tap a chip above if you\u2019re not sure of the exact day.");
+        return false;
       }
-      if (!S.checkoutDate || !cl) { setIntakeError("Pick the guest\u2019s checkout date. The count runs from it, the latest start your deadlines can have. Tap a chip above if you\u2019re not sure of the exact day."); return false; }
-      if (cl.daysSince < 0) { setIntakeError("That date is in the future. Checkout dates are in the past. Pick the day your guest actually checked out; nothing else on this page was cleared."); return false; }
-      if (S.amount.trim() !== "" && (isNaN(parseAmount(S.amount)) || parseAmount(S.amount) < 0)) { setIntakeError("Amounts are what\u2019s at stake: a positive number, or leave it blank for $0. Your words above are untouched; fix just this field, or clear it and continue."); return false; }
+      // Damage and review cases run on the platform's own words and a
+      // stated amount: both are required before Continue works, and an
+      // empty field gets a plain prompt here, never a silent pass.
+      if (needsWording && !S.platformSaid.trim()) {
+        setIntakeError(S.claimType === "retaliatory-review"
+          ? "Paste the rejection wording in the box above, the exact words of the removal decision. The verdict is written against their wording, so it cannot run without it."
+          : "Paste the exact words " + platformLabel(S.platform) + " used, in the box above. The verdict is written against their wording, so it cannot run without it.");
+        return false;
+      }
+      if (needsWording && S.amount.trim() === "") {
+        setIntakeError("Add the amount you are claiming, the full amount in USD. Type 0 if this case is not about money.");
+        return false;
+      }
+      if (S.amount.trim() !== "" && (isNaN(parseAmount(S.amount)) || parseAmount(S.amount) < 0)) { setIntakeError("Amounts are what\u2019s at stake: a positive number, or 0. Your words above are untouched; fix just this field and continue."); return false; }
       return true;
     }
     function intakeNext() {
@@ -2320,7 +2470,7 @@
 
       var section = h("section", { "aria-label": "Payment", class: "pay-panel pay-reveal", style: "margin-top:20px" });
       var headBox = h("div", { style: "padding:16px 20px 12px;background:var(--surface-wash)" });
-      headBox.appendChild(h("p", { class: "eyebrow", style: "color:var(--ink-600)", text: "Payment \u00b7 after your case review \u00b7 through PayPal" }));
+      headBox.appendChild(h("p", { class: "eyebrow", style: "color:var(--ink-600)", text: cfg.offerName + " \u00b7 $" + fmtAmount(cfg.amount) + " \u00b7 through PayPal" }));
       headBox.appendChild(h("p", { class: "tnum", style: "margin:6px 0 0;font-size:15px;font-weight:600;line-height:1.45;color:var(--ink-950)", text: cfg.offerName + " \u00b7 Claimstead \u00b7 " + cfg.priceLabel }));
       headBox.appendChild(h("p", { style: "margin:4px 0 0;font-size:13px;line-height:1.55;color:var(--ink-600)", text: "The service name and the amount are on the order line itself, so you see both before you approve. Every option below runs through PayPal, here on this page. You approve here. Nothing redirects you anywhere." }));
       if (c.offer === "packet" && c.feeRoute === "success-fee") {
@@ -2378,7 +2528,8 @@
           var alert = h("p", { role: "alert", class: "anim-fade", style: "margin:8px auto 0;max-width:52ch;font-size:13px;line-height:1.6;font-weight:600;color:var(--state-bad)" });
           alert.appendChild(document.createTextNode("Your payment went through, so do not pay again. The step that marks this case paid did not save on this device; quote PayPal order " + (state.orderId || "above") + " in your case reply and the desk marks it paid by hand."));
           box.appendChild(alert);
-        } else if (state.deliveryFailed) {
+        }
+        if (state.deliveryFailed) {
           var alert2 = h("p", { role: "alert", class: "anim-fade", style: "margin:8px auto 0;max-width:52ch;font-size:13px;line-height:1.6;font-weight:600;color:var(--state-bad)" });
           alert2.appendChild(document.createTextNode("Your payment is recorded by PayPal, so do not pay again. Sending the case to the desk did not go through; keep your PayPal order ID" + (state.orderId ? " (" + state.orderId + ")" : "") + " and "));
           alert2.appendChild(mailtoFallback(getCase(c.id) || c, state.orderId));
@@ -2475,12 +2626,19 @@
                   var oid = data.orderID || "";
                   state.orderId = oid;
                   state.payState = "approved";
+                  // Durability first: the standalone paid-orders record
+                  // is persisted before the case update, carrying the
+                  // exact captured amount. If the case save then fails,
+                  // the record still reconciles this case to paid on
+                  // the next load, so it can never reopen as unpaid.
+                  var orderRecorded = recordPaidOrder(oid, c.id, cfg.amount);
                   var saved = true;
                   try {
-                    updateCase(c.id, { status: "packet-ready", paymentOrderId: oid || null, paidAt: new Date().toISOString() });
+                    updateCase(c.id, { status: "packet-ready", paymentOrderId: oid || null, paidAt: new Date().toISOString(), capturedAmount: cfg.amount });
                   } catch (e) { saved = false; }
-                  if (!saved) state.recordFailed = true;
+                  if (!saved && !orderRecorded) state.recordFailed = true;
                   var fresh = getCase(c.id) || c;
+                  if (typeof fresh.capturedAmount !== "number") fresh.capturedAmount = cfg.amount;
                   deliverCase(fresh, oid).then(function (delivered) {
                     if (!delivered) state.deliveryFailed = true;
                     renderApproved();
@@ -2528,7 +2686,23 @@
         state.note = "";
         renderMethods();
       }
-      if (c.contactEmail) {
+      var coveredBy = (c.offer === "pro" || c.offer === "elite") ? existingPaidSubscription(c.offer, c.id) : null;
+      var wrongPlatformProduct = c.offer === "review-removal" && c.platform !== "airbnb";
+      if (coveredBy) {
+        // One subscription covers the whole portfolio: a second case
+        // never gets a payment panel for a tier that is already paid.
+        clearEl(bodyBox);
+        var cov = h("div", { role: "status", style: "max-width:520px;margin:0 auto;text-align:center" });
+        cov.appendChild(h("p", { style: "margin:0;font-size:15px;font-weight:700;color:var(--ink-950)", text: "Already covered, no second subscription to buy" }));
+        cov.appendChild(h("p", { style: "margin:6px 0 0;font-size:13.5px;line-height:1.6;color:var(--ink-600)", text: (c.offer === "pro" ? "Pro" : "Elite") + " is already running on this portfolio from case #" + coveredBy.id + ", first month paid there, renewals by monthly invoice. One subscription covers every listing you run, so this case is already inside it and there is no payment to take here." }));
+        bodyBox.appendChild(cov);
+      } else if (wrongPlatformProduct) {
+        clearEl(bodyBox);
+        var wp = h("div", { role: "status", style: "max-width:520px;margin:0 auto;text-align:center" });
+        wp.appendChild(h("p", { style: "margin:0;font-size:15px;font-weight:700;color:var(--ink-950)", text: "Review removal is an Airbnb-only product" }));
+        wp.appendChild(h("p", { style: "margin:6px 0 0;font-size:13.5px;line-height:1.6;color:var(--ink-600)", text: "This case sits on " + platformLabel(c.platform) + ", and the removal packet is built on Airbnb's policy test, which has no counterpart there. There is nothing to pay on this case; the verdict above sets out what does exist on your platform." }));
+        bodyBox.appendChild(wp);
+      } else if (c.contactEmail) {
         renderMethods();
       } else {
         // Nowhere to send the packet means nowhere to send the case:
@@ -2631,9 +2805,18 @@
         }
         card.appendChild(h("p", { class: "tnum", style: "margin:8px 0 0;font-size:14px;line-height:1.65;color:var(--ink-700)", text: wallLine }));
         card.appendChild(h("p", { class: "tnum", style: "margin:6px 0 0;font-size:14px;font-weight:700;color:var(--ink-950)", text: "Delivery date committed at purchase: " + delivery + "." }));
-        if (c.platform === "airbnb" && !c.rush && clocks.fileLeft - STANDARD_DELIVERY_DAYS < 0) {
+        if (c.platform === "airbnb" && !c.rush && !isPaid(c) && clocks.fileLeft - STANDARD_DELIVERY_DAYS < 0) {
           var rushBtn = h("button", { type: "button", class: "btn btn-primary pressable", style: "margin-top:12px", text: "Switch this case to rush, in your hands within 48 hours (+$150)" });
-          rushBtn.addEventListener("click", function () { updateCase(c.id, { rush: true }); renderVerdictView(c.id); showView("verdict"); });
+          rushBtn.addEventListener("click", function () {
+            // Rush is priced into the PayPal order, so it can only be
+            // switched on while the case is unpaid. A paid case never
+            // gains rush here; there is no second charge to take it with.
+            var freshCase = getCase(c.id);
+            if (!freshCase || isPaid(freshCase) || freshCase.rush) return;
+            updateCase(c.id, { rush: true });
+            renderVerdictView(c.id);
+            showView("verdict");
+          });
           card.appendChild(rushBtn);
         }
         var proto = h("div", { style: "margin-top:12px;border-radius:12px;padding:12px 16px;background:var(--surface-wash)" });
