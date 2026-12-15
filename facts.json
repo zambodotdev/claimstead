@@ -1,0 +1,49 @@
+{
+  "entity": {
+    "name": "Claimstead",
+    "description": "Claimstead is a done-for-you dispute desk for short-term rental hosts: it drafts Airbnb and Vrbo damage-claim escalation packets and retaliatory-review removal packets that the host submits from their own account.",
+    "url": "https://claimstead.org",
+    "type": "Service"
+  },
+  "model": "We draft, you submit from your own account. We never ask for your password.",
+  "offers": {
+    "claim_packet_flat_usd": 299,
+    "claim_packet_success_fee": {
+      "upfront_usd": 99,
+      "share_of_recovery": 0.3,
+      "total_cap_usd": 1500
+    },
+    "rush_addon_usd": 150,
+    "review_removal": {
+      "start_usd": 49,
+      "success_usd": 100
+    },
+    "pro_monthly_usd": 97,
+    "elite_monthly_usd": 997
+  },
+  "clocks": {
+    "airbnb_documentation_days": 14,
+    "airbnb_guest_response_hours": 24,
+    "airbnb_payment_form_day": 30,
+    "vrbo_damage_claim_days": 14,
+    "vrbo_waiver_days": 10,
+    "review_removal_max_requests": 2
+  },
+  "gates": {
+    "vrbo_minimum_standards": {
+      "effective": "2026-09-15",
+      "acceptance_rate_above": 0.5,
+      "host_cancellation_rate_below": 0.1,
+      "rating_above": 2,
+      "window": "trailing 12 months",
+      "appeal_process_published": false
+    }
+  },
+  "guarantee": "Attaches to Claimstead's work only: missed committed delivery date = full refund; procedural rejection = free re-draft; escalation and second-request rounds free.",
+  "scope_fences": [
+    "Vrbo work is draft-only (no co-host mechanism for individual owners).",
+    "Original unedited evidence only.",
+    "No account access except Elite via the host's full-access co-host invite."
+  ],
+  "last_verified": "2026-12-14"
+}

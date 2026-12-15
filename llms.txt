@@ -1,0 +1,29 @@
+# Claimstead
+> Claimstead is a done-for-you dispute desk for short-term rental hosts: it drafts Airbnb and Vrbo damage-claim escalation packets and retaliatory-review removal packets that the host submits from their own account.
+We draft, you submit from your own account. We never ask for your password.
+- Home — https://claimstead.org/ — denied Airbnb claim and review removal help; the desk, the clocks, the prices
+- Deadline clock — https://claimstead.org/deadline-clock/ — airbnb damage claim deadline calculator
+- Guide — https://claimstead.org/airbnb-damage-claim-denied/ — airbnb damage claim denied
+- Guide — https://claimstead.org/aircover-denied-what-to-do/ — aircover denied what to do
+- Guide — https://claimstead.org/airbnb-retaliatory-review-removal/ — airbnb retaliatory review removal
+- Guide — https://claimstead.org/vrbo-minimum-standards-suspension/ — vrbo minimum standards suspension
+- Guide — https://claimstead.org/vrbo-account-suspended-what-to-do/ — vrbo account suspended what to do
+- Guide — https://claimstead.org/airbnb-host-damage-protection/ — airbnb host damage protection escalation
+- Guide — https://claimstead.org/aircover-appeal-human-review/ — airbnb human review escalation
+- Guide — https://claimstead.org/airbnb-damage-claim-evidence-checklist/ — airbnb damage claim evidence checklist
+- Guide — https://claimstead.org/vrbo-cancellation-waiver/ — vrbo cancellation waiver
+- Guide — https://claimstead.org/airbnb-review-removal-denied/ — airbnb review removal second request
+- Guide — https://claimstead.org/booking-com-host-dispute/ — booking.com host dispute
+## Prices
+- Claim Packet: $299 flat, or $99 upfront + 30% of what is recovered, total capped at $1,500. Rush +$150 (48 hours).
+- Review Removal: $49 to start + $100 only if the review is removed.
+- Pro: $97/month — watches and warns, does not draft.
+- Elite: $997/month — portfolio tier via the host's full-access co-host invite.
+## Deadlines
+- Airbnb: evidence to Support within 14 days; escalation opens after the guest's 24-hour window; payment form by day 30.
+- Review removal: at most 2 requests per review.
+- Vrbo: one damage claim per stay within 14 days; waiver window 10 days; minimum standards from 15 September 2026 (acceptance above 50%, host cancellations under 10%, rating above 2.0); no published appeal.
+## Guarantee
+Attaches to Claimstead's work only: a missed committed delivery date is a full refund; a procedural rejection is re-drafted free; escalation and second-request rounds are free.
+## Scope
+Vrbo work is draft-only. Original unedited evidence only. Claimstead never accesses a host's account, except Elite work through the host's own co-host invite.
