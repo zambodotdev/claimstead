@@ -318,12 +318,12 @@
             <div class="reveal ref-grid" style="display:grid;gap:24px;align-items:center">
               <div>
                 <h2 class="font-display" style="margin:0;font-size:30px;line-height:1.15;font-weight:560;letter-spacing:-0.01em;color:var(--ink-950)">Cleaners and co-hosts see the damage first</h2>
-                <p style="margin:12px 0 0;font-size:15px;line-height:1.6;color:var(--ink-700)">You&rsquo;re standing in the room when a claim is born. Refer the host to Claimstead and earn <strong style="color:var(--ink-950)">20% of everything they pay</strong>, packets, plans, and every Elite month, for as long as they keep paying.</p>
+                <p style="margin:12px 0 0;font-size:15px;line-height:1.6;color:var(--ink-700)">You&rsquo;re standing in the room when a claim is born. Refer the host to Claimstead and earn <strong style="color:var(--ink-950)">20% of their first payment</strong>. On Pro and Elite, that is 20% of the first month, and nothing after.</p>
               </div>
-              <div class="card" style="padding:24px" role="img" aria-label="The referral terms: 20 percent of everything the host pays, for as long as they pay">
+              <div class="card" style="padding:24px" role="img" aria-label="The referral terms: 20 percent of the host's first payment; on Pro and Elite, 20 percent of the first month">
                 <p class="eyebrow" style="color:var(--ink-600)">The referral, in one line</p>
                 <p class="font-display" style="margin:12px 0 0;font-size:26px;line-height:1.3;font-weight:560;color:var(--ink-950)">Send them the free deadline clock. If they become a case, you earn 20%.</p>
-                <p style="margin:12px 0 0;font-size:14px;line-height:1.6;color:var(--ink-700)">20% of everything they pay, packets, plans, and every Elite month, for as long as they keep paying, paid out after their fees clear. The digital card and the printed card are one program.</p>
+                <p style="margin:12px 0 0;font-size:14px;line-height:1.6;color:var(--ink-700)">20% of their first payment, paid out after their fees clear; on Pro and Elite, 20% of the first month and nothing after. The digital card and the printed card are one program.</p>
               </div>
             </div>
           </div>
@@ -515,6 +515,14 @@
       if (!/^\d{4}-\d{2}-\d{2}$/.test(v)) return "That date does not read as a date. Pick the day your guest checked out.";
       var co = new Date(v + "T00:00:00");
       if (isNaN(co.getTime())) return "That date does not read as a date. Pick the day your guest checked out.";
+      var dp = v.split("-");
+      if (co.getFullYear() !== Number(dp[0]) || co.getMonth() !== Number(dp[1]) - 1 || co.getDate() !== Number(dp[2])) {
+        // A date that is not on the calendar (February 29 in a year
+        // with no leap day) parses by rolling into the next month,
+        // which would silently compute every clock from the wrong
+        // day. Name it and ask again instead.
+        return "That date is not on the calendar: " + dp[0] + " has no " + ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"][Number(dp[1]) - 1] + " " + Number(dp[2]) + ". Pick the day your guest checked out.";
+      }
       var today = new Date(); today.setHours(0, 0, 0, 0);
       var days = Math.round((today.getTime() - co.getTime()) / 86400000);
       if (days < 0) return "That date, " + fmtDate(co) + ", is still in the future, and a checkout cannot be in the future. Pick the day your guest checked out.";
@@ -569,7 +577,7 @@
       { key: "unsure", label: "Not sure" }
     ];
     var US_STATES = [["AL","Alabama"],["AK","Alaska"],["AZ","Arizona"],["AR","Arkansas"],["CA","California"],["CO","Colorado"],["CT","Connecticut"],["DE","Delaware"],["DC","District of Columbia"],["FL","Florida"],["GA","Georgia"],["HI","Hawaii"],["ID","Idaho"],["IL","Illinois"],["IN","Indiana"],["IA","Iowa"],["KS","Kansas"],["KY","Kentucky"],["LA","Louisiana"],["ME","Maine"],["MD","Maryland"],["MA","Massachusetts"],["MI","Michigan"],["MN","Minnesota"],["MS","Mississippi"],["MO","Missouri"],["MT","Montana"],["NE","Nebraska"],["NV","Nevada"],["NH","New Hampshire"],["NJ","New Jersey"],["NM","New Mexico"],["NY","New York"],["NC","North Carolina"],["ND","North Dakota"],["OH","Ohio"],["OK","Oklahoma"],["OR","Oregon"],["PA","Pennsylvania"],["RI","Rhode Island"],["SC","South Carolina"],["SD","South Dakota"],["TN","Tennessee"],["TX","Texas"],["UT","Utah"],["VT","Vermont"],["VA","Virginia"],["WA","Washington"],["WV","West Virginia"],["WI","Wisconsin"],["WY","Wyoming"]];
-    var REFERRAL_LINE = "Know a host fighting a denial right now? Send them the free deadline clock, if they become a case, you get 20% of everything they pay, for as long as they keep paying.";
+    var REFERRAL_LINE = "Know a host fighting a denial right now? Send them the free deadline clock: if they become a case, you earn 20% of their first payment. On Pro and Elite, that is 20% of the first month.";
 
     var STANDARD_DELIVERY_DAYS = 5;
     var RUSH_DELIVERY_DAYS = 2;
@@ -692,8 +700,29 @@
     var CASES_KEY = "claimstead-funnel-cases";
     var SEQ_KEY = "claimstead-funnel-seq";
     var DRAFT_KEY = "claimstead-intake-draft";
+    // Evidence is a list everywhere the funnel reads it: the verdict
+    // engine indexes it and the case card iterates it. A stored case
+    // from an older shape can carry it as one comma-joined string;
+    // load splits that string back into its items, and any other
+    // non-list shape becomes an empty list. Entries in the cases
+    // array that are not objects at all (a null left by a corrupt
+    // write) are dropped here, at the one door every read passes
+    // through, so no renderer ever meets them.
+    function sanitizeEvidence(ev) {
+      if (Array.isArray(ev)) return ev;
+      if (typeof ev === "string") {
+        return ev.split(",").map(function (s) { return s.trim(); }).filter(function (s) { return s !== ""; });
+      }
+      return [];
+    }
     function loadCases() {
-      try { var raw = localStorage.getItem(CASES_KEY); var arr = raw ? JSON.parse(raw) : []; if (!Array.isArray(arr)) return []; reconcilePaidOrders(arr); stripStaleDeleteConfirms(arr); return arr; }
+      try {
+        var raw = localStorage.getItem(CASES_KEY); var arr = raw ? JSON.parse(raw) : [];
+        if (!Array.isArray(arr)) return [];
+        arr = arr.filter(function (cs) { return !!cs && typeof cs === "object"; });
+        arr.forEach(function (cs) { cs.evidence = sanitizeEvidence(cs.evidence); });
+        reconcilePaidOrders(arr); stripStaleDeleteConfirms(arr); return arr;
+      }
       catch (e) { return []; }
     }
     function saveCases(cases) { localStorage.setItem(CASES_KEY, JSON.stringify(cases.map(stripStaleDeleteConfirm))); }
@@ -763,8 +792,19 @@
       if (changed) { try { saveCases(cases); } catch (e) {} }
     }
     function nextCaseId() {
-      var n = 1;
-      try { n = parseInt(localStorage.getItem(SEQ_KEY) || "0", 10) + 1; localStorage.setItem(SEQ_KEY, String(n)); } catch (e) { n = loadCases().length + 1; }
+      var n = NaN;
+      try { n = parseInt(localStorage.getItem(SEQ_KEY) || "0", 10); } catch (e) { n = NaN; }
+      if (!isFinite(n) || n < 0) {
+        // A corrupt sequence value (stored text that is not a
+        // number) must never reach a case id: JSON would store it
+        // as null and the case it labels could not be found again.
+        // Fall back to one past the highest stored case id, so the
+        // new id is a finite number and cannot collide.
+        n = 0;
+        loadCases().forEach(function (cs) { if (typeof cs.id === "number" && isFinite(cs.id) && cs.id > n) n = cs.id; });
+      }
+      n = n + 1;
+      try { localStorage.setItem(SEQ_KEY, String(n)); } catch (e) {}
       return n;
     }
     function getCase(id) { var cs = loadCases(); for (var i = 0; i < cs.length; i++) if (cs[i].id === id) return cs[i]; return null; }
@@ -1767,6 +1807,7 @@
         S.partialOffer = seed.attemptsChip === "partial";
       }
       intakeStep = 0;
+      intakeSubmitInFlight = false;
       saveDraft();
       renderIntake();
       showView("intake");
@@ -2193,7 +2234,7 @@
       ref.value = S.referrer;
       ref.addEventListener("input", function () { S.referrer = ref.value; saveDraft(); });
       refWrap.appendChild(ref);
-      refWrap.appendChild(h("p", { class: "fhelp", text: "This is the one name we ask for, and only for this: the person who sent you earns 20% of what you pay, recorded before any payment is taken." }));
+      refWrap.appendChild(h("p", { class: "fhelp", text: "This is the one name we ask for, and only for this: the person who sent you earns 20% of your first payment, recorded before any payment is taken." }));
       panel.appendChild(refWrap);
 
       // before-you-save summary
@@ -2428,9 +2469,16 @@
       renderVerdictView(id);
       showView("verdict");
     }
+    var intakeSubmitInFlight = false;
     function submitIntake() {
+      // One submit, one case: the submit control is a persistent
+      // shell element, so a double-tap or double-click fires this
+      // twice in the same tick. The first call saves the case; any
+      // call behind it returns until the intake is reopened.
+      if (intakeSubmitInFlight) return;
+      intakeSubmitInFlight = true;
       setIntakeError("");
-      if (!validateStep1()) { intakeStep = 1; renderIntakeStep(); return; }
+      if (!validateStep1()) { intakeSubmitInFlight = false; intakeStep = 1; renderIntakeStep(); return; }
       var verdict = caseVerdict({
         platform: S.platform, claimType: S.claimType, checkoutDate: S.checkoutDate,
         platformSaid: S.platformSaid, evidence: S.evidence.slice(),
@@ -2503,7 +2551,13 @@
         // is stated here, never parsed out of the display price.
         return { offerName: name, amount: 299, priceLabel: "$299 one-off, per claim" };
       }
-      return { offerName: name, amount: offer ? Number(offer.price.replace(/[^0-9.]/g, "")) || 0 : 0, priceLabel: offer ? offerPriceLabel(offer) : "" };
+      // No branch above matched: the case carries no offer this
+      // funnel sells (a legacy record saved before the offer field
+      // existed, or a value nothing here recognises). There is no
+      // honest amount to put on such a case, and a $0 panel is the
+      // one dishonest option, so the config is null and the panel
+      // renders the free review route instead of a checkout.
+      return null;
     }
 
     // ---------- case delivery (FormSubmit AJAX, JSON) ----------
@@ -2519,8 +2573,9 @@
       var isSubCase = c.offer === "pro" || c.offer === "elite";
       var subId = c.subscriptionId || (subRec ? subRec.subscriptionId || "" : "");
       var subPlan = isSubCase ? (c.subscriptionPlanId || (subRec ? subRec.planId || "" : "") || SUBSCRIPTION_PLANS[c.offer] || "") : "";
+      var payCfg = paymentConfigFor(c);
       return {
-        _subject: "Paid Claimstead case #" + c.id + ": " + (offerById(c.offer) ? offerById(c.offer).name : c.offer) + " (" + paymentConfigFor(c).priceLabel + ")",
+        _subject: "Paid Claimstead case #" + c.id + ": " + (offerById(c.offer) ? offerById(c.offer).name : c.offer) + " (" + (payCfg ? payCfg.priceLabel : "") + ")",
         _template: "table",
         case_id: String(c.id),
         platform: platformLabel(c.platform),
@@ -2537,6 +2592,7 @@
         attempts_used: c.attemptsUsed == null ? "" : String(c.attemptsUsed),
         partial_offer: c.partialOffer ? "yes" : "no",
         evidence: (c.evidence || []).join(", "),
+        gaps: (c.verdict && c.verdict.gaps ? c.verdict.gaps : []).join(", "),
         offer: c.offer,
         fee_route: c.feeRoute || "",
         rush: c.rush ? "yes" : "no",
@@ -2561,6 +2617,58 @@
         headers: { "Content-Type": "application/json", "Accept": "application/json" },
         body: JSON.stringify(payload)
       }).then(function (r) { return !!r.ok; }).catch(function () { return false; });
+    }
+    // Desk records beyond the paid delivery. The desk's follow-up
+    // sequence runs off records it actually holds, so two more
+    // moments POST to the same endpoint: a reminder signup on an
+    // unpaid case sends the case record the reminder list and the
+    // pre-payment touches run from, and an outcome recorded on a
+    // paid case sends the outcome record the final accounting runs
+    // from. Both are fire-and-forget with the checklist's failure
+    // tolerance: nothing on screen depends on either landing, and
+    // the on-screen promises never wait on them.
+    function postDeskRecord(payload) {
+      try {
+        fetch(DELIVERY_ENDPOINT, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "Accept": "application/json" },
+          body: JSON.stringify(payload)
+        }).then(function () {}, function () {});
+      } catch (e) {}
+      return true;
+    }
+    function caseRecordPayload(c) {
+      var clocks = clocksFor(c.checkoutDate);
+      var v = verdictForCase(c);
+      return {
+        _subject: "Claimstead case record #" + c.id + " (unpaid, reminder signup)",
+        _template: "table",
+        record_type: "case_record",
+        case_id: String(c.id),
+        email: c.contactEmail || "",
+        platform: platformLabel(c.platform),
+        claim_type: claimTypeLabel(c.claimType),
+        checkout_date: c.checkoutDate || "",
+        day14_wall: clocks ? clocks.fileDate : "",
+        day30_form: clocks ? clocks.escDate : "",
+        verdict_title: v ? v.title : "",
+        verdict_tone: v ? v.tone : "",
+        gaps: (v && v.gaps ? v.gaps : []).join(", "),
+        amount_at_stake: String(c.amountAtStake || 0),
+        referrer: c.contactName || ""
+      };
+    }
+    function outcomeRecordPayload(c) {
+      return {
+        _subject: "Claimstead outcome recorded on case #" + c.id,
+        _template: "table",
+        record_type: "outcome_record",
+        case_id: String(c.id),
+        email: c.contactEmail || "",
+        outcome: c.outcome || "",
+        outcome_amount: c.outcomeAmount == null ? "" : String(c.outcomeAmount),
+        outcome_review: c.outcomeReview || ""
+      };
     }
     function mailtoFallback(c, orderId) {
       var p = casePayload(c, orderId);
@@ -2664,6 +2772,22 @@
     function makePaymentPanel(c, opts) {
       opts = opts || {};
       var cfg = paymentConfigFor(c);
+      if (!cfg) {
+        // The case carries no offer this funnel sells, so there is
+        // no checkout to build: no price header, no PayPal line, and
+        // never a $0 panel. The free review is the route from here.
+        var noSection = h("section", { class: "pay-panel", style: "margin-top:20px" });
+        var noBox = h("div", { style: "padding:16px 20px 20px" });
+        var noInner = h("div", { role: "status", style: "max-width:520px;margin:0 auto;text-align:center" });
+        noInner.appendChild(h("p", { style: "margin:0;font-size:15px;font-weight:700;color:var(--ink-950)", text: "There is nothing to pay on this case" }));
+        noInner.appendChild(h("p", { style: "margin:6px 0 0;font-size:13.5px;line-height:1.6;color:var(--ink-600)", text: "This case was saved without a priced offer, so no payment panel belongs on it. The route is the free review: start from the deadline clock, run the Free Claim Review, and the price, if there is one, is named after the verdict, in the open." }));
+        var noBtn = h("button", { type: "button", class: "btn btn-primary pressable", style: "margin-top:12px", text: "Back to the deadline clock" });
+        noBtn.addEventListener("click", goHome);
+        noInner.appendChild(noBtn);
+        noBox.appendChild(noInner);
+        noSection.appendChild(noBox);
+        return noSection;
+      }
       var isSub = cfg.kind === "subscription";
       var paid = paidStateFor(c);
       var state = { selected: (window.ApplePaySession && window.ApplePaySession.canMakePayments && window.ApplePaySession.canMakePayments()) ? "applepay" : "card", interacted: false, payState: "idle", orderId: "", subscriptionId: "", recordFailed: false, deliveryFailed: false, note: "", instance: null, cancelled: false };
@@ -3043,6 +3167,8 @@
         renderMethods();
       }
       var coveredBy = (c.offer === "pro" || c.offer === "elite") ? existingPaidSubscription(c.offer, c.id) : null;
+      var captureRecorded = !isSub ? paidOrderFor(c.id) : null;
+      if (captureRecorded && captureRecorded.kind === "subscription") captureRecorded = null;
       var wrongPlatformProduct = c.offer === "review-removal" && c.platform !== "airbnb";
       if (coveredBy) {
         // One subscription covers the whole portfolio: a second case
@@ -3058,6 +3184,15 @@
         wp.appendChild(h("p", { style: "margin:0;font-size:15px;font-weight:700;color:var(--ink-950)", text: "Review removal is an Airbnb-only product" }));
         wp.appendChild(h("p", { style: "margin:6px 0 0;font-size:13.5px;line-height:1.6;color:var(--ink-600)", text: "This case sits on " + platformLabel(c.platform) + ", and the removal packet is built on Airbnb's policy test, which has no counterpart there. There is nothing to pay on this case; the verdict above sets out what does exist on your platform." }));
         bodyBox.appendChild(wp);
+      } else if (captureRecorded) {
+        // Mirror of the covered-subscription guard, for captures: a
+        // case with a paid order already recorded never renders a
+        // second capture panel, whatever path rebuilt this view.
+        clearEl(bodyBox);
+        var pd = h("div", { role: "status", style: "max-width:520px;margin:0 auto;text-align:center" });
+        pd.appendChild(h("p", { style: "margin:0;font-size:15px;font-weight:700;color:var(--ink-950)", text: "Payment already recorded for this case" }));
+        pd.appendChild(h("p", { style: "margin:6px 0 0;font-size:13.5px;line-height:1.6;color:var(--ink-600)", text: "PayPal order " + captureRecorded.orderId + " is recorded on this case, so there is no second payment to take here. The paid state above carries what happens next." }));
+        bodyBox.appendChild(pd);
       } else if (c.contactEmail) {
         renderMethods();
       } else {
@@ -3110,9 +3245,32 @@
 
     // ---------- verdict view (shown right after a case is saved) ----------
     function verdictForCase(c) {
-      if (c.verdict) return c.verdict;
-      var w = sessionWording[c.id] || {};
-      return caseVerdict(verdictInputFor(c, w.platformSaid || "", w.secondRejection || ""));
+      var v = c.verdict;
+      if (!v) {
+        var w0 = sessionWording[c.id] || {};
+        v = caseVerdict(verdictInputFor(c, w0.platformSaid || "", w0.secondRejection || ""));
+      }
+      // A stored verdict is a judgment made on the day the case was
+      // opened; the claim window keeps moving after that day. On an
+      // unpaid damage case whose walls have both passed (Airbnb: the
+      // day-30 form date is gone; Vrbo: its one 14-day filing window
+      // is gone), the stored go must not keep a live payment panel in
+      // front of the host: the verdict is re-run on the stored facts
+      // and the fresh honest no is what renders. A case still inside
+      // any live wall keeps its stored verdict and its panel, and a
+      // paid case keeps its verdict exactly as bought.
+      if (v.tone !== "no" && !isPaid(c) && ["damage-denied", "damage-new", "escalation"].indexOf(c.claimType) >= 0) {
+        var clocks = clocksFor(c.checkoutDate);
+        var windowGone = false;
+        if (clocks && c.platform === "airbnb") windowGone = clocks.escLeft < 0;
+        else if (clocks && c.platform === "vrbo") windowGone = clocks.daysSince > 14;
+        if (windowGone) {
+          var w = sessionWording[c.id] || {};
+          var freshVerdict = caseVerdict(verdictInputFor(c, w.platformSaid || "", w.secondRejection || ""));
+          if (freshVerdict.tone === "no") return freshVerdict;
+        }
+      }
+      return v;
     }
     function renderVerdictView(id) {
       var c = getCase(id);
@@ -3251,7 +3409,11 @@
         form.hidden = true;
         // If the case is already paid, forward the email to the desk so
         // the review reply and reminders can actually reach the buyer.
+        // If it is not paid, this signup is the moment the desk first
+        // holds anything on the case: send the case record the
+        // reminder list and the pre-payment touches run from.
         if (fresh && isPaid(fresh)) deliverCase(fresh, fresh.paymentOrderId || "");
+        else if (fresh) postDeskRecord(caseRecordPayload(fresh));
       });
       wrap.appendChild(form);
       wrap.appendChild(privacyLine());
@@ -3576,7 +3738,7 @@
           status: "closed"
         });
         var fresh = getCase(c.id);
-        if (fresh) deliverCase(fresh, fresh.paymentOrderId || "");
+        if (fresh) postDeskRecord(outcomeRecordPayload(fresh));
         renderCases();
       });
       box2.appendChild(form);
