@@ -255,16 +255,111 @@ main table th{font-size:12.5px;letter-spacing:.09em;text-transform:uppercase;col
 @media (max-width:640px){.wrap{padding-top:22px}main>h2{margin-top:48px}}
 @media (prefers-reduced-motion:reduce){.cs-marquee-track{animation:none}.rv{transition:none;transform:none}}
 </style>
+<style id="hero-motion">
+.hx{animation:cs-rise .8s var(--ease) both;animation-delay:var(--d,0s)}
+@keyframes cs-rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+.cta-hero{animation:cs-glow 3.6s ease-in-out .9s infinite}
+@keyframes cs-glow{0%,100%{box-shadow:0 1px 2px rgba(59,36,18,.1),0 18px 36px -12px rgba(194,65,12,.55)}50%{box-shadow:0 1px 2px rgba(59,36,18,.1),0 20px 46px -10px rgba(194,65,12,.82),0 0 0 7px rgba(194,65,12,.07)}}
+.hero-prices{margin:0;font-size:13.5px;font-weight:600;letter-spacing:.02em;color:var(--ink600)}
+.hero-prices strong{color:var(--ink950);font-weight:750}
+.cs-clockbar{display:flex;flex-wrap:wrap;gap:12px 26px;align-items:center;justify-content:space-between;background:linear-gradient(150deg,#131E33 0%,#0A1120 75%);color:#fff;border-radius:18px;padding:16px 20px;margin:24px 0 18px;box-shadow:var(--sh-panel)}
+.cs-clock-wins{display:flex;flex-wrap:wrap;gap:6px 24px;align-items:baseline}
+.cs-win{display:flex;gap:8px;align-items:baseline}
+.cs-win-n{font-family:"Source Serif 4",Georgia,serif;font-size:19px;font-weight:700;color:#fff;white-space:nowrap}
+.cs-win-t{font-size:13px;color:rgba(255,255,255,.78)}
+.cs-clock-cite{font-size:11.5px;color:rgba(255,255,255,.52);letter-spacing:.03em}
+.cs-clock-live{display:flex;align-items:center;gap:9px}
+.cs-clock-dot{width:8px;height:8px;border-radius:99px;background:#EA580C;animation:cs-pulse 1s ease-in-out infinite;flex:none}
+@keyframes cs-pulse{50%{opacity:.3}}
+.cs-clock-read{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:21px;font-weight:700;font-variant-numeric:tabular-nums;color:#fff;min-width:62px}
+.cs-clock-cap{font-size:12px;line-height:1.45;color:rgba(255,255,255,.62);max-width:190px}
+.cs-case{background:#fff;border:1px solid var(--hair);border-radius:24px;box-shadow:var(--sh-float);padding:clamp(20px,3.4vw,26px);margin:18px 0 10px;overflow:hidden}
+.cs-case-in{transition:opacity .35s var(--ease)}
+.cs-case.fading .cs-case-in{opacity:0}
+.cs-case-head{display:flex;align-items:center;gap:10px;margin-bottom:16px;flex-wrap:wrap}
+.cs-case-tag{background:var(--ink950);color:#fff;font-size:11.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:5px 11px;border-radius:999px}
+.cs-case-file{font-size:13.5px;color:var(--ink600);font-weight:600}
+.cs-case-grid{display:grid;grid-template-columns:1fr 32px 1fr;gap:4px;align-items:start}
+.cs-denial{position:relative;background:var(--wash);border-radius:14px;padding:14px 16px 18px;transition:opacity .45s var(--ease),transform .45s var(--ease)}
+.cs-col-label{display:block;font-size:11.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--ink600);margin-bottom:5px}
+.cs-denial-text{margin:0;font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:15.5px;font-weight:600;color:var(--ink950);line-height:1.45;min-height:44px}
+.cs-denial-stamp{position:absolute;bottom:-13px;right:14px;border:2px solid var(--ember7);color:var(--ember7);font-weight:800;font-size:12.5px;letter-spacing:.09em;text-transform:uppercase;padding:5px 10px;border-radius:7px;background:rgba(255,255,255,.94);opacity:0;transform:rotate(5deg) scale(1.55);pointer-events:none}
+.cs-case.s-denial .cs-denial-stamp{animation:cs-slam .4s var(--ease) .4s forwards}
+.cs-ev{list-style:none;margin:24px 0 0;padding:0}
+.cs-ev li{position:relative;padding:9px 0 9px 34px;font-size:14.5px;font-weight:600;color:var(--ink700);border-top:1px solid var(--hair);transition:opacity .4s var(--ease),transform .4s var(--ease)}
+.cs-ev li:before{content:"";position:absolute;left:1px;top:9px;width:20px;height:20px;border:2px solid rgba(10,17,32,.25);border-radius:6px;box-sizing:border-box;transition:border-color .3s var(--ease),background-color .3s var(--ease)}
+.cs-case.s-ev .cs-ev li:before{border-color:var(--ember);background:#fff center/14px no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 13 L10 18 L19 7' fill='none' stroke='%23C2410C' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
+.cs-case.s-ev .cs-ev li:nth-child(2):before{transition-delay:.16s}
+.cs-case.s-ev .cs-ev li:nth-child(3):before{transition-delay:.32s}
+.cs-arrow{align-self:center;text-align:center;font-size:22px;font-weight:700;color:var(--ember);transition:opacity .4s var(--ease),transform .4s var(--ease)}
+.cs-packet{position:relative;background:#fff;border:1px solid var(--hair);border-radius:14px;padding:14px 16px 56px;box-shadow:0 1px 2px rgba(10,17,32,.04)}
+.cs-lines{list-style:none;margin:2px 0 0;padding:0}
+.cs-lines li{padding:8px 0;font-size:14.5px;font-weight:550;color:var(--ink700);border-top:1px solid var(--hair);transition:opacity .4s var(--ease),transform .4s var(--ease)}
+.cs-lines li:first-child{border-top:none}
+.cs-case.s-packet .cs-lines li:nth-child(2){transition-delay:.13s}
+.cs-case.s-packet .cs-lines li:nth-child(3){transition-delay:.26s}
+.cs-case.s-packet .cs-lines li:nth-child(4){transition-delay:.39s}
+.cs-packet-stamp{position:absolute;bottom:13px;right:13px;border:2.5px solid var(--ember);color:var(--ember);font-weight:800;font-size:13px;letter-spacing:.09em;text-transform:uppercase;padding:7px 11px;border-radius:8px;background:rgba(255,255,255,.94);opacity:0;transform:rotate(6deg) scale(1.7);pointer-events:none}
+.cs-case.s-stamp .cs-packet-stamp{animation:cs-slam .45s var(--ease) forwards}
+@keyframes cs-slam{0%{opacity:0;transform:rotate(6deg) scale(1.7)}55%{opacity:1;transform:rotate(-5deg) scale(.92)}78%{transform:rotate(-3.4deg) scale(1.04)}100%{opacity:1;transform:rotate(-4deg) scale(1)}}
+.cs-case.armed .cs-denial{opacity:0;transform:translateY(10px) scale(.98)}
+.cs-case.s-denial .cs-denial{opacity:1;transform:none}
+.cs-case.armed .cs-ev li{opacity:0;transform:translateX(-10px)}
+.cs-case.s-ev .cs-ev li{opacity:1;transform:none}
+.cs-case.s-ev .cs-ev li:nth-child(2){transition-delay:.16s}
+.cs-case.s-ev .cs-ev li:nth-child(3){transition-delay:.32s}
+.cs-case.armed .cs-arrow{opacity:0;transform:translateX(-6px)}
+.cs-case.s-ev .cs-arrow{opacity:1;transform:none}
+.cs-case.armed .cs-lines li{opacity:0;transform:translateY(8px)}
+.cs-case.s-packet .cs-lines li{opacity:1;transform:none}
+@media (max-width:640px){.cs-case-grid{grid-template-columns:1fr}.cs-arrow{transform:rotate(90deg);padding:2px 0}.cs-case.armed .cs-arrow{transform:rotate(90deg) translateX(-6px)}.cs-case.s-ev .cs-arrow{transform:rotate(90deg)}.cs-clock-cap{max-width:150px}}
+@media (prefers-reduced-motion:reduce){.hx{animation:none}.cta-hero{animation:none}.cs-clock-dot{animation:none}.cs-case-in{transition:none}.cs-case .cs-denial,.cs-case .cs-ev li,.cs-case .cs-lines li,.cs-case .cs-arrow{opacity:1!important;transform:none!important;transition:none!important}.cs-case .cs-ev li:before{border-color:var(--ember);background:#fff center/14px no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 13 L10 18 L19 7' fill='none' stroke='%23C2410C' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}.cs-denial-stamp,.cs-packet-stamp{opacity:1;transform:rotate(-4deg);animation:none}}
+</style>
 </head>
 <body>
 <header><a class="logo" href="/"><svg aria-hidden="true" viewBox="0 0 24 24" width="26" height="26"><path d="M3 13 L12 4 L21 13" fill="none" stroke="#0A1120" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/><path d="M7.5 16.5 L10.8 20 L17 12.5" fill="none" stroke="#C2410C" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg>claimstead</a><a class="navcta" href="/start/">Free Claim Review</a></header>
 <main class="wrap">
-<p class="kicker">For Airbnb and Vrbo hosts</p>
-<h1>Denied? The clock is still running.</h1>
-<p class="standfirst">Airbnb denied your damage claim, or a guest's review is punishing you for enforcing your own rules? We build the escalation packet for you, and the review of your case is free.</p>
-<p class="human">Most hosts land here the night the denial does: photos still on the phone, guest long gone, clock already ticking. That is the exact week this desk exists for.</p>
-<p class="heroline"><a class="cta cta-hero" href="/start/">Start my Free Claim Review</a><span class="micro">Free, start to finish. The verdict comes first.</span></p>
-<p class="trustline">We draft, you submit from your own account, we never ask for your password.</p>
+<p class="kicker hx" style="--d:.02s">For Airbnb and Vrbo hosts</p>
+<h1 class="hx" style="--d:.09s">Denied? The clock is still running.</h1>
+<p class="standfirst hx" style="--d:.17s">Airbnb denied your damage claim, or a guest's review is punishing you for enforcing your own rules? We build the escalation packet for you, and the review of your case is free.</p>
+<p class="human hx" style="--d:.25s">Most hosts land here the night the denial does: photos still on the phone, guest long gone, clock already ticking. That is the exact week this desk exists for.</p>
+<p class="heroline hx" style="--d:.33s"><a class="cta cta-hero" href="/start/">Start my Free Claim Review</a><span class="micro">Free, start to finish. The verdict comes first.</span></p>
+<p class="hero-prices hx" style="--d:.4s">Review removal <strong>$49</strong> &middot; Packet <strong>$99</strong>, then 30% only if money comes back, capped at $1,500 all-in</p>
+<p class="trustline hx" style="--d:.47s">We draft, you submit from your own account, we never ask for your password.</p>
+<div class="cs-clockbar hx" style="--d:.54s">
+<div class="cs-clock-wins">
+<span class="cs-win"><span class="cs-win-n">Day 14</span><span class="cs-win-t">Support involved, evidence in</span></span>
+<span class="cs-win"><span class="cs-win-n">Day 30</span><span class="cs-win-t">Host Damage Protection form due</span></span>
+<span class="cs-clock-cite">Host Damage Protection Terms &sect;3.3</span>
+</div>
+<div class="cs-clock-live"><span class="cs-clock-dot" aria-hidden="true"></span><span class="cs-clock-read" id="cs-elapsed">00:00</span><span class="cs-clock-cap">gone since you landed on this page. Both windows shrink by the same seconds.</span></div>
+</div>
+<div class="cs-case hx" style="--d:.62s">
+<div class="cs-case-in" role="img" aria-label="A denied claim rebuilt as an escalation packet: the denial, your evidence stacked in, the packet assembled line by line, stamped as an escalation packet.">
+<div aria-hidden="true">
+<div class="cs-case-head"><span class="cs-case-tag">The product, working</span><span class="cs-case-file">one denied claim, rebuilt in front of you</span></div>
+<div class="cs-case-grid">
+<div>
+<div class="cs-denial"><span class="cs-col-label">The denial</span><p class="cs-denial-text">Claim denied: normal wear and tear</p><span class="cs-denial-stamp">Denied</span></div>
+<ul class="cs-ev">
+<li>Timestamped photos</li>
+<li>Invoices and receipts</li>
+<li>The guest message thread</li>
+</ul>
+</div>
+<div class="cs-arrow">&rarr;</div>
+<div class="cs-packet"><span class="cs-col-label">The escalation packet</span>
+<ul class="cs-lines">
+<li>Denial answered point by point</li>
+<li>Policy article cited</li>
+<li>Evidence in filing order</li>
+<li>Replacement cost argued in full</li>
+</ul>
+<span class="cs-packet-stamp">Escalation packet</span></div>
+</div>
+</div>
+</div>
+</div>
 <p>The day-14 clock runs from the damage, and checkout is the latest it can start. The free review gives you a verdict before you pay anything.</p>
 <div class="toolbox" style="background:linear-gradient(155deg,#261B11 0%,#120C07 74%);border-radius:28px;padding:clamp(26px,4.5vw,40px);margin:26px 0;color:#fff;box-shadow:0 2px 4px rgba(59,36,18,.08),0 34px 68px -22px rgba(59,36,18,.5),inset 0 1px 0 rgba(255,255,255,.09),inset 0 0 0 1px rgba(255,255,255,.05)">
 <p style="margin:0;font-family:'Source Serif 4',Georgia,serif;font-size:clamp(30px,4.6vw,40px);font-weight:600;letter-spacing:-.015em;line-height:1.08">How many days do you have left?</p>
@@ -488,6 +583,44 @@ main table th{font-size:12.5px;letter-spacing:.09em;text-transform:uppercase;col
       status.innerHTML="That did not go through. Email us at "+mailLink+" and we will send it straight over.";
     });
   });
+})();
+</script>
+<script>
+(function(){
+  var reduce=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var el=document.getElementById("cs-elapsed");
+  if(el){
+    var t0=Date.now();
+    var pad=function(n){return (n<10?"0":"")+n;};
+    var tick=function(){var s=Math.floor((Date.now()-t0)/1000);el.textContent=pad(Math.floor(s/60))+":"+pad(s%60);};
+    tick();setInterval(tick,1000);
+  }
+  var box=document.querySelector(".cs-case");
+  if(!box)return;
+  var stages=["s-denial","s-ev","s-packet","s-stamp"];
+  function all(){stages.forEach(function(c){box.classList.add(c);});}
+  if(reduce){all();return;}
+  box.classList.add("armed");
+  var timers=[],running=false,inview=false;
+  function later(fn,ms){timers.push(setTimeout(fn,ms));}
+  function stop(){timers.forEach(function(t){clearTimeout(t);});timers=[];running=false;}
+  function clearStages(){stages.forEach(function(c){box.classList.remove(c);});}
+  function cycle(){
+    stop();running=true;inview=true;clearStages();box.classList.remove("fading");
+    later(function(){box.classList.add("s-denial");},350);
+    later(function(){box.classList.add("s-ev");},1300);
+    later(function(){box.classList.add("s-packet");},2600);
+    later(function(){box.classList.add("s-stamp");},4100);
+    later(function(){box.classList.add("fading");},7900);
+    later(function(){if(inview){cycle();}else{running=false;box.classList.remove("fading");all();}},8400);
+  }
+  if("IntersectionObserver" in window){
+    var io=new IntersectionObserver(function(es){es.forEach(function(en){
+      if(en.isIntersecting){inview=true;if(!running)cycle();}
+      else{inview=false;stop();box.classList.remove("fading");all();}
+    });},{threshold:.2});
+    io.observe(box);
+  }else{cycle();}
 })();
 </script>
 </body>
