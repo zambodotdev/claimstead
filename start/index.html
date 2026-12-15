@@ -426,7 +426,7 @@
             <button type="button" class="foot-link" data-nav="home-sample">Sample packet</button>
           </nav>
           <div style="max-width:280px;font-size:14px;color:rgba(255,255,255,.7)">
-            <p class="tnum" style="margin:0;font-weight:600;color:#fff">Claim Packet $299 · Review $49 + $100 if removed<br />Pro $97/mo · Elite $997/mo, first month at checkout, then a monthly invoice by email</p>
+            <p class="tnum" style="margin:0;font-weight:600;color:#fff">Claim Packet $299 · Review $49 + $100 if removed<br />Pro $97/mo · Elite $997/mo, auto-renewing monthly until cancelled</p>
             <p style="margin:8px 0 0;line-height:1.6">Claimstead prepares documents and organises your own evidence for platform claims. It is not a law firm, not an insurer, and not affiliated with Airbnb, Vrbo or Booking.com. No outcome is guaranteed. Insurance is out of scope. The desk never asks for your platform password.</p>
           </div>
         </div>
@@ -556,7 +556,7 @@
     var SUCCESS_FEE_NOANSWER = "If we do not hear back, the invoice waits. We re-send the accounting, and the balance is invoiced only on numbers you have confirmed or corrected.";
     var SUCCESS_FEE_CHARGEBACK = "If Airbnb later takes a payment back, it stops counting as recovered, and any fee already invoiced on it is credited back. If our numbers are wrong, the confirm-or-correct step fixes it free, before any invoice is sent.";
     var REVIEW_EARNED = "The $49 pays for the work itself, delivered on the date on your case page. It isn\u2019t refunded based on Airbnb\u2019s decision.";
-    var PRO_NO_PRORATE = "Cancelling stops future invoices. This month isn\u2019t refunded, and watching and warnings run to the end of it.";
+    var PRO_NO_PRORATE = "Cancelling stops the renewal. This month isn\u2019t refunded, and watching and warnings run to the end of it.";
     var ELITE_REVOCATION = "If co-host access is removed or lapses on a listing, work there pauses. We tell your contact the same day, work restarts when access does, and the monthly fee doesn\u2019t change.";
     var SCOPE_SENTENCE = "Claimstead works on platform claims and platform review disputes only. It does not prepare, file, negotiate, or advise on any claim under an insurance policy or insurance-backed programme. Cases of that kind are declined at the free review, before any payment.";
     var INSURANCE_KINDS = ["own-policy", "vrbo-pdp", "booking-insurance", "airbnb-liability"];
@@ -625,7 +625,7 @@
         altPrice: "Or pay on results: $99 now. If money comes back, you owe 30% of what comes back, and the $99 you already paid counts toward the $1,500 all-in cap, so you never pay more than $1,500 total. Nothing back, nothing more owed. Under about $667 recovered, this route costs less; above it, the flat $299 does."
       },
       {
-        id: "elite", name: "Elite, Portfolio, via Co-Host", price: "$997", cadence: "/month, first month today, then a monthly invoice by email",
+        id: "elite", name: "Elite, Portfolio, via Co-Host", price: "$997", cadence: "/month, auto-renews monthly until cancelled",
         blurb: "For hosts and managers with many doors. You invite us as a co-host in Airbnb, the one way someone else can run claims for you, and we handle the disputes across your portfolio. Nothing is filed without your approval.",
         points: [
           "Every claim on your covered listings included, no per-claim fee",
@@ -633,7 +633,7 @@
           "All your deadlines on one view, so none lapses quietly",
           "Written agreement before the first invite; a named contact, in writing",
           "Not available in Japan, or on listings connected to a PMS by API, the agreement says so up front",
-          "First month paid at checkout; renewals are a monthly invoice by email, cover runs while invoices are paid, and cancel stops future invoices"
+          "Auto-renews monthly at $997 until you cancel. Cancel anytime from your PayPal account or by emailing the desk; access runs to the end of the paid month"
         ],
         fence: "We file only as your full-access co-host."
       },
@@ -648,13 +648,13 @@
         ]
       },
       {
-        id: "pro", name: "Pro", price: "$97", cadence: "/month, first month today, then a monthly invoice by email",
+        id: "pro", name: "Pro", price: "$97", cadence: "/month, auto-renews monthly until cancelled",
         blurb: "For hosts who file their own claims. We watch every deadline and your Vrbo numbers, and warn you while there\u2019s still time to act. One price covers every listing you run.",
         points: [
           "Warnings 7 days and 3 days before each day-14 deadline, plus a prompt on checkout day",
           "Vrbo acceptance, cancellation and rating watched against the removal lines",
           "One missed deadline on a claim over $1,164 costs more than a full year of Pro",
-          "First month paid at checkout; renewals are a monthly invoice by email, cover runs while invoices are paid, and cancel stops future invoices"
+          "Auto-renews monthly at $97 until you cancel. Cancel anytime from your PayPal account or by emailing the desk; access runs to the end of the paid month"
         ],
         fence: "Pro watches and warns. It does not draft."
       }
@@ -722,6 +722,25 @@
       for (var i = 0; i < arr.length; i++) if (arr[i].caseId === caseId) found = arr[i];
       return found;
     }
+    // Subscription approvals are recorded in the same standalone
+    // record, kind "subscription", carrying the plan ID and the PayPal
+    // subscription ID, so a subscribed case reconciles to covered on
+    // load exactly like a captured case reconciles to paid.
+    function recordSubscription(subscriptionId, caseId, planId, amount) {
+      try {
+        var arr = loadPaidOrders();
+        for (var i = 0; i < arr.length; i++) if (subscriptionId && arr[i].subscriptionId === subscriptionId) return true;
+        arr.push({ kind: "subscription", orderId: subscriptionId || "", subscriptionId: subscriptionId || "", planId: planId || "", caseId: caseId, amount: amount, capturedAt: new Date().toISOString() });
+        localStorage.setItem(PAID_ORDERS_KEY, JSON.stringify(arr));
+        return true;
+      } catch (e) { return false; }
+    }
+    function subscriptionRecordFor(caseId) {
+      var arr = loadPaidOrders();
+      var found = null;
+      for (var i = 0; i < arr.length; i++) if (arr[i].caseId === caseId && arr[i].kind === "subscription") found = arr[i];
+      return found;
+    }
     function reconcilePaidOrders(cases) {
       var orders = loadPaidOrders();
       if (!orders.length) return;
@@ -732,6 +751,10 @@
         if (rec && !isPaidStatus(cs.status)) {
           cs.status = "packet-ready";
           if (!cs.paymentOrderId && rec.orderId) cs.paymentOrderId = rec.orderId;
+          if (rec.kind === "subscription") {
+            if (!cs.subscriptionId && rec.subscriptionId) cs.subscriptionId = rec.subscriptionId;
+            if (!cs.subscriptionPlanId && rec.planId) cs.subscriptionPlanId = rec.planId;
+          }
           if (typeof cs.capturedAmount !== "number") cs.capturedAmount = rec.amount;
           if (!cs.paidAt) cs.paidAt = rec.capturedAt;
           changed = true;
@@ -764,7 +787,7 @@
       var cs = loadCases();
       for (var i = 0; i < cs.length; i++) {
         var o = cs[i];
-        if (o.id !== exceptCaseId && o.offer === tier && isPaid(o)) return o;
+        if (o.id !== exceptCaseId && o.offer === tier && (isPaid(o) || subscriptionRecordFor(o.id))) return o;
       }
       return null;
     }
@@ -1000,13 +1023,13 @@
           };
         case "pro":
           return {
-            title: "Paid, Pro is active.",
-            body: "This payment covers the first month, and $97/mo covers every listing you run. What is now watched: every listing you connect below, every checkout on them, and every day-14 wall those checkouts create, warnings by email at 7 days and at 3 days before the wall, plus a checkout-day prompt. Pro watches and warns; it does not draft. Billing: the first month is paid today; after that, a monthly invoice by email with a payment link, and cover runs while invoices are paid. Cancel from My Cases, effective at the end of the paid month, warnings still fire for stays whose wall falls inside the paid period. " + PRO_NO_PRORATE
+            title: "Your Pro cover is on. It renews monthly at $97 until you cancel.",
+            body: "Your subscription is live, and $97/mo covers every listing you run. What is now watched: every listing you connect below, every checkout on them, and every day-14 wall those checkouts create, warnings by email at 7 days and at 3 days before the wall, plus a checkout-day prompt. Pro watches and warns; it does not draft. Billing: the subscription renews monthly at $97 through PayPal until you cancel it. Cancel anytime from your PayPal account or by emailing the desk, effective at the end of the paid month; access runs to the end of the paid month, and warnings still fire for stays whose wall falls inside the paid period. " + PRO_NO_PRORATE
           };
         case "elite":
           return {
-            title: "Paid, Elite is active.",
-            body: "This payment covers the first month; Elite then runs month to month, invoiced by email with a payment link, and every eligible claim on covered listings is included, no per-claim fee. The Elite model line: nothing is filed in your name without your approval. Your next step is the one only you can take: the written service agreement below lands before the first invite, then add Claimstead as a full-access co-host from your Airbnb account. Until an invite lands, everything is prepared draft-only. " + ELITE_REVOCATION
+            title: "Your Elite cover is on. It renews monthly at $997 until you cancel.",
+            body: "Your subscription is live; Elite renews monthly at $997 through PayPal until you cancel it, and every eligible claim on covered listings is included, no per-claim fee. Cancel anytime from your PayPal account or by emailing the desk, effective at the end of the paid month. The Elite model line: nothing is filed in your name without your approval. Your next step is the one only you can take: the written service agreement below lands before the first invite, then add Claimstead as a full-access co-host from your Airbnb account. Until an invite lands, everything is prepared draft-only. " + ELITE_REVOCATION
           };
         default:
           return { title: "Paid.", body: "Payment for this case is recorded, and your case stays tracked here." };
@@ -2062,8 +2085,8 @@
         ["Scope:", " $97/mo covers every listing you run. One subscription, your whole portfolio."],
         ["Included:", " every day-14 and day-30 clock watched, Vrbo\u2019s three numbers watched, email warnings at 7 days and at 3 days before the wall plus a checkout-day prompt, a week-1 proof-of-watch view, and a monthly all-clear accounting."],
         ["The fence:", " Pro watches and warns. It does not draft. A warning opens a pre-filled case with the listing and dates; the packet is still paid."],
-        ["Billing:", " the first month is paid at checkout. After that, a monthly invoice by email with a payment link; cover runs while invoices are paid."],
-        ["Cancel:", " from My Cases, effective at the end of the paid month. Warnings still fire for stays whose wall falls inside the paid period, and cancelling stops future invoices."],
+        ["Billing:", " a PayPal subscription: the first month is paid at checkout, then it auto-renews monthly at $97 until you cancel; cover runs while the subscription is active."],
+        ["Cancel:", " anytime from your PayPal account or by emailing the desk, effective at the end of the paid month. Warnings still fire for stays whose wall falls inside the paid period, and cancelling stops the renewal."],
         ["The math:", " $1,164 a year, and packets stay separate, Pro never replaces one. What Pro replaces is the missed deadline that can zero out a whole claim."],
         ["", PRO_NO_PRORATE]
       ]));
@@ -2073,7 +2096,7 @@
         ["Japan is excluded", ", because co-hosts cannot run damage requests there at all."],
         ["Volume term:", " every eligible claim on covered listings is included, no per-claim fee."],
         ["The Elite model line:", " nothing is filed in your name without your approval. A written service agreement (scope, confidentiality, the mid-claim revocation clause) lands before the first invite."],
-        ["Billing:", " fees are billed off-platform, because Airbnb never splits Host Damage Protection payouts. The first month is paid at checkout, then a monthly invoice by email. An unpaid invoice gets a 7-day grace with in-flight rounds finished."],
+        ["Billing:", " fees are billed off-platform through PayPal, because Airbnb never splits Host Damage Protection payouts. The first month is paid at checkout, then the subscription auto-renews monthly at $997 until you cancel; in-flight rounds are finished either way."],
         ["", ELITE_REVOCATION]
       ]));
 
@@ -2342,6 +2365,9 @@
       showView("verdict");
     }
 
+    // ---------- PayPal subscription plans (live, business account) ----------
+    var SUBSCRIPTION_PLANS = { pro: "P-28X561917G1273830NMQPTDY", elite: "P-0XL50498RD227082UNMQPTLI" };
+
     // ---------- payment config per case ----------
     function paymentConfigFor(c) {
       var offer = offerById(c.offer);
@@ -2358,10 +2384,10 @@
         return { offerName: name, amount: 49, priceLabel: "$49 to start \u00b7 +$100 only if the review is removed, $149 total" };
       }
       if (c.offer === "pro") {
-        return { offerName: name, amount: 97, priceLabel: "$97/month \u00b7 first month today, then invoiced monthly by email" };
+        return { offerName: name, amount: 97, kind: "subscription", planId: SUBSCRIPTION_PLANS.pro, priceLabel: "$97/month \u00b7 auto-renews monthly until you cancel" };
       }
       if (c.offer === "elite") {
-        return { offerName: name, amount: 997, priceLabel: "$997/month \u00b7 first month today, then invoiced monthly by email" };
+        return { offerName: name, amount: 997, kind: "subscription", planId: SUBSCRIPTION_PLANS.elite, priceLabel: "$997/month \u00b7 auto-renews monthly until you cancel" };
       }
       return { offerName: name, amount: offer ? Number(offer.price.replace(/[^0-9.]/g, "")) || 0 : 0, priceLabel: offer ? offerPriceLabel(offer) : "" };
     }
@@ -2375,6 +2401,10 @@
     function casePayload(c, orderId) {
       var w = sessionWording[c.id] || {};
       var clocks = clocksFor(c.checkoutDate);
+      var subRec = subscriptionRecordFor(c.id);
+      var isSubCase = c.offer === "pro" || c.offer === "elite";
+      var subId = c.subscriptionId || (subRec ? subRec.subscriptionId || "" : "");
+      var subPlan = isSubCase ? (c.subscriptionPlanId || (subRec ? subRec.planId || "" : "") || SUBSCRIPTION_PLANS[c.offer] || "") : "";
       return {
         _subject: "Paid Claimstead case #" + c.id + ": " + (offerById(c.offer) ? offerById(c.offer).name : c.offer) + " (" + paymentConfigFor(c).priceLabel + ")",
         _template: "table",
@@ -2400,7 +2430,12 @@
         email: c.contactEmail || "",
         verdict_title: c.verdict ? c.verdict.title : "",
         verdict_tone: c.verdict ? c.verdict.tone : "",
-        paypal_order_id: orderId || "",
+        paypal_order_id: isSubCase ? "" : (orderId || ""),
+        paypal_subscription_id: subId,
+        subscription_plan_id: subPlan,
+        billing_kind: isSubCase ? "subscription, auto-renews monthly until cancelled" : "one-time payment",
+        offer_name: offerById(c.offer) ? offerById(c.offer).name : c.offer,
+        subscriber_email: c.contactEmail || "",
         amount_paid: String(amountPaidFor(c)),
         delivery_date: c.offer === "packet" ? deliveryDateFor(c.createdAt, c.rush) : ""
       };
@@ -2416,7 +2451,7 @@
     function mailtoFallback(c, orderId) {
       var p = casePayload(c, orderId);
       var lines = Object.keys(p).filter(function (k) { return k.charAt(0) !== "_"; }).map(function (k) { return k + ": " + p[k]; });
-      var href = "mailto:" + DESK_EMAIL + "?subject=" + encodeURIComponent("Claimstead case #" + c.id + " (PayPal order " + (orderId || "") + ")") + "&body=" + encodeURIComponent(lines.join("\n"));
+      var href = "mailto:" + DESK_EMAIL + "?subject=" + encodeURIComponent("Claimstead case #" + c.id + " (" + (p.paypal_subscription_id ? "PayPal subscription " + p.paypal_subscription_id : "PayPal order " + (orderId || "")) + ")") + "&body=" + encodeURIComponent(lines.join("\n"));
       return h("a", { href: href, style: "color:var(--ink-950);font-weight:700;text-decoration:underline;text-underline-offset:3px", text: "Email the case to the desk" });
     }
 
@@ -2442,6 +2477,28 @@
       });
       return paypalScriptPromise;
     }
+    // Second SDK instance for subscriptions: the documented pattern,
+    // its own script with vault=true and intent=subscription under a
+    // distinct data-namespace, so it never disturbs the capture SDK.
+    var PAYPAL_SUB_SDK_SRC = "https://www.paypal.com/sdk/js?client-id=" + PAYPAL_CLIENT_ID + "&currency=USD&vault=true&intent=subscription&components=buttons";
+    function paypalSubSdk() { return window.paypal_subscriptions || null; }
+    var paypalSubScriptPromise = null;
+    function loadPayPalSubSdk() {
+      if (paypalSubSdk()) return Promise.resolve(true);
+      if (paypalSubScriptPromise) return paypalSubScriptPromise;
+      paypalSubScriptPromise = new Promise(function (resolve) {
+        var script = document.createElement("script");
+        script.src = PAYPAL_SUB_SDK_SRC;
+        script.async = true;
+        script.setAttribute("data-namespace", "paypal_subscriptions");
+        script.setAttribute("data-paypal-sdk", "claimstead-subscriptions");
+        script.onload = function () { resolve(!!paypalSubSdk()); };
+        script.onerror = function () { paypalSubScriptPromise = null; resolve(false); };
+        document.head.appendChild(script);
+        window.setTimeout(function () { resolve(!!paypalSubSdk()); }, 4500);
+      });
+      return paypalSubScriptPromise;
+    }
     var FUNDING = [
       { id: "applepay", label: "Apple Pay", sdkSource: "applepay" },
       { id: "googlepay", label: "Google Pay", sdkSource: "googlepay" },
@@ -2465,8 +2522,9 @@
     function makePaymentPanel(c, opts) {
       opts = opts || {};
       var cfg = paymentConfigFor(c);
+      var isSub = cfg.kind === "subscription";
       var paid = paidStateFor(c);
-      var state = { selected: (window.ApplePaySession && window.ApplePaySession.canMakePayments && window.ApplePaySession.canMakePayments()) ? "applepay" : "card", interacted: false, payState: "idle", orderId: "", recordFailed: false, deliveryFailed: false, note: "", instance: null, cancelled: false };
+      var state = { selected: (window.ApplePaySession && window.ApplePaySession.canMakePayments && window.ApplePaySession.canMakePayments()) ? "applepay" : "card", interacted: false, payState: "idle", orderId: "", subscriptionId: "", recordFailed: false, deliveryFailed: false, note: "", instance: null, cancelled: false };
       livePaymentPanels.push(state);
 
       var section = h("section", { "aria-label": "Payment", class: "pay-panel pay-reveal", style: "margin-top:20px" });
@@ -2484,14 +2542,17 @@
       modelP.appendChild(document.createTextNode("Payment is through PayPal. We never see your card. "));
       modelP.appendChild(document.createTextNode(MODEL_LINE));
       headBox.appendChild(modelP);
+      if (isSub) {
+        headBox.appendChild(h("p", { style: "margin:8px 0 0;font-size:13px;font-weight:600;line-height:1.6;color:var(--ink-900)", text: "This is a subscription, not a one-off payment: it renews monthly at $" + fmtAmount(cfg.amount) + " through PayPal until you cancel. Cancel anytime from your PayPal account or by emailing the desk; access runs to the end of the paid month." }));
+      }
       section.appendChild(headBox);
 
       var bodyBox = h("div", { style: "padding:16px 20px 20px" });
       section.appendChild(bodyBox);
 
       // Preload the SDK on idle so the buttons never wait on it at tap time.
-      if (window.requestIdleCallback) window.requestIdleCallback(function () { loadPayPalSdk(); });
-      else window.setTimeout(function () { loadPayPalSdk(); }, 1200);
+      if (window.requestIdleCallback) window.requestIdleCallback(function () { if (isSub) loadPayPalSubSdk(); else loadPayPalSdk(); });
+      else window.setTimeout(function () { if (isSub) loadPayPalSubSdk(); else loadPayPalSdk(); }, 1200);
 
       function methodStyle(id) {
         switch (id) {
@@ -2514,9 +2575,9 @@
         var line = h("p", { style: "margin:4px 0 0;font-size:13.5px;line-height:1.6;color:var(--ink-600)" });
         line.appendChild(document.createTextNode(cfg.offerName + " \u00b7 Claimstead \u00b7 " + cfg.priceLabel + "."));
         if (state.orderId) {
-          line.appendChild(document.createTextNode(" PayPal order "));
+          line.appendChild(document.createTextNode(isSub ? " PayPal subscription " : " PayPal order "));
           line.appendChild(h("span", { class: "tnum", style: "font-weight:700;color:var(--ink-950)", text: state.orderId }));
-          line.appendChild(document.createTextNode(", kept on this case as your payment reference."));
+          line.appendChild(document.createTextNode(isSub ? ", kept on this case as your subscription reference. It renews monthly until you cancel it in PayPal." : ", kept on this case as your payment reference."));
         }
         box.appendChild(line);
         box.appendChild(h("p", { style: "margin:6px 0 0;font-size:13.5px;font-weight:600;line-height:1.6;color:var(--ink-950)", text: paid.title }));
@@ -2527,12 +2588,12 @@
         }
         if (state.recordFailed) {
           var alert = h("p", { role: "alert", class: "anim-fade", style: "margin:8px auto 0;max-width:52ch;font-size:13px;line-height:1.6;font-weight:600;color:var(--state-bad)" });
-          alert.appendChild(document.createTextNode("Your payment went through, so do not pay again. The step that marks this case paid did not save on this device; quote PayPal order " + (state.orderId || "above") + " in your case reply and the desk marks it paid by hand."));
+          alert.appendChild(document.createTextNode("Your payment went through, so do not pay again. The step that marks this case paid did not save on this device; quote PayPal " + (isSub ? "subscription " : "order ") + (state.orderId || "above") + " in your case reply and the desk marks it paid by hand."));
           box.appendChild(alert);
         }
         if (state.deliveryFailed) {
           var alert2 = h("p", { role: "alert", class: "anim-fade", style: "margin:8px auto 0;max-width:52ch;font-size:13px;line-height:1.6;font-weight:600;color:var(--state-bad)" });
-          alert2.appendChild(document.createTextNode("Your payment is recorded by PayPal, so do not pay again. Sending the case to the desk did not go through; keep your PayPal order ID" + (state.orderId ? " (" + state.orderId + ")" : "") + " and "));
+          alert2.appendChild(document.createTextNode("Your payment is recorded by PayPal, so do not pay again. Sending the case to the desk did not go through; keep your PayPal " + (isSub ? "subscription ID" : "order ID") + (state.orderId ? " (" + state.orderId + ")" : "") + " and "));
           alert2.appendChild(mailtoFallback(getCase(c.id) || c, state.orderId));
           alert2.appendChild(document.createTextNode(" so the desk has the full case."));
           box.appendChild(alert2);
@@ -2542,6 +2603,7 @@
       }
 
       function renderMethods() {
+        if (isSub) { renderSubscriptionBody(); return; }
         clearEl(bodyBox);
         bodyBox.classList.remove("anim-fade"); void bodyBox.offsetWidth; bodyBox.classList.add("anim-fade");
         var group = h("div", { style: "display:grid;gap:10px", role: "group", "aria-label": "Choose how to pay, all through PayPal" });
@@ -2588,6 +2650,117 @@
         if (state.interacted) mountButtons();
       }
 
+      function renderSubscriptionBody() {
+        clearEl(bodyBox);
+        bodyBox.classList.remove("anim-fade"); void bodyBox.offsetWidth; bodyBox.classList.add("anim-fade");
+        var intro = h("p", { style: "margin:0;text-align:center;font-size:13.5px;line-height:1.6;color:var(--ink-600)", text: "Subscribe below through PayPal. The first month is $" + fmtAmount(cfg.amount) + " today; it then renews monthly at $" + fmtAmount(cfg.amount) + " until you cancel, in your PayPal account or by emailing the desk. Access runs to the end of the paid month." });
+        bodyBox.appendChild(intro);
+        var statusLine = h("p", { style: "margin:12px 0 0;text-align:center;font-size:12.5px;font-weight:600;color:var(--ink-600)" });
+        statusLine.textContent = state.payState === "loading" ? "Connecting PayPal\u2026"
+          : state.payState === "ready" ? "Confirm the subscription in the PayPal button below. It opens right here on this page."
+          : "Tap the PayPal button below to start the subscription. Its confirmation opens right here, on this page.";
+        bodyBox.appendChild(statusLine);
+        var sdkZone = h("div", { style: "margin:8px auto 0;max-width:420px", "aria-label": "Subscribe through PayPal" });
+        bodyBox.appendChild(sdkZone);
+        state.sdkZone = sdkZone;
+        var errSlot = h("div", { style: "min-height:44px", "aria-live": "polite" });
+        if (state.note) {
+          var noteP = h("p", { role: "status", class: "anim-fade", style: "margin:8px auto 0;max-width:52ch;text-align:center;font-size:13px;line-height:1.6;font-weight:600;color:var(--state-bad)" });
+          noteP.appendChild(document.createTextNode(state.note + " You were not charged. Your case and your price are held."));
+          errSlot.appendChild(noteP);
+        }
+        bodyBox.appendChild(errSlot);
+        if (state.subLoadFailed) {
+          var retry = h("button", { type: "button", class: "btn btn-primary pressable", style: "display:block;margin:4px auto 0", text: "Retry loading PayPal" });
+          retry.addEventListener("click", function () { state.subLoadFailed = false; state.note = ""; renderSubscriptionBody(); });
+          bodyBox.appendChild(retry);
+        }
+        var secure = h("p", { style: "margin:12px 0 0;display:flex;align-items:center;justify-content:center;gap:6px;text-align:center;font-size:12px;font-weight:600;color:var(--ink-600)" });
+        var lock = h("span", { style: "display:inline-flex" }); lock.innerHTML = LOCK_MARK;
+        secure.appendChild(lock);
+        secure.appendChild(document.createTextNode("Secure on-page subscription processed by PayPal \u00b7 No redirect, ever"));
+        bodyBox.appendChild(secure);
+        if (!state.subLoadFailed) mountSubscriptionButtons();
+      }
+
+      function mountSubscriptionButtons() {
+        state.payState = "loading";
+        var statusLine = bodyBox.children[1];
+        if (statusLine) statusLine.textContent = "Connecting PayPal\u2026";
+        loadPayPalSubSdk().then(function (ok) {
+          if (state.cancelled) return;
+          var sdk = paypalSubSdk();
+          var el = state.sdkZone;
+          if (!ok || !sdk || !el) {
+            state.payState = "unavailable";
+            state.subLoadFailed = true;
+            state.note = "Subscriptions couldn\u2019t load, and nothing was charged. Use the retry button below, or ask in your case reply and the desk sets the subscription up with you by email.";
+            renderSubscriptionBody();
+            return;
+          }
+          if (state.instance && state.instance.close) { try { state.instance.close(); } catch (e) {} }
+          el.innerHTML = "";
+          try {
+            var instance = sdk.Buttons({
+              style: { layout: "vertical", label: "subscribe", height: 48 },
+              createSubscription: function (_data, actions) {
+                return actions.subscription.create({
+                  plan_id: cfg.planId,
+                  custom_id: String(c.id)
+                });
+              },
+              onApprove: function (data) {
+                if (state.cancelled) return;
+                var sid = data.subscriptionID || "";
+                state.orderId = sid;
+                state.subscriptionId = sid;
+                state.payState = "approved";
+                // Durability first, the same rule as captures: the
+                // standalone record is persisted before the case
+                // update, so a failed case save still reconciles
+                // this case to covered on the next load.
+                var subRecorded = recordSubscription(sid, c.id, cfg.planId, cfg.amount);
+                var saved = true;
+                try {
+                  updateCase(c.id, { status: "packet-ready", paymentOrderId: sid || null, subscriptionId: sid || null, subscriptionPlanId: cfg.planId, paidAt: new Date().toISOString(), capturedAmount: cfg.amount });
+                } catch (e) { saved = false; }
+                if (!saved && !subRecorded) state.recordFailed = true;
+                var fresh = getCase(c.id) || c;
+                if (typeof fresh.capturedAmount !== "number") fresh.capturedAmount = cfg.amount;
+                if (!fresh.subscriptionId && sid) fresh.subscriptionId = sid;
+                if (!fresh.subscriptionPlanId) fresh.subscriptionPlanId = cfg.planId;
+                deliverCase(fresh, sid).then(function (delivered) {
+                  if (!delivered) state.deliveryFailed = true;
+                  renderApproved();
+                });
+                renderApproved();
+              },
+              onError: function () {
+                if (state.cancelled) return;
+                state.payState = "error";
+                state.note = "PayPal hit a problem starting that subscription. Nothing was charged. Tap the button again, or ask in your case reply and the desk sets it up with you by email.";
+                renderSubscriptionBody();
+              }
+            });
+            state.instance = instance;
+            instance.render(el).then(function () {
+              if (state.cancelled) return;
+              state.payState = "ready";
+              var sl = bodyBox.children[1];
+              if (sl) sl.textContent = "Confirm the subscription in the PayPal button below. It opens right here on this page.";
+            }).catch(function () {
+              if (state.cancelled) return;
+              state.payState = "error";
+              state.note = "PayPal couldn\u2019t start the subscription here. Nothing was charged. Ask in your case reply and the desk sets it up with you by email.";
+              renderSubscriptionBody();
+            });
+          } catch (e) {
+            state.payState = "error";
+            state.note = "PayPal couldn\u2019t start the subscription here. Nothing was charged. Ask in your case reply and the desk sets it up with you by email.";
+            renderSubscriptionBody();
+          }
+        });
+      }
       function mountButtons() {
         state.payState = "loading";
         var statusLine = bodyBox.children[1];
@@ -2695,7 +2868,7 @@
         clearEl(bodyBox);
         var cov = h("div", { role: "status", style: "max-width:520px;margin:0 auto;text-align:center" });
         cov.appendChild(h("p", { style: "margin:0;font-size:15px;font-weight:700;color:var(--ink-950)", text: "Already covered, no second subscription to buy" }));
-        cov.appendChild(h("p", { style: "margin:6px 0 0;font-size:13.5px;line-height:1.6;color:var(--ink-600)", text: (c.offer === "pro" ? "Pro" : "Elite") + " is already running on this portfolio from case #" + coveredBy.id + ", first month paid there, renewals by monthly invoice. One subscription covers every listing you run, so this case is already inside it and there is no payment to take here." }));
+        cov.appendChild(h("p", { style: "margin:6px 0 0;font-size:13.5px;line-height:1.6;color:var(--ink-600)", text: (c.offer === "pro" ? "Pro" : "Elite") + " is already running on this portfolio from case #" + coveredBy.id + ", subscribed there and renewing monthly until cancelled. One subscription covers every listing you run, so this case is already inside it and there is no payment to take here." }));
         bodyBox.appendChild(cov);
       } else if (wrongPlatformProduct) {
         clearEl(bodyBox);
@@ -2838,7 +3011,7 @@
         var paidBox = h("div", { class: "card", role: "status", style: "margin-top:20px;padding:16px 20px;border-color:#CBE8D6;background:var(--state-ok-soft)" });
         paidBox.appendChild(h("p", { style: "margin:0;font-size:15px;font-weight:700;color:var(--state-ok)", text: ps.title }));
         paidBox.appendChild(h("p", { style: "margin:4px 0 0;font-size:14px;line-height:1.65;color:var(--ink-900)", text: ps.body }));
-        if (c.paymentOrderId) paidBox.appendChild(h("p", { class: "tnum", style: "margin:4px 0 0;font-size:13px;font-weight:600;color:var(--ink-700)", text: "PayPal order " + c.paymentOrderId + "." }));
+        if (c.paymentOrderId) paidBox.appendChild(h("p", { class: "tnum", style: "margin:4px 0 0;font-size:13px;font-weight:600;color:var(--ink-700)", text: (c.subscriptionId ? "PayPal subscription " : "PayPal order ") + c.paymentOrderId + "." }));
         root.appendChild(paidBox);
       }
       // clock readout under the verdict
@@ -3005,9 +3178,9 @@
       wrap.appendChild(proof);
       var bill = h("div", { class: "card", style: "padding:16px" });
       bill.appendChild(h("p", { class: "font-display", style: "margin:0;font-size:16px;font-weight:700;color:var(--ink-950)", text: "Billing and cancel" }));
-      bill.appendChild(h("p", { style: "margin:4px 0 0;font-size:13.5px;line-height:1.65;color:var(--ink-700)", text: "The first month is paid at checkout. After that, a monthly invoice by email with a payment link; cover runs while invoices are paid. Cancel here, in My Cases, never by emailing anyone and waiting." }));
+      bill.appendChild(h("p", { style: "margin:4px 0 0;font-size:13.5px;line-height:1.65;color:var(--ink-700)", text: "Pro is a PayPal subscription: the first month is paid at checkout, then it renews monthly at $97 until you cancel. Cancel anytime in your PayPal account or by emailing the desk, effective at the end of the paid month; the button below also records your cancellation here, in My Cases." }));
       if (c.proCancelled) {
-        bill.appendChild(h("p", { role: "status", style: "margin:10px 0 0;border-radius:12px;padding:12px 16px;font-size:13.5px;line-height:1.65;font-weight:600;background:var(--surface-wash);color:var(--ink-900)", text: "Cancellation recorded. Pro stays active until " + endOfPaidMonthLabel() + ", and warnings still fire for every stay whose wall falls inside the paid period. No further invoice is sent. " + PRO_NO_PRORATE }));
+        bill.appendChild(h("p", { role: "status", style: "margin:10px 0 0;border-radius:12px;padding:12px 16px;font-size:13.5px;line-height:1.65;font-weight:600;background:var(--surface-wash);color:var(--ink-900)", text: "Cancellation recorded. Pro stays active until " + endOfPaidMonthLabel() + ", and warnings still fire for every stay whose wall falls inside the paid period. No further charge is made. " + PRO_NO_PRORATE }));
       } else {
         var cancel = h("button", { type: "button", class: "btn btn-danger pressable", style: "margin-top:10px", text: "Cancel Pro" });
         cancel.addEventListener("click", function () { updateCase(c.id, { proCancelled: true }); renderCases(); });
@@ -3051,7 +3224,7 @@
       wrap.appendChild(bucket);
       var bill = h("div", { class: "card", style: "padding:16px" });
       bill.appendChild(h("p", { class: "font-display", style: "margin:0;font-size:16px;font-weight:700;color:var(--ink-950)", text: "Billing and wind-down" }));
-      bill.appendChild(h("p", { style: "margin:4px 0 0;font-size:13.5px;line-height:1.65;color:var(--ink-700)", text: "Monthly, invoiced by email with a payment link. An unpaid invoice gets a 7-day grace, and in-flight rounds are finished either way. Cancel anytime, effective at the end of the paid month. On cancel, a final accounting of every open round lands before the month closes." }));
+      bill.appendChild(h("p", { style: "margin:4px 0 0;font-size:13.5px;line-height:1.65;color:var(--ink-700)", text: "A PayPal subscription at $997 a month, auto-renewing until you cancel, and in-flight rounds are finished either way. Cancel anytime in your PayPal account or by emailing the desk, effective at the end of the paid month. On cancel, a final accounting of every open round lands before the month closes." }));
       wrap.appendChild(bill);
       return wrap;
     }
@@ -3103,7 +3276,7 @@
         var paidBox = h("div", { role: "status", style: "margin-top:14px;border-radius:12px;padding:12px 16px;background:var(--state-ok-soft)" });
         paidBox.appendChild(h("p", { style: "margin:0;font-size:14px;font-weight:700;line-height:1.6;color:var(--state-ok)", text: ps.title }));
         paidBox.appendChild(h("p", { style: "margin:2px 0 0;font-size:13.5px;line-height:1.65;color:var(--ink-900)", text: ps.body }));
-        if (c.paymentOrderId) paidBox.appendChild(h("p", { class: "tnum", style: "margin:4px 0 0;font-size:12.5px;font-weight:600;color:var(--ink-700)", text: "PayPal order " + c.paymentOrderId + ", your payment reference. Keep it with the case." }));
+        if (c.paymentOrderId) paidBox.appendChild(h("p", { class: "tnum", style: "margin:4px 0 0;font-size:12.5px;font-weight:600;color:var(--ink-700)", text: (c.subscriptionId ? "PayPal subscription " : "PayPal order ") + c.paymentOrderId + (c.subscriptionId ? ", your subscription reference. Keep it with the case." : ", your payment reference. Keep it with the case.") }));
         card.appendChild(paidBox);
         card.appendChild(makeStageTracker(c));
         if (c.offer === "packet" && c.feeRoute === "success-fee") card.appendChild(makeDealBox(c));
