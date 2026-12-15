@@ -1,0 +1,312 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vrbo Minimum Standards Calculator: Cancellation Headroom | Claimstead</title>
+<meta name="description" content="Your Vrbo cancellation rate, computed exactly: the bookings you need to get back under 10%, the headroom you hold, and the day each cancellation rolls off the window.">
+<link rel="canonical" href="https://claimstead.org/vrbo-minimum-standards-calculator/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Claimstead">
+<meta property="og:title" content="Vrbo Minimum Standards Calculator: Cancellation Headroom | Claimstead">
+<meta property="og:description" content="Your Vrbo cancellation rate, computed exactly: the bookings you need to get back under 10%, the headroom you hold, and the day each cancellation rolls off the window.">
+<meta property="og:url" content="https://claimstead.org/vrbo-minimum-standards-calculator/">
+<meta property="og:image" content="https://claimstead.org/og/vrbo-minimum-standards-calculator.png">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Service","name":"Claimstead","url":"https://claimstead.org/","serviceType":"Short-term rental dispute support","areaServed":"United States","provider":{"@type":"Organization","name":"Claimstead","url":"https://claimstead.org/"},"description":"Claimstead is a done-for-you dispute desk for short-term rental hosts: it drafts Airbnb and Vrbo damage-claim escalation packets and retaliatory-review removal packets that the host submits from their own account. We draft, you submit from your own account, we never ask for your password.","offers":[{"@type":"Offer","name":"Elite, Portfolio, via Co-Host","price":"997","priceCurrency":"USD","description":"For hosts and managers with many doors. You invite us as a co-host in Airbnb, the one way someone else can run claims for you, and we handle the disputes across your portfolio. Nothing is filed without your approval."},{"@type":"Offer","name":"Claim Packet, Denied-Claim Escalation","price":"299","priceCurrency":"USD","description":"For a claim Airbnb already denied or underpaid. We rebuild it as a proper escalation, your denial answered point by point, your evidence in order, and you submit it from your own account. Or $99 upfront plus 30% of recovery, with the total capped at $1,500."},{"@type":"Offer","name":"Retaliatory Review Removal","price":"49","priceCurrency":"USD","description":"For a review left because you charged the guest or enforced your rules. Generic requests get rejected, ours maps the review line by line against Airbnb's own policy. You pay the success part only if it comes off."},{"@type":"Offer","name":"Pro","price":"97","priceCurrency":"USD","description":"For hosts who file their own claims. We watch every deadline and your Vrbo numbers, and warn you while there's still time to act. One price covers every listing you run."}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How many cancellations can I have before Vrbo removes my listing?","acceptedAnswer":{"@type":"Answer","text":"It is a rate, not a count: your host-cancellation rate has to stay below 10% over the trailing 12 months (Vrbo Help, “About Vrbo's minimum standards for listings”). One cancellation in ten reservations is already 10%, and 10% is not below the line. On a small listing, a single cancellation can be the whole margin."}},{"@type":"Question","name":"How is the Vrbo host cancellation rate calculated?","acceptedAnswer":{"@type":"Answer","text":"Host cancellations divided by reservations, measured over the trailing 12 months: the same window the standards are judged on (Vrbo Help, “About Vrbo's minimum standards for listings”). Two cancellations in twenty reservations is 10%, which does not meet a standard written as lower than 10%. The calculator above runs your exact numbers."}},{"@type":"Question","name":"How long until a cancellation rolls off my Vrbo record?","acceptedAnswer":{"@type":"Answer","text":"Twelve months after the day it happened. The standards are measured over a trailing 12-month window, so every cancellation carries its own exit date: the day it ages past twelve months, it leaves the count, and so does the reservation it cancelled. There is no calendar reset in January; the window moves every day."}},{"@type":"Question","name":"How does Vrbo's trailing 12 month window work?","acceptedAnswer":{"@type":"Answer","text":"It is the last twelve months from today, moving daily, not a calendar year and not a season. A cancellation from thirteen months ago is outside it; one from eleven months ago is inside it for one more month. Vrbo applies the standards only to listings with enough performance history to be evaluated (Vrbo Help, “About Vrbo's minimum standards for listings”)."}},{"@type":"Question","name":"How many bookings do I need to offset one Vrbo cancellation?","acceptedAnswer":{"@type":"Answer","text":"Your reservations must outnumber your cancellations by more than ten to one. One cancellation needs at least eleven reservations inside the window: one in ten is exactly 10%, which is not below the line, while one in eleven is about 9.1%, which is. Two cancellations need at least twenty one reservations, and the calculator works your own pair of numbers."}},{"@type":"Question","name":"How close can I get to the Vrbo limits before they act?","acceptedAnswer":{"@type":"Answer","text":"The line itself is the act point: from 15 September 2026, removal is automatic against the numbers (Vrbo Help, “About Vrbo's minimum standards for listings”). Vrbo began notifying hosts on 31 August 2026, and listings in the warning zone stay bookable, so the notice is the warning. A rate sitting at 9% is one bad month from the line, which is why the headroom number matters more than the rate."}},{"@type":"Question","name":"Can I see which cancellations are inside my Vrbo 12 month window?","acceptedAnswer":{"@type":"Answer","text":"Count back twelve months from today in your own reservation history: every host cancellation dated inside that span is in the window, and each one leaves on its own twelve month anniversary. Vrbo displays your current metrics in the Owner Dashboard, which is also where the reason for any suspension is shown (Vrbo Help, “About Vrbo's minimum standards for listings”)."}},{"@type":"Question","name":"What happens at exactly 10 percent cancellations on Vrbo?","acceptedAnswer":{"@type":"Answer","text":"You do not meet the standard. The line is written as a host-cancellation rate lower than 10% (Vrbo Help, “About Vrbo's minimum standards for listings”), and exactly 10% is not lower than 10%. One cancellation in ten reservations is the most common way hosts land exactly on it."}},{"@type":"Question","name":"Does Vrbo round the cancellation rate up or down?","acceptedAnswer":{"@type":"Answer","text":"Vrbo's published standards guidance does not state a rounding rule, and this page will not invent one. Plan on the strict reading: the standard is below 10%, the calculator shows your rate to two decimals, and anything within a point of the line should be treated as at the line, because the margin, not the rounding, is what you control."}},{"@type":"Question","name":"How many more bookings do I need to get my Vrbo cancellation rate under 10 percent?","acceptedAnswer":{"@type":"Answer","text":"Enough that your reservations exceed ten times your cancellations. If you have C cancellations in the window and R reservations, you need 10C - R + 1 more completed reservations, with no further host cancellations, before the rate reads below 10%. The calculator above does that arithmetic on your numbers, including the rate you land on."}},{"@type":"Question","name":"Can I pause my Vrbo listing until old cancellations roll off?","acceptedAnswer":{"@type":"Answer","text":"Pausing stops new reservations, and new reservations are the only way the rate improves before roll off. A paused listing's rate is frozen, not healed: the cancellations still leave only on their twelve month anniversaries. If your rate is under the line today, pausing protects nothing the numbers were not already doing; if it is over, pausing alone never brings it back."}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://claimstead.org/"},{"@type":"ListItem","position":2,"name":"Guides","item":"https://claimstead.org/"},{"@type":"ListItem","position":3,"name":"Vrbo minimum standards calculator","item":"https://claimstead.org/vrbo-minimum-standards-calculator/"}]}</script>
+<style>
+:root{--ink:#131E33;--ink950:#0A1120;--dim:#4A5D7E;--ember:#C2410C;--canvas:#FAF9F6;--hair:rgba(10,17,32,.1)}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--canvas);color:var(--ink);line-height:1.6}
+.wrap{max-width:760px;margin:0 auto;padding:24px 20px 64px}
+header{display:flex;justify-content:space-between;align-items:center;padding:16px 20px;max-width:1160px;margin:0 auto}
+.logo{font-weight:700;font-size:19px;color:var(--ink950);text-decoration:none}
+h1{font-family:Georgia,"Times New Roman",serif;font-weight:600;font-size:40px;line-height:1.1;letter-spacing:-.015em;color:var(--ink950);margin:16px 0 12px}
+h2{font-family:Georgia,serif;font-size:24px;color:var(--ink950);margin:32px 0 8px}
+p{font-size:16.5px}.standfirst{font-size:18px;color:#31415E}
+.cta{display:inline-block;background:var(--ember);color:#fff;font-weight:650;padding:14px 24px;border-radius:12px;text-decoration:none;font-size:16px}
+.cta-dark{background:var(--ink950)}
+.card{border:1px solid var(--hair);border-radius:16px;padding:20px;background:#fff;margin:12px 0}
+.price{font-size:30px;font-weight:650}
+.faq{border-top:1px solid var(--hair);padding:14px 0}.faq p{margin:6px 0;color:var(--dim);font-size:15.5px}
+footer{border-top:1px solid var(--hair);margin-top:48px;padding-top:20px;color:var(--dim);font-size:13.5px}
+a{color:var(--ink950)}nav.crumb{font-size:13px;color:var(--dim)}nav.crumb a{color:var(--dim)}
+.clockbox{background:var(--ink950);color:#fff;border-radius:24px;padding:28px;margin:20px 0}
+.clockbox .big{font-size:44px;font-family:Georgia,serif;line-height:1.05}
+ul{padding-left:20px}li{margin:6px 0}
+</style>
+<style>
+@view-transition{navigation:auto}
+::view-transition-old(root){animation:cs-out .28s cubic-bezier(.22,.8,.3,1)}
+::view-transition-new(root){animation:cs-in .3s cubic-bezier(.22,.8,.3,1)}
+@keyframes cs-out{to{opacity:0}}
+@keyframes cs-in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+main{animation:cs-in .3s cubic-bezier(.22,.8,.3,1)}
+@media (prefers-reduced-motion:reduce){main{animation:none}::view-transition-old(root),::view-transition-new(root){animation:none}}
+</style>
+
+<link href="../fonts/fonts.css" rel="stylesheet">
+<style id="elite">
+:root{--canvas:#FAF9F6;--card:#FFFFFF;--wash:#F1F3F7;--ink950:#0A1120;--ink900:#131E33;--ink700:#31415E;--ink600:#4A5D7E;--ember:#C2410C;--ember7:#9A3412;--ember050:#FDF6F1;--hair:rgba(10,17,32,.09);--sh-float:0 1px 2px rgba(10,17,32,.06),0 12px 32px -8px rgba(10,17,32,.16);--sh-panel:0 2px 4px rgba(10,17,32,.05),0 24px 48px -16px rgba(10,17,32,.22);--ease:cubic-bezier(.23,1,.32,1)}
+html{scroll-behavior:smooth}
+body{background:var(--canvas);color:var(--ink900);font-family:"Public Sans",system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+::selection{background:#FDEEE3}
+header{position:sticky;top:0;z-index:20;background:var(--canvas);border-bottom:1px solid var(--hair)}
+header .logo{font-family:"Source Serif 4",Georgia,serif;font-weight:700;letter-spacing:-.01em}
+header a[href="/start/"]{font-weight:700;color:var(--ember)}
+.wrap{max-width:760px}
+h1{font-family:"Source Serif 4",Georgia,serif;font-weight:600;font-size:clamp(38px,6.2vw,56px);line-height:1.04;letter-spacing:-.015em;color:var(--ink950);margin:26px 0 14px}
+h2{font-family:"Source Serif 4",Georgia,serif;font-weight:600;letter-spacing:-.01em;color:var(--ink950)}
+.standfirst{font-size:clamp(17px,2.4vw,20px);line-height:1.55;color:var(--ink700);font-weight:500}
+.clockbox{background:linear-gradient(150deg,#131E33 0%,#0A1120 70%);border-radius:24px;padding:clamp(24px,4vw,36px);box-shadow:var(--sh-panel);position:relative;overflow:hidden}
+.clockbox:before{content:"";position:absolute;inset:0;background:radial-gradient(420px 200px at 85% -10%,rgba(234,88,12,.28),transparent 70%);pointer-events:none}
+.clockbox .big{font-family:"Source Serif 4",Georgia,serif;font-size:clamp(32px,5vw,44px)}
+.cta{display:inline-block;background:var(--ember);color:#fff;font-weight:700;padding:13px 22px;border-radius:999px;text-decoration:none;box-shadow:0 8px 20px -6px rgba(194,65,12,.55);transition:transform .18s var(--ease),box-shadow .18s var(--ease),background .18s var(--ease)}
+.cta:hover{background:var(--ember7);transform:translateY(-1px);box-shadow:0 12px 26px -6px rgba(194,65,12,.6)}
+.cta:active{transform:translateY(0) scale(.99)}
+.cta-dark{background:var(--ink950);box-shadow:0 8px 20px -6px rgba(10,17,32,.45)}
+.cta-dark:hover{background:var(--ink900)}
+.card{background:var(--card);border:1px solid var(--hair);border-radius:20px;padding:clamp(20px,3.4vw,28px);box-shadow:var(--sh-float);margin:16px 0;transition:transform .24s var(--ease),box-shadow .24s var(--ease)}
+.card:hover{transform:translateY(-2px);box-shadow:0 2px 4px rgba(10,17,32,.05),0 20px 40px -10px rgba(10,17,32,.2)}
+.card .price{font-family:"Source Serif 4",Georgia,serif;font-size:34px;font-weight:700;color:var(--ink950)}
+.card .price span{font-family:"Public Sans",sans-serif}
+.faq{background:var(--card);border:1px solid var(--hair);border-radius:16px;padding:16px 20px;margin:10px 0;box-shadow:0 1px 2px rgba(10,17,32,.04)}
+footer{color:var(--ink600)}
+footer a{color:var(--ink700);font-weight:600}
+.rv{opacity:0;transform:translateY(14px);transition:opacity .5s var(--ease),transform .5s var(--ease)}
+.rv.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.rv{opacity:1;transform:none;transition:none}.cta,.card{transition:none}html{scroll-behavior:auto}}
+</style>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='5' fill='%230A1120'/%3E%3Cpath d='M4.5 12.5 L12 5.5 L19.5 12.5' fill='none' stroke='white' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M8 15.8 L11 18.6 L16.4 12.4' fill='none' stroke='%23C2410C' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<meta name="theme-color" content="#FAF9F6">
+<style id="elite2">
+footer{width:100vw;margin:64px 0 -64px calc(50% - 50vw);background:var(--ink950);color:rgba(255,255,255,.72);border-top:none;padding:44px max(20px,calc(50vw - 380px)) calc(36px + env(safe-area-inset-bottom));font-size:14px;line-height:1.65}
+footer p{font-size:14px;max-width:62ch;color:rgba(255,255,255,.72)}
+footer p:first-child{color:#fff;font-weight:600}
+footer a{color:rgba(255,255,255,.85);font-weight:600;text-decoration:none;padding:10px 0;display:inline-block;min-height:40px}
+footer a:hover{color:#fff}
+html,body{overflow-x:clip}
+header{max-width:800px;padding:10px 20px}
+.logo{display:inline-flex;align-items:center;gap:8px;font-family:"Public Sans",system-ui,sans-serif;font-weight:650;font-size:19px;min-height:48px}
+header a[href="/start/"]{color:var(--ink900);font-weight:650;font-size:14.5px;display:inline-flex;align-items:center;min-height:48px;padding:8px 4px}
+.clockbox{box-shadow:var(--sh-panel),inset 0 1px 0 rgba(255,255,255,.08)}
+.clockbox:before{background:radial-gradient(520px 240px at 85% -10%,rgba(234,88,12,.18),transparent 70%)}
+.clockbox p{margin:0 0 12px;font-size:16px;line-height:1.6;color:rgba(255,255,255,.85)}
+.clockbox .big{margin:0 0 10px;color:#fff;text-wrap:balance}
+.clockbox .cta{border-radius:12px}
+@media (max-width:560px){.clockbox .cta{display:flex;align-items:center;justify-content:center;width:100%;min-height:56px;font-size:16px}}
+.cta{border-radius:12px;font-weight:650;padding:14px 24px;box-shadow:0 1px 2px rgba(10,17,32,.08),0 10px 24px -10px rgba(10,17,32,.35)}
+.cta:hover{background:var(--ember7);transform:translateY(-1px);box-shadow:0 2px 4px rgba(10,17,32,.08),0 16px 32px -12px rgba(10,17,32,.4)}
+.cta:active{transform:scale(.98)}
+.cta-dark{box-shadow:0 1px 2px rgba(10,17,32,.08),0 10px 24px -10px rgba(10,17,32,.35)}
+@supports (view-transition-name:none){main{animation:none}}
+.card{transition:box-shadow .24s var(--ease)}
+.card:hover{transform:none}
+@media (hover:hover){.faq:hover{border-color:rgba(10,17,32,.16)}}
+p{font-size:16px}
+h1{text-wrap:balance}
+main:has(>nav.crumb) h1{font-size:clamp(32px,4.8vw,44px);line-height:1.08}
+h2{font-size:26px;line-height:1.2;margin:44px 0 10px;text-wrap:balance}
+.card h2{font-family:"Public Sans",system-ui,sans-serif;font-size:19px;font-weight:700;letter-spacing:-.01em;margin:0 0 6px}
+main p{margin:0 0 16px;text-wrap:pretty}
+.standfirst{margin-bottom:20px}
+.card ul{list-style:none;padding:0;margin:14px 0}
+.card li{position:relative;padding-left:28px;margin:8px 0;line-height:1.55}
+.card li:before{content:"";position:absolute;left:0;top:2px;width:18px;height:18px;background:no-repeat center/contain url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 13 L10 18 L19 7' fill='none' stroke='%230A1120' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
+.price{font-variant-numeric:tabular-nums}
+.card.rec{border-color:var(--ember);background:linear-gradient(180deg,var(--ember050),#fff 55%);box-shadow:var(--sh-panel)}
+.faq{position:relative;box-shadow:var(--sh-float)}
+.faq a:after{content:"";position:absolute;inset:0;border-radius:16px}
+@media (hover:hover){.faq:has(>a):hover{transform:translateY(-2px);box-shadow:var(--sh-float)}}
+.faq:has(>a){transition:transform .24s var(--ease),box-shadow .24s var(--ease)}
+.faq strong{display:block;font-size:17px;font-weight:650;letter-spacing:-.01em;color:var(--ink950);margin-bottom:4px}
+.dnote{background:var(--wash);border-left:3px solid var(--ember);border-radius:12px;padding:14px 18px;font-size:15.5px;line-height:1.6}
+.fresh{font-size:13px;color:var(--ink600);margin-top:-6px}
+body.legal main p>strong:first-child{display:block;font-family:"Source Serif 4",Georgia,serif;font-size:20px;font-weight:600;color:var(--ink950);margin:26px 0 2px}
+:focus-visible{outline:2px solid var(--ink950);outline-offset:2px;border-radius:4px}
+.clockbox :focus-visible{outline-color:#fff}
+a,.cta{-webkit-tap-highlight-color:transparent}
+@media print{header{position:static}.clockbox{background:#fff;color:#000;box-shadow:none}.clockbox .big{color:#000}}
+ol.steps{list-style:none;counter-reset:step;padding:0;margin:18px 0}
+ol.steps li{counter-increment:step;position:relative;padding:14px 16px 14px 60px;background:#fff;border:1px solid var(--hair);border-radius:16px;margin:8px 0;line-height:1.55;box-shadow:0 1px 2px rgba(10,17,32,.04)}
+ol.steps li:before{content:counter(step);position:absolute;left:16px;top:12px;width:30px;height:30px;border-radius:999px;background:var(--ink950);color:#fff;font-weight:700;font-size:15px;display:flex;align-items:center;justify-content:center}
+.clockpage .card{box-shadow:none;background:var(--wash)}
+.clockpage .card .price{font-size:44px;letter-spacing:-.02em}
+.clockpage .card p:last-child{color:var(--ink700);margin:0}
+@font-face{font-family:"Source Serif Fallback";src:local("Georgia");size-adjust:96%;ascent-override:92%;descent-override:24%}
+h1,h2,.clockbox .big,.card .price{font-family:"Source Serif 4","Source Serif Fallback",Georgia,serif}
+</style>
+<style id="cs-tables">
+table{width:100%;border-collapse:separate;border-spacing:0;margin:16px 0;font-size:15px;line-height:1.55;background:#fff;border:1px solid var(--hair);border-radius:12px;overflow:hidden}
+th,td{padding:10px 14px;text-align:left;vertical-align:top;border-bottom:1px solid var(--hair)}
+thead th{background:#F1F3F7;color:#0A1120;font-weight:700}
+tbody tr:last-child td{border-bottom:none}
+tbody td:first-child{font-weight:600;color:#0A1120}
+@media (max-width:640px){table.stack3 thead{display:none}table.stack3 tr{display:block;border-bottom:1px solid var(--hair);padding:6px 0}table.stack3 td{display:block;border-bottom:none;padding:4px 14px}table.stack3 tbody tr:last-child{border-bottom:none}}
+</style>
+<style id="cs-motion">
+.hw{display:inline-block;opacity:.55;transform:translateY(.18em);animation:cs-hw .45s var(--ease) forwards;animation-delay:calc(var(--i,0)*28ms)}
+@keyframes cs-hw{to{opacity:1;transform:none}}
+.dnote{position:relative}
+.dnote.rv{border-left-color:transparent}
+.dnote:before{content:"";position:absolute;left:-3px;top:0;bottom:0;width:3px;background:var(--ember);border-radius:0 3px 3px 0;transform:scaleY(0);transform-origin:top center;transition:transform .65s var(--ease) .15s;pointer-events:none}
+.dnote.in:before{transform:scaleY(1)}
+.toolbox{position:relative}
+.toolbox:before{content:"";position:absolute;inset:0;border-radius:inherit;padding:2px;background:linear-gradient(115deg,rgba(194,65,12,0) 25%,rgba(194,65,12,.55) 42%,rgba(255,255,255,.35) 50%,rgba(194,65,12,.55) 58%,rgba(194,65,12,0) 75%);background-size:280% 280%;-webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);mask-composite:exclude;animation:cs-ring 7s ease-in-out infinite alternate;pointer-events:none}
+@keyframes cs-ring{from{background-position:0% 50%}to{background-position:100% 50%}}
+.cta{position:relative;overflow:hidden}
+.cta:after{content:"";position:absolute;top:0;bottom:0;left:-70%;width:45%;background:linear-gradient(100deg,rgba(255,255,255,0),rgba(255,255,255,.35),rgba(255,255,255,0));transform:skewX(-18deg);transition:left .6s var(--ease);pointer-events:none}
+.cta:hover:after{left:115%}
+main p a[href^="/"]:not(.cta){background-image:linear-gradient(90deg,var(--ember050),var(--ember050));background-size:0% 100%;background-repeat:no-repeat;background-position:0 0;transition:background-size .45s var(--ease),color .2s var(--ease)}
+main p a[href^="/"]:not(.cta):hover{background-size:100% 100%}
+main p a[href^="/"]:not(.cta):active{color:var(--ember7)}
+@media (hover:none){.cta:after{display:none}}
+@media (prefers-reduced-motion:reduce){.hw{opacity:1;transform:none;animation:none}.dnote:before{display:none}.dnote.rv{border-left-color:var(--ember)}.toolbox:before{animation:none}.cta:after{display:none}main p a[href^="/"]:not(.cta){transition:none}}
+</style>
+<style id="cs-fix3a">
+.toolbox label{min-width:0}
+.toolbox input[type="date"]{min-width:0;max-width:100%}
+@supports (-webkit-touch-callout:none){.toolbox input[type="date"]{-webkit-appearance:none;appearance:none}}
+</style>
+</head>
+<body>
+<header><a class="logo" href="/"><svg aria-hidden="true" viewBox="0 0 24 24" width="26" height="26"><path d="M3 13 L12 4 L21 13" fill="none" stroke="#0A1120" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/><path d="M7.5 16.5 L10.8 20 L17 12.5" fill="none" stroke="#C2410C" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg>claimstead</a><a class="navcta" href="/start/">Free Claim Review</a></header>
+<main class="wrap">
+<nav class="crumb"><a href="/">Home</a> → Guides → Vrbo minimum standards calculator</nav>
+<h1>Vrbo minimum standards calculator</h1>
+<p class="standfirst">Vrbo's standards are three numbers over the trailing 12 months, and removal is automatic against them. Prose about the thresholds does not tell you where you stand; your own numbers do. This calculator works the two rates you can move: your exact host-cancellation rate, the bookings you need to get back under 10%, the cancellations of headroom you hold, and the day each old cancellation rolls off the window.</p>
+<p class="dnote"><strong>Your deadline:</strong> the one filing that protects these numbers runs on a 10-day clock: a Cancellation / Booking Request Decline Waiver must be requested within 10 days of the cancellation or decline it covers.</p>
+<p class="fresh">Last read against Vrbo's published standards: 14 December 2026.</p>
+<div class="toolbox" style="background:#fff;border:1px solid rgba(10,17,32,.09);border-radius:20px;padding:clamp(20px,3.4vw,28px);margin:20px 0;box-shadow:0 1px 2px rgba(10,17,32,.06),0 12px 32px -8px rgba(10,17,32,.16)">
+<p style="margin:0;font-family:Georgia,serif;font-size:clamp(24px,3.6vw,30px);font-weight:600;line-height:1.15;color:#0A1120">Run your own numbers</p>
+<p style="margin:8px 0 0;font-size:15px;line-height:1.6;color:#31415E">Count the last 12 months only. The standards: host cancellations below 10%, acceptance above 50%, rating above 2.0 (Vrbo Help, “About Vrbo's minimum standards for listings”). The rating distance is on the <a href="/vrbo-minimum-standards-suspension/">minimum standards page</a>; this tool works the two rates you can move.</p>
+<div style="display:grid;gap:10px;margin-top:16px">
+<label style="display:block;font-size:14px;font-weight:600;color:#131E33">Reservations in the last 12 months <input type="number" class="cs-res" min="0" step="1" placeholder="e.g. 40" style="display:block;width:100%;margin-top:6px;min-height:48px;border-radius:12px;border:1px solid rgba(10,17,32,.16);padding:0 14px;font-size:17px;font-weight:700;color:#0A1120;box-sizing:border-box"></label>
+<label style="display:block;font-size:14px;font-weight:600;color:#131E33">Host cancellations in the last 12 months <input type="number" class="cs-can" min="0" step="1" placeholder="e.g. 2" style="display:block;width:100%;margin-top:6px;min-height:48px;border-radius:12px;border:1px solid rgba(10,17,32,.16);padding:0 14px;font-size:17px;font-weight:700;color:#0A1120;box-sizing:border-box"></label>
+<label style="display:block;font-size:14px;font-weight:600;color:#131E33">Date of your oldest host cancellation still in the window (optional) <input type="date" class="cs-candate" style="display:block;width:100%;margin-top:6px;min-height:48px;border-radius:12px;border:1px solid rgba(10,17,32,.16);padding:0 14px;font-size:17px;font-weight:700;color:#0A1120;box-sizing:border-box"></label>
+<label style="display:block;font-size:14px;font-weight:600;color:#131E33">Booking requests in the last 12 months (optional, for acceptance) <input type="number" class="cs-req" min="0" step="1" placeholder="e.g. 20" style="display:block;width:100%;margin-top:6px;min-height:48px;border-radius:12px;border:1px solid rgba(10,17,32,.16);padding:0 14px;font-size:17px;font-weight:700;color:#0A1120;box-sizing:border-box"></label>
+<label style="display:block;font-size:14px;font-weight:600;color:#131E33">Requests you accepted (optional) <input type="number" class="cs-acc" min="0" step="1" placeholder="e.g. 13" style="display:block;width:100%;margin-top:6px;min-height:48px;border-radius:12px;border:1px solid rgba(10,17,32,.16);padding:0 14px;font-size:17px;font-weight:700;color:#0A1120;box-sizing:border-box"></label>
+</div>
+<div class="cs-out" aria-live="polite" style="margin-top:14px;font-size:15.5px;line-height:1.65;color:#131E33">Your rate, your headroom, and your roll off dates appear here as you type.</div>
+<p style="margin:14px 0 0"><a class="cta" href="/start/">Get my free claim review</a></p>
+</div>
+<script>
+(function(){
+  var box=document.currentScript.previousElementSibling;
+  var res=box.querySelector('.cs-res'), can=box.querySelector('.cs-can'), cdate=box.querySelector('.cs-candate'),
+      req=box.querySelector('.cs-req'), acc=box.querySelector('.cs-acc'), out=box.querySelector('.cs-out');
+  // CALC-MATH-START
+  function csCancel(R,C){
+    var rate=(R>0)?(C/R*100):NaN, under=rate<10, needed=0, headroom=0, k;
+    if(C>0 && !under) needed=10*C-R+1;
+    if(under){ k=0; while((C+k+1)/(R+k+1)<0.10) k++; headroom=k; }
+    return {rate:rate, under:under, needed:needed, headroom:headroom};
+  }
+  function csAccept(Q,A){
+    var rate=(Q>0)?(A/Q*100):NaN, above=rate>50, needed=0, declines=0, d;
+    if(Q>0 && !above) needed=Q-2*A+1;
+    if(above){ d=0; while(A/(Q+d+1)>0.50) d++; declines=d; }
+    return {rate:rate, above:above, needed:needed, declines:declines};
+  }
+  function csRolloffRate(R,C){
+    if(C<1 || R<2) return null;
+    return (C-1)/(R-1)*100;
+  }
+  // CALC-MATH-END
+  function fmtD(d){return d.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});}
+  function render(){
+    var R=parseFloat(res.value), C=parseFloat(can.value), Q=parseFloat(req.value), A=parseFloat(acc.value);
+    var lines=[];
+    if(!isNaN(R) && !isNaN(C)){
+      if(R<=0){ lines.push('Enter at least one reservation: a rate needs a denominator.'); }
+      else if(C>R){ lines.push('Cancellations cannot exceed reservations inside the same window. Check the two numbers.'); }
+      else {
+        var r=csCancel(R,C);
+        lines.push('Host cancellations: <strong>'+C+' of '+R+' is '+r.rate.toFixed(2)+'%</strong>. The standard is below 10%.');
+        if(r.under){
+          lines.push('You are under the line by '+(10-r.rate).toFixed(2)+' points.');
+          lines.push(r.headroom>0
+            ? 'Headroom: you could take <strong>'+r.headroom+' more</strong> host cancellation'+(r.headroom===1?'':'s')+' (each adds its own reservation to the count) before the rate reaches the line.'
+            : '<strong>No cancellation to spare:</strong> one more host cancellation takes the rate over the line. Any cancellation still inside its 10-day waiver window is the first move.');
+        } else {
+          lines.push('<strong>That is a removal number today:</strong> at or over 10%, the listing does not meet the standard.');
+          lines.push('To get back under 10% on bookings alone, you need <strong>'+r.needed+' more completed reservations</strong> with no further host cancellations. That makes it '+C+' of '+(R+r.needed)+', which is '+(C/(R+r.needed)*100).toFixed(2)+'%.');
+        }
+        if(cdate.value && C>=1){
+          var d0=new Date(cdate.value+'T00:00:00');
+          if(!isNaN(d0.getTime())){
+            var d1=new Date(d0); d1.setFullYear(d1.getFullYear()+1);
+            var today=new Date(); today.setHours(0,0,0,0);
+            var days=Math.round((d1-today)/86400000);
+            var rr=csRolloffRate(R,C);
+            if(days<0){
+              lines.push('That cancellation, '+fmtD(d0)+', is already more than 12 months back, so it should already be outside the window. If Vrbo’s number still counts it, your dashboard record is the argument.');
+            } else {
+              lines.push('Your oldest cancellation in the window, '+fmtD(d0)+', <strong>rolls off on '+fmtD(d1)+'</strong> ('+(days===0?'today':'in '+days+' day'+(days===1?'':'s'))+').'+(rr===null?'':' After it rolls off, the count becomes '+(C-1)+' of '+(R-1)+', which is '+rr.toFixed(2)+'%.'));
+            }
+          }
+        }
+      }
+    }
+    if(!isNaN(Q) && !isNaN(A)){
+      if(Q<=0){ lines.push('Acceptance needs at least one booking request in the window.'); }
+      else if(A>Q){ lines.push('Accepted requests cannot exceed total requests. Check the two numbers.'); }
+      else {
+        var a=csAccept(Q,A);
+        lines.push('Acceptance: <strong>'+A+' of '+Q+' is '+a.rate.toFixed(2)+'%</strong>. The standard is above 50%.');
+        if(a.above){
+          lines.push(a.declines>0
+            ? 'You could decline <strong>'+a.declines+' more</strong> request'+(a.declines===1?'':'s')+' before reaching the line.'
+            : '<strong>No decline to spare:</strong> one more declined request takes acceptance to the line.');
+        } else {
+          lines.push('To get back above 50%, you need <strong>'+a.needed+' more requests, accepting every one</strong>. That makes it '+(A+a.needed)+' of '+(Q+a.needed)+', which is '+((A+a.needed)/(Q+a.needed)*100).toFixed(2)+'%. Declines inside their 10-day waiver window are the other route.');
+        }
+      }
+    }
+    out.innerHTML = lines.length ? lines.join('<br>') : 'Your rate, your headroom, and your roll off dates appear here as you type.';
+  }
+  [res,can,cdate,req,acc].forEach(function(el){el.addEventListener('input',render);el.addEventListener('change',render);});
+  render();
+})();
+</script>
+<h2>The worked example: one cancellation needs eleven reservations</h2>
+<p>The standard is a host-cancellation rate lower than 10% (Vrbo Help, “About Vrbo's minimum standards for listings”). One cancellation in ten reservations is exactly 10%, and exactly 10% is not lower than 10%. One cancellation in eleven reservations is about 9.1%, which is under the line. So the rule of thumb the calculator is built on: <strong>your reservations must outnumber your cancellations by more than ten to one</strong>, inside the same trailing window.</p>
+<p>A mid-size example: 40 reservations and 2 cancellations is 5.00%, comfortably under, with headroom for 2 more cancellations before the line is reached (4 of 42 is 9.52%; 5 of 43 is 11.63%). A small listing lives closer to the edge: 15 reservations and 2 cancellations is 13.33%, already over, and needs 6 more completed reservations to read 9.52% again. Same cancellations, different denominator: that is the whole game, and it is why the standards punish quiet listings first.</p>
+<h2>How the window works, and what a waiver does to it</h2>
+<p>The window is the last 12 months from today, moving daily. A cancellation leaves the count on its own twelve month anniversary, and the reservation it cancelled leaves with it, which is why the calculator shows your rate after roll off as well as your rate today. Nothing else removes a cancellation early, with one exception: a waiver granted for a cancellation or decline taken outside your control. The <a href="/vrbo-cancellation-waiver/">vrbo cancellation waiver</a> page covers the 10-day window and what the request needs; a waiver filed late is not a filing at all.</p>
+<p>The standards themselves, the warning zone, and what removal does to existing reservations are on the <a href="/vrbo-minimum-standards-suspension/">vrbo minimum standards suspension</a> page. If the notice has already landed, start with the triage at <a href="/vrbo-account-suspended-what-to-do/">vrbo account suspended what to do</a>: Vrbo publishes no appeal for a standards removal, and the honest work is the numbers and any live waiver window.</p>
+<h2>Questions on this claim type</h2>
+<div class="faq"><strong>How many cancellations can I have before Vrbo removes my listing?</strong><p>It is a rate, not a count: your host-cancellation rate has to stay below 10% over the trailing 12 months (Vrbo Help, “About Vrbo's minimum standards for listings”). One cancellation in ten reservations is already 10%, and 10% is not below the line. On a small listing, a single cancellation can be the whole margin.</p></div>
+<div class="faq"><strong>How is the Vrbo host cancellation rate calculated?</strong><p>Host cancellations divided by reservations, measured over the trailing 12 months: the same window the standards are judged on (Vrbo Help, “About Vrbo's minimum standards for listings”). Two cancellations in twenty reservations is 10%, which does not meet a standard written as lower than 10%. The calculator above runs your exact numbers.</p></div>
+<div class="faq"><strong>How long until a cancellation rolls off my Vrbo record?</strong><p>Twelve months after the day it happened. The standards are measured over a trailing 12-month window, so every cancellation carries its own exit date: the day it ages past twelve months, it leaves the count, and so does the reservation it cancelled. There is no calendar reset in January; the window moves every day.</p></div>
+<div class="faq"><strong>How does Vrbo's trailing 12 month window work?</strong><p>It is the last twelve months from today, moving daily, not a calendar year and not a season. A cancellation from thirteen months ago is outside it; one from eleven months ago is inside it for one more month. Vrbo applies the standards only to listings with enough performance history to be evaluated (Vrbo Help, “About Vrbo's minimum standards for listings”).</p></div>
+<div class="faq"><strong>How many bookings do I need to offset one Vrbo cancellation?</strong><p>Your reservations must outnumber your cancellations by more than ten to one. One cancellation needs at least eleven reservations inside the window: one in ten is exactly 10%, which is not below the line, while one in eleven is about 9.1%, which is. Two cancellations need at least twenty one reservations, and the calculator works your own pair of numbers.</p></div>
+<div class="faq"><strong>How close can I get to the Vrbo limits before they act?</strong><p>The line itself is the act point: from 15 September 2026, removal is automatic against the numbers (Vrbo Help, “About Vrbo's minimum standards for listings”). Vrbo began notifying hosts on 31 August 2026, and listings in the warning zone stay bookable, so the notice is the warning. A rate sitting at 9% is one bad month from the line, which is why the headroom number matters more than the rate.</p></div>
+<div class="faq"><strong>Can I see which cancellations are inside my Vrbo 12 month window?</strong><p>Count back twelve months from today in your own reservation history: every host cancellation dated inside that span is in the window, and each one leaves on its own twelve month anniversary. Vrbo displays your current metrics in the Owner Dashboard, which is also where the reason for any suspension is shown (Vrbo Help, “About Vrbo's minimum standards for listings”).</p></div>
+<div class="faq"><strong>What happens at exactly 10 percent cancellations on Vrbo?</strong><p>You do not meet the standard. The line is written as a host-cancellation rate lower than 10% (Vrbo Help, “About Vrbo's minimum standards for listings”), and exactly 10% is not lower than 10%. One cancellation in ten reservations is the most common way hosts land exactly on it.</p></div>
+<div class="faq"><strong>Does Vrbo round the cancellation rate up or down?</strong><p>Vrbo's published standards guidance does not state a rounding rule, and this page will not invent one. Plan on the strict reading: the standard is below 10%, the calculator shows your rate to two decimals, and anything within a point of the line should be treated as at the line, because the margin, not the rounding, is what you control.</p></div>
+<div class="faq"><strong>How many more bookings do I need to get my Vrbo cancellation rate under 10 percent?</strong><p>Enough that your reservations exceed ten times your cancellations. If you have C cancellations in the window and R reservations, you need 10C - R + 1 more completed reservations, with no further host cancellations, before the rate reads below 10%. The calculator above does that arithmetic on your numbers, including the rate you land on.</p></div>
+<div class="faq"><strong>Can I pause my Vrbo listing until old cancellations roll off?</strong><p>Pausing stops new reservations, and new reservations are the only way the rate improves before roll off. A paused listing's rate is frozen, not healed: the cancellations still leave only on their twelve month anniversaries. If your rate is under the line today, pausing protects nothing the numbers were not already doing; if it is over, pausing alone never brings it back.</p></div>
+<div class="clockbox"><p class="big">Don't guess your deadline.</p><p>Enter your checkout date and get your days left, free, no account. Deadlines run from the damage; checkout is the latest they can start.</p><p><a class="cta" href="/start/">Get my free claim review</a></p></div>
+<p class="fresh">Last read against Vrbo's published standards: 14 December 2026.</p>
+<h2>Sources</h2>
+<ul>
+<li>Vrbo Help, “About Vrbo's minimum standards for listings”. Read 14 December 2026.</li>
+<li>Vrbo Help, “About cancellation and acceptance waivers”. Read 14 December 2026.</li>
+</ul>
+<footer>
+<p>Claimstead, the escalation desk for rental hosts. We draft, you submit from your own account, we never ask for your password.</p>
+<p>Not a law firm, not an insurer, not affiliated with Airbnb, Vrbo or Booking.com. No outcome is guaranteed. Deadlines as stated in the platforms' own guidance; last read 14 December 2026.</p>
+<p><a href="/pricing/">Pricing</a> &middot; <a href="/privacy/">Privacy</a> &middot; <a href="/terms/">Terms</a></p>
+</footer>
+</main>
+
+<script>
+(function(){if(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;var els=document.querySelectorAll(".card,.faq,.clockbox,main>h2");if(!("IntersectionObserver" in window)||!els.length)return;els.forEach(function(e){e.classList.add("rv")});var io=new IntersectionObserver(function(es){es.forEach(function(en){if(en.isIntersecting){en.target.classList.add("in");io.unobserve(en.target)}})},{threshold:.12});els.forEach(function(e){io.observe(e)});})();
+</script>
+<script>
+(function(){if(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;var h=document.querySelector("h1");if(h&&!h.querySelector("*")){var words=h.textContent.split(/\s+/).filter(Boolean);h.textContent="";words.forEach(function(w,i){var sp=document.createElement("span");sp.className="hw";sp.style.setProperty("--i",i);sp.textContent=w;h.appendChild(sp);if(i<words.length-1)h.appendChild(document.createTextNode(" "));});}if(!("IntersectionObserver" in window))return;var els=document.querySelectorAll("table,.dnote,ol.steps li");if(!els.length)return;els.forEach(function(e){e.classList.add("rv")});var io=new IntersectionObserver(function(es){var n=0;es.forEach(function(en){if(en.isIntersecting){var t=en.target;t.style.transitionDelay=Math.min(n*80,400)+"ms";n++;t.classList.add("in");io.unobserve(t);setTimeout(function(){t.style.transitionDelay=""},1200);}})},{threshold:.12});els.forEach(function(e){io.observe(e)});})();
+</script>
+</body>
+</html>
