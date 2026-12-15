@@ -355,7 +355,7 @@
               <p class="eyebrow" style="color:var(--ember-400)">Your day count is already moving</p>
               <h2 class="font-display" style="margin:12px auto 0;max-width:22ch;font-size:32px;line-height:1.1;font-weight:560">Get the verdict before you pay anything.</h2>
               <p style="margin:12px auto 0;max-width:46ch;font-size:15px;line-height:1.6;color:rgba(255,255,255,.75)">Two minutes. If there&rsquo;s a case, the review tells you why. If there isn&rsquo;t, it says so, and there&rsquo;s nothing to buy.</p>
-              <button type="button" class="btn btn-primary" id="final-cta" style="margin-top:24px;height:56px;padding:0 28px;border-radius:12px;font-size:16px;font-weight:650">Get my free claim review</button>
+              <button type="button" class="btn btn-primary" id="final-cta" style="margin-top:24px;height:56px;padding:0 28px;border-radius:12px;font-size:16px;font-weight:650">Start my Free Claim Review</button>
               <p style="margin:16px 0 0;font-size:12.5px;color:rgba(255,255,255,.55)">We draft, you submit from your own account, we never ask for your password. We miss the delivery date we commit to, that case's fee is refunded in full.</p>
             </div>
           </div>
@@ -1394,7 +1394,14 @@
       panel.appendChild(noteZone);
       var cta = h("button", { type: "button", class: "btn btn-primary", style: "margin-top:16px;width:100%;height:56px;border-radius:12px;font-size:16px;font-weight:650" });
       cta.addEventListener("click", function () {
-        if (state.date && !checkoutDateProblem(state.date)) { onOpenCase(state.date, state.platform); return; }
+        if (state.date && !checkoutDateProblem(state.date)) {
+          // The My Cases empty state mounts this clock with no
+          // callback; without the fallback the tap throws on the
+          // missing function and the button reads as dead.
+          if (onOpenCase) onOpenCase(state.date, state.platform);
+          else openIntake({ checkoutDate: state.date, platform: state.platform });
+          return;
+        }
         var el = pickRef.el;
         if (!el) return;
         el.focus();
@@ -1511,7 +1518,7 @@
           else note = "The day-14 wall has passed, but the day-30 form deadline has not. That filing is now the whole case.";
           noteZone.appendChild(h("p", { class: "anim-fade", style: "margin:12px 0 0;font-size:13px;line-height:1.6;color:rgba(255,255,255,.75)", text: note }));
         }
-        cta.textContent = isFuture ? "Pick the day your guest checked out" : state.date ? "Get my free claim review" : "Pick a date to see my deadlines";
+        cta.textContent = isFuture ? "Pick the day your guest checked out" : state.date ? "Start my Free Claim Review" : "Pick a date to see my deadlines";
       }
       render();
       return panel;
@@ -1562,7 +1569,7 @@
       // why grid
       var why = $("#why-grid");
       [
-        { t: "Only denied claims", b: "Not filed yet? File it yourself first, free. We take the case after Airbnb says no." },
+        { t: "Built for the denied claim", b: "The desk exists for the case after Airbnb says no: your denial answered point by point. Not filed yet? The same build sends your first filing in complete the first time." },
         { t: "Built from your denial", b: "Your packet answers Airbnb\u2019s exact wording, with your original evidence in order. See a sample below, before you pay." },
         { t: "Two ways to pay", b: "$299 flat, or $99 now and 30% only if money comes back. Review removal: $49, plus $100 only if it comes off." }
       ].forEach(function (c) {
@@ -1687,7 +1694,7 @@
     // in session state for the case view. It goes nowhere except inside
     // the buyer's own case delivery, and the draft is cleared on submit.
     var sessionWording = {}; // caseId -> { platformSaid, secondRejection }
-    var INTAKE_STEPS = ["What happened", "Your clock", "Your evidence", "How we handle it"];
+    var INTAKE_STEPS = ["What happened", "Clock and wording", "Your evidence", "How we handle it"];
     var S = null; // intake state
     var intakeStep = 0;
     var submitArmed = true;
@@ -2672,7 +2679,7 @@
         return section;
       }
       var headBox = h("div", { style: "padding:16px 20px 12px;background:var(--surface-wash)" });
-      headBox.appendChild(h("p", { class: "eyebrow", style: "color:var(--ink-600)", text: cfg.offerName + " \u00b7 $" + fmtAmount(cfg.amount) + " \u00b7 through PayPal" }));
+      headBox.appendChild(h("p", { class: "eyebrow", style: "color:var(--ink-600)", text: "$" + fmtAmount(cfg.amount) + " \u00b7 through PayPal \u00b7 on this page" }));
       headBox.appendChild(h("p", { class: "tnum", style: "margin:6px 0 0;font-size:15px;font-weight:600;line-height:1.45;color:var(--ink-950)", text: cfg.offerName + " \u00b7 Claimstead \u00b7 " + cfg.priceLabel }));
       headBox.appendChild(h("p", { style: "margin:4px 0 0;font-size:13px;line-height:1.55;color:var(--ink-600)", text: "The service name and the amount are on the order line itself, so you see both before you approve. Every option below runs through PayPal, here on this page. You approve here. Nothing redirects you anywhere." }));
       if (c.offer === "packet" && c.feeRoute === "success-fee") {
@@ -3639,10 +3646,10 @@
         if (target === "home") { goHome(); }
         else if (target === "home-prices") {
           goHome();
-          window.setTimeout(function () { var el = document.getElementById("prices"); if (el) el.scrollIntoView({ behavior: "smooth" }); }, 60);
+          window.setTimeout(function () { var el = document.getElementById("home-prices"); if (el) el.scrollIntoView({ behavior: "smooth" }); }, 60);
         } else if (target === "home-sample") {
           goHome();
-          window.setTimeout(function () { var el = document.getElementById("sample"); if (el) el.scrollIntoView({ behavior: "smooth" }); }, 60);
+          window.setTimeout(function () { var el = document.getElementById("home-sample-anchor"); if (el) el.scrollIntoView({ behavior: "smooth" }); }, 60);
         } else if (target === "cases") { renderCases(); showView("cases"); }
         else if (target === "intake") { openIntake(); }
       });
