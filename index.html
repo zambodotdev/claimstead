@@ -166,7 +166,7 @@ h1,h2,.clockbox .big,.card .price{font-family:"Source Serif 4","Source Serif Fal
 .cs-marquee{overflow:hidden;margin:24px 0 6px;padding:13px 0;border-top:1px solid var(--hair);border-bottom:1px solid var(--hair);-webkit-mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent);mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent)}
 .cs-marquee-track{display:flex;width:max-content;animation:cs-scroll 48s linear infinite}
 .cs-marquee:hover .cs-marquee-track{animation-play-state:paused}
-.cs-marquee-track span{white-space:nowrap;font-size:14.5px;font-weight:600;color:var(--ink600);padding-right:14px}
+.cs-marquee-track span{white-space:nowrap;font-size:14.5px;font-weight:600;color:#3E5474;padding-right:14px}
 @keyframes cs-scroll{to{transform:translateX(-50%)}}
 ol.steps li:before{transition:background .45s var(--ease)}
 ol.steps.lit li:before{background:var(--ember)}
@@ -365,19 +365,26 @@ ol.steps.lit li:nth-child(3):before{transition-delay:.95s}
     if(!email)return;
     if(btn){btn.disabled=true;btn.textContent="Sending...";}
     status.style.display="block";status.textContent="Sending...";
+    var mailLink="<a href=\"mailto:rambozambo@muse.ai?subject="+encodeURIComponent("Free evidence checklist request")+"&body="+encodeURIComponent("Please send the free evidence checklist to: "+email)+"\">rambozambo@muse.ai</a>";
+    var slowTimer=setTimeout(function(){
+      status.style.display="block";
+      status.innerHTML="Sending...<br>Still sending. If nothing changes in a few seconds, email the desk instead: "+mailLink;
+    },12000);
     fetch("https://formsubmit.co/ajax/rambozambo@muse.ai",{
       method:"POST",
       headers:{"Content-Type":"application/json","Accept":"application/json"},
       body:JSON.stringify({_subject:"Free evidence checklist request (claimstead.org)",_template:"table",email:email})
     }).then(function(r){
+      clearTimeout(slowTimer);
       if(!r.ok)throw new Error("send failed");
       form.style.display="none";
       status.style.display="block";
       status.innerHTML="<strong>Check your email, the checklist is on its way.</strong>";
     }).catch(function(){
+      clearTimeout(slowTimer);
       if(btn){btn.disabled=false;btn.textContent="Send me the checklist";}
       status.style.display="block";
-      status.innerHTML="That did not go through. Email us at <a href=\"mailto:rambozambo@muse.ai?subject="+encodeURIComponent("Free evidence checklist request")+"&body="+encodeURIComponent("Please send the free evidence checklist to: "+email)+"\">rambozambo@muse.ai</a> and we will send it straight over.";
+      status.innerHTML="That did not go through. Email us at "+mailLink+" and we will send it straight over.";
     });
   });
 })();
