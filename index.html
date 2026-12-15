@@ -315,27 +315,95 @@ main table th{font-size:12.5px;letter-spacing:.09em;text-transform:uppercase;col
 @media (max-width:640px){.cs-case-grid{grid-template-columns:1fr}.cs-arrow{transform:rotate(90deg);padding:2px 0}.cs-case.armed .cs-arrow{transform:rotate(90deg) translateX(-6px)}.cs-case.s-ev .cs-arrow{transform:rotate(90deg)}.cs-clock-cap{max-width:150px}}
 @media (prefers-reduced-motion:reduce){.hx{animation:none}.cta-hero{animation:none}.cs-clock-dot{animation:none}.cs-case-in{transition:none}.cs-case .cs-denial,.cs-case .cs-ev li,.cs-case .cs-lines li,.cs-case .cs-arrow{opacity:1!important;transform:none!important;transition:none!important}.cs-case .cs-ev li:before{border-color:var(--ember);background:#fff center/14px no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 13 L10 18 L19 7' fill='none' stroke='%23C2410C' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}.cs-denial-stamp,.cs-packet-stamp{opacity:1;transform:rotate(-4deg);animation:none}}
 </style>
+<style id="hero-motion-2">
+/* pass 2: atmosphere, cinema, instrument, gravity. Extends hero-motion, never replaces it. */
+/* 1. living background: layered ember light over the cream canvas, luxury in the light */
+.hero-fx{position:absolute;top:0;left:0;right:0;height:min(940px,135vh);overflow:hidden;pointer-events:none;z-index:-1}
+.fx-a,.fx-b{position:absolute;inset:0;will-change:transform}
+.fx-a{transform:translate(calc(var(--px,0)*10px),calc(var(--py,0)*7px))}
+.fx-b{transform:translate(calc(var(--px,0)*-16px),calc(var(--py,0)*-11px))}
+.fx-blob{position:absolute;border-radius:50%}
+.fx-a .fx-blob{width:580px;height:580px;top:-200px;right:-100px;background:radial-gradient(circle,rgba(234,88,12,.21),rgba(234,88,12,0) 65%);animation:fx-drift 26s ease-in-out infinite alternate}
+.fx-b .fx-blob{width:660px;height:660px;top:110px;left:-230px;background:radial-gradient(circle,rgba(194,65,12,.13),rgba(194,65,12,0) 65%),radial-gradient(circle at 72% 62%,rgba(234,88,12,.1),rgba(234,88,12,0) 60%);animation:fx-breathe 19s ease-in-out infinite alternate}
+.fx-grain{position:absolute;inset:0;opacity:.05;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='0.55'/%3E%3C/svg%3E")}
+@keyframes fx-drift{from{transform:translate(0,0) scale(1)}to{transform:translate(-46px,30px) scale(1.07)}}
+@keyframes fx-breathe{from{transform:scale(1);opacity:.75}to{transform:scale(1.09);opacity:1}}
+/* 5. H1 masked line reveal with a soft blur settle (block lines on wide screens) */
+h1.hx{animation:none}
+.h1-line{display:block;overflow:hidden;padding-bottom:.13em;margin-bottom:-.13em}
+.h1-in{display:block;transform:translateY(112%);filter:blur(7px);animation:cs-lineup .95s var(--ease) forwards;animation-delay:var(--ld,0s)}
+@keyframes cs-lineup{to{transform:translateY(0);filter:blur(0)}}
+@media (max-width:640px){.h1-line{display:inline;overflow:visible;padding:0;margin:0}.h1-in{display:inline;animation:none;transform:none;filter:none}h1.hx{animation:cs-rise .8s var(--ease) both;animation-delay:var(--d,0s)}}
+/* 4. CTA gravity: sheen sweep, magnetic-ready spring, premium focus */
+.cta-hero{position:relative;overflow:hidden;isolation:isolate;transition:transform .35s var(--ease)}
+.cta-hero:after{content:"";position:absolute;top:0;bottom:0;left:-70%;width:45%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.35),transparent);transform:skewX(-18deg);animation:cs-sheen 5.2s var(--ease) 1.6s infinite;pointer-events:none}
+@keyframes cs-sheen{0%{left:-70%}22%{left:135%}100%{left:135%}}
+.cta-hero:focus-visible{outline:3px solid rgba(194,65,12,.6);outline-offset:3px}
+/* price line: the compulsion phrase draws its own ember underline */
+.u-draw{color:var(--ink950);font-weight:700;padding-bottom:1px;background:linear-gradient(var(--ember),var(--ember)) left bottom/0% 2px no-repeat;animation:cs-draw .9s var(--ease) 1.15s forwards}
+@keyframes cs-draw{to{background-size:100% 2px}}
+/* 3. clock band as instrument: sweep sheen, twin draining gauges */
+.cs-clockbar{position:relative;overflow:hidden}
+.cs-sweep{position:absolute;top:0;bottom:0;left:0;width:110px;background:linear-gradient(100deg,transparent,rgba(255,255,255,.055),transparent);transform:translateX(-170px);animation:cs-sweep 7s linear infinite;pointer-events:none}
+@keyframes cs-sweep{to{transform:translateX(940px)}}
+.cs-win{flex-direction:column;align-items:flex-start;gap:5px}
+.cs-win-top{display:flex;gap:8px;align-items:baseline}
+.cs-gauge{display:block;width:118px;height:3px;border-radius:99px;background:rgba(255,255,255,.16);overflow:hidden}
+.cs-gauge-fill{display:block;height:100%;width:100%;border-radius:99px;background:linear-gradient(90deg,#EA580C,#FDBA74);transition:width 1s linear}
+/* 2. case strip cinema: progress beam, paper depth, stroke-drawn checks, shockwave */
+.cs-beam{height:3px;border-radius:99px;background:rgba(10,17,32,.08);margin:0 0 16px;overflow:hidden}
+.cs-beam-fill{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,var(--ember),#EA580C);box-shadow:0 0 8px rgba(234,88,12,.55);transition:width .9s var(--ease)}
+.cs-case.s-denial .cs-beam-fill{width:16%}
+.cs-case.s-ev .cs-beam-fill{width:46%}
+.cs-case.s-packet .cs-beam-fill{width:74%}
+.cs-case.s-stamp .cs-beam-fill{width:100%}
+.cs-packet-wrap{position:relative}
+.cs-sheet{position:absolute;inset:0;border-radius:14px;background:#FBF6ED;border:1px solid var(--hair);opacity:0;transition:transform .6s var(--ease),opacity .6s var(--ease);pointer-events:none}
+.cs-case.s-packet .cs-sheet.a{opacity:1;transform:translate(6px,7px) rotate(.7deg)}
+.cs-case.s-packet .cs-sheet.b{opacity:1;transform:translate(11px,13px) rotate(1.3deg)}
+.cs-packet-wrap .cs-packet{z-index:1;transition:box-shadow .6s var(--ease)}
+.cs-case.s-packet .cs-packet{box-shadow:0 12px 26px -12px rgba(10,17,32,.28)}
+.cs-ev li:after{content:"";position:absolute;left:1px;top:9px;width:20px;height:20px;background:transparent center/14px no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 13 L10 18 L19 7' fill='none' stroke='%23C2410C' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");clip-path:inset(0 100% 0 0);transition:clip-path .45s var(--ease)}
+.cs-case.s-ev .cs-ev li:before{background:none}
+.cs-case.s-ev .cs-ev li:after{clip-path:inset(0 0 0 0)}
+.cs-case.s-ev .cs-ev li:nth-child(2):after{transition-delay:.16s}
+.cs-case.s-ev .cs-ev li:nth-child(3):after{transition-delay:.32s}
+.cs-ring{position:absolute;bottom:12px;right:12px;width:150px;height:36px;border:2px solid rgba(194,65,12,.55);border-radius:8px;opacity:0;pointer-events:none}
+.cs-case.s-stamp .cs-ring{animation:cs-ring .7s ease-out .06s}
+@keyframes cs-ring{0%{opacity:.6;transform:rotate(-4deg) scale(.55)}100%{opacity:0;transform:rotate(-4deg) scale(1.45)}}
+.cs-case.s-stamp .cs-case-in{animation:cs-shake .5s var(--ease)}
+@keyframes cs-shake{0%{transform:translate(0,0)}25%{transform:translate(-1.6px,.6px) rotate(-.12deg)}55%{transform:translate(1.2px,-.4px) rotate(.1deg)}80%{transform:translate(-.5px,.2px)}100%{transform:translate(0,0)}}
+.cs-denial-text.typing:after{content:"";display:inline-block;width:8px;height:15px;margin-left:3px;background:var(--ember);vertical-align:-2px;animation:cs-blink .8s steps(1) infinite}
+@keyframes cs-blink{50%{opacity:0}}
+/* 6. header condenses on scroll */
+header{transition:padding .35s var(--ease),box-shadow .35s var(--ease)}
+header.cs-cond{padding-top:7px;padding-bottom:7px;box-shadow:0 12px 30px -18px rgba(59,36,18,.35)}
+@media (prefers-reduced-motion:reduce){.fx-blob{animation:none}.h1-in{animation:none;transform:none;filter:none}h1.hx{animation:none}.cta-hero{transition:none}.cta-hero:after{display:none}.u-draw{animation:none;background-size:100% 2px}.cs-sweep{display:none}.cs-beam-fill{transition:none}.cs-sheet{transition:none}.cs-packet-wrap .cs-packet{transition:none}.cs-ev li:after{display:none}.cs-case.s-ev .cs-ev li:before{background:#fff center/14px no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 13 L10 18 L19 7' fill='none' stroke='%23C2410C' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}.cs-case.s-stamp .cs-case-in{animation:none}.cs-ring{display:none}header{transition:none}}
+</style>
 </head>
 <body>
+<div class="hero-fx" aria-hidden="true"><span class="fx-a"><span class="fx-blob"></span></span><span class="fx-b"><span class="fx-blob"></span></span><span class="fx-grain"></span></div>
 <header><a class="logo" href="/"><svg aria-hidden="true" viewBox="0 0 24 24" width="26" height="26"><path d="M3 13 L12 4 L21 13" fill="none" stroke="#0A1120" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/><path d="M7.5 16.5 L10.8 20 L17 12.5" fill="none" stroke="#C2410C" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg>claimstead</a><a class="navcta" href="/start/">Free Claim Review</a></header>
 <main class="wrap">
 <p class="kicker hx" style="--d:.02s">For Airbnb and Vrbo hosts</p>
-<h1 class="hx" style="--d:.09s">Denied? The clock is still running.</h1>
+<h1 class="hx" style="--d:.09s"><span class="h1-line"><span class="h1-in" style="--ld:.1s">Denied?</span></span> <span class="h1-line"><span class="h1-in" style="--ld:.22s">The clock is</span></span> <span class="h1-line"><span class="h1-in" style="--ld:.34s">still running.</span></span></h1>
 <p class="standfirst hx" style="--d:.17s">Airbnb denied your damage claim, or a guest's review is punishing you for enforcing your own rules? We build the escalation packet for you, and the review of your case is free.</p>
 <p class="human hx" style="--d:.25s">Most hosts land here the night the denial does: photos still on the phone, guest long gone, clock already ticking. That is the exact week this desk exists for.</p>
 <p class="heroline hx" style="--d:.33s"><a class="cta cta-hero" href="/start/">Start my Free Claim Review</a><span class="micro">Free, start to finish. The verdict comes first.</span></p>
-<p class="hero-prices hx" style="--d:.4s">Review removal <strong>$49</strong> &middot; Packet <strong>$99</strong>, then 30% only if money comes back, capped at $1,500 all-in</p>
+<p class="hero-prices hx" style="--d:.4s">Review removal <strong>$49</strong> &middot; Packet <strong>$99</strong>, then 30% <span class="u-draw">only if money comes back</span>, capped at $1,500 all-in</p>
 <p class="trustline hx" style="--d:.47s">We draft, you submit from your own account, we never ask for your password.</p>
 <div class="cs-clockbar hx" style="--d:.54s">
+<span class="cs-sweep" aria-hidden="true"></span>
 <div class="cs-clock-wins">
-<span class="cs-win"><span class="cs-win-n">Day 14</span><span class="cs-win-t">Support involved, evidence in</span></span>
-<span class="cs-win"><span class="cs-win-n">Day 30</span><span class="cs-win-t">Host Damage Protection form due</span></span>
+<span class="cs-win"><span class="cs-win-top"><span class="cs-win-n">Day 14</span><span class="cs-win-t">Support involved, evidence in</span></span><span class="cs-gauge" aria-hidden="true"><span class="cs-gauge-fill g14"></span></span></span>
+<span class="cs-win"><span class="cs-win-top"><span class="cs-win-n">Day 30</span><span class="cs-win-t">Host Damage Protection form due</span></span><span class="cs-gauge" aria-hidden="true"><span class="cs-gauge-fill g30"></span></span></span>
 <span class="cs-clock-cite">Host Damage Protection Terms &sect;3.3</span>
 </div>
 <div class="cs-clock-live"><span class="cs-clock-dot" aria-hidden="true"></span><span class="cs-clock-read" id="cs-elapsed">00:00</span><span class="cs-clock-cap">gone since you landed on this page. Both windows shrink by the same seconds.</span></div>
 </div>
 <div class="cs-case hx" style="--d:.62s">
 <div class="cs-case-in" role="img" aria-label="A denied claim rebuilt as an escalation packet: the denial, your evidence stacked in, the packet assembled line by line, stamped as an escalation packet.">
+<div class="cs-beam" aria-hidden="true"><span class="cs-beam-fill"></span></div>
 <div aria-hidden="true">
 <div class="cs-case-head"><span class="cs-case-tag">The product, working</span><span class="cs-case-file">one denied claim, rebuilt in front of you</span></div>
 <div class="cs-case-grid">
@@ -348,14 +416,14 @@ main table th{font-size:12.5px;letter-spacing:.09em;text-transform:uppercase;col
 </ul>
 </div>
 <div class="cs-arrow">&rarr;</div>
-<div class="cs-packet"><span class="cs-col-label">The escalation packet</span>
+<div class="cs-packet-wrap"><span class="cs-sheet a" aria-hidden="true"></span><span class="cs-sheet b" aria-hidden="true"></span><div class="cs-packet"><span class="cs-ring" aria-hidden="true"></span><span class="cs-col-label">The escalation packet</span>
 <ul class="cs-lines">
 <li>Denial answered point by point</li>
 <li>Policy article cited</li>
 <li>Evidence in filing order</li>
 <li>Replacement cost argued in full</li>
 </ul>
-<span class="cs-packet-stamp">Escalation packet</span></div>
+<span class="cs-packet-stamp">Escalation packet</span></div></div>
 </div>
 </div>
 </div>
@@ -588,17 +656,44 @@ main table th{font-size:12.5px;letter-spacing:.09em;text-transform:uppercase;col
 <script>
 (function(){
   var reduce=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var fine=window.matchMedia&&window.matchMedia("(pointer: fine)").matches;
   var el=document.getElementById("cs-elapsed");
+  var g14=document.querySelector(".cs-gauge-fill.g14"),g30=document.querySelector(".cs-gauge-fill.g30");
   if(el){
     var t0=Date.now();
     var pad=function(n){return (n<10?"0":"")+n;};
-    var tick=function(){var s=Math.floor((Date.now()-t0)/1000);el.textContent=pad(Math.floor(s/60))+":"+pad(s%60);};
+    var tick=function(){var s=Math.floor((Date.now()-t0)/1000);el.textContent=pad(Math.floor(s/60))+":"+pad(s%60);
+      if(g14){g14.style.width=Math.max(88,100-s*.02)+"%";}
+      if(g30){g30.style.width=Math.max(94,100-s*.01)+"%";}};
     tick();setInterval(tick,1000);
+  }
+  var hdr=document.querySelector("header");
+  if(hdr){var onScroll=function(){hdr.classList.toggle("cs-cond",window.scrollY>24);};onScroll();window.addEventListener("scroll",onScroll,{passive:true});}
+  var fx=document.querySelector(".hero-fx");
+  if(fx&&fine&&!reduce){
+    var tx=0,ty=0,cx=0,cy=0,raf=0;
+    var loop=function(){cx+=(tx-cx)*.06;cy+=(ty-cy)*.06;fx.style.setProperty("--px",cx.toFixed(3));fx.style.setProperty("--py",cy.toFixed(3));if(Math.abs(tx-cx)>.01||Math.abs(ty-cy)>.01){raf=requestAnimationFrame(loop);}else{raf=0;}};
+    window.addEventListener("pointermove",function(e){tx=e.clientX/window.innerWidth-.5;ty=e.clientY/window.innerHeight-.5;if(!raf)raf=requestAnimationFrame(loop);},{passive:true});
+  }
+  var cta=document.querySelector(".cta-hero");
+  if(cta&&fine&&!reduce){
+    cta.addEventListener("pointermove",function(e){var r=cta.getBoundingClientRect();var x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;cta.style.transform="translate("+(x*7).toFixed(1)+"px,"+(y*5-1).toFixed(1)+"px)";});
+    cta.addEventListener("pointerleave",function(){cta.style.transform="";});
   }
   var box=document.querySelector(".cs-case");
   if(!box)return;
   var stages=["s-denial","s-ev","s-packet","s-stamp"];
-  function all(){stages.forEach(function(c){box.classList.add(c);});}
+  var dtext=box.querySelector(".cs-denial-text");
+  var full=dtext?dtext.textContent:"";
+  var typeTimer=0;
+  function typeDenial(){
+    if(!dtext||reduce)return;
+    clearInterval(typeTimer);dtext.textContent="";dtext.classList.add("typing");
+    var i=0;
+    typeTimer=setInterval(function(){i++;dtext.textContent=full.slice(0,i);if(i>=full.length){clearInterval(typeTimer);dtext.classList.remove("typing");}},26);
+  }
+  function fullDenial(){if(dtext){clearInterval(typeTimer);dtext.textContent=full;dtext.classList.remove("typing");}}
+  function all(){stages.forEach(function(c){box.classList.add(c);});fullDenial();}
   if(reduce){all();return;}
   box.classList.add("armed");
   var timers=[],running=false,inview=false;
@@ -607,7 +702,7 @@ main table th{font-size:12.5px;letter-spacing:.09em;text-transform:uppercase;col
   function clearStages(){stages.forEach(function(c){box.classList.remove(c);});}
   function cycle(){
     stop();running=true;inview=true;clearStages();box.classList.remove("fading");
-    later(function(){box.classList.add("s-denial");},350);
+    later(function(){box.classList.add("s-denial");typeDenial();},350);
     later(function(){box.classList.add("s-ev");},1300);
     later(function(){box.classList.add("s-packet");},2600);
     later(function(){box.classList.add("s-stamp");},4100);
