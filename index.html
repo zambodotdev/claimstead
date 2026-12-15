@@ -139,6 +139,43 @@ ol.steps li:before{content:counter(step);position:absolute;left:16px;top:12px;wi
 h1,h2,.clockbox .big,.card .price{font-family:"Source Serif 4","Source Serif Fallback",Georgia,serif}
 </style>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"Claimstead","url":"https://claimstead.org/"}</script>
+<style id="anim">
+.cta{position:relative;overflow:hidden}
+.cta:after{content:"";position:absolute;top:-10%;bottom:-10%;left:0;width:42%;background:linear-gradient(105deg,rgba(255,255,255,0) 0%,rgba(255,255,255,.38) 50%,rgba(255,255,255,0) 100%);transform:translateX(-240%) skewX(-18deg);transition:transform .65s var(--ease);pointer-events:none}
+.cta:hover:after{transform:translateX(360%) skewX(-18deg)}
+.card{transition:transform .24s var(--ease),box-shadow .24s var(--ease)}
+@media (hover:hover){.card:hover{transform:translateY(-2px)}}
+.cs-demo{position:relative;background:#fff;border:1px solid var(--hair);border-radius:20px;box-shadow:var(--sh-float);padding:22px;margin:20px 0;min-height:332px;overflow:hidden}
+.cs-demo-head{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.cs-demo-tag{background:var(--ink950);color:#fff;font-size:11.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:5px 11px;border-radius:999px}
+.cs-demo-file{font-size:13.5px;color:var(--ink600);font-weight:600}
+.cs-demo-denial{background:var(--wash);border-radius:14px;padding:14px 16px;min-height:100px}
+.cs-demo-label{display:block;font-size:11.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--ink600);margin-bottom:4px}
+.cs-demo-type{margin:0;font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:16.5px;font-weight:600;color:var(--ink950);padding-right:104px;min-height:26px}
+.cs-caret{display:inline-block;width:2px;height:1em;background:var(--ember);vertical-align:-2px;margin-left:2px;animation:cs-blink 1s steps(1) infinite}
+@keyframes cs-blink{50%{opacity:0}}
+.cs-demo-stamp{position:absolute;top:66px;right:16px;opacity:0;border:2.5px solid var(--ember);color:var(--ember);font-weight:800;font-size:13.5px;letter-spacing:.09em;text-transform:uppercase;padding:7px 11px;border-radius:8px;background:rgba(255,255,255,.92);transform:rotate(5deg) scale(1.6);pointer-events:none}
+.cs-demo-stamp.show{animation:cs-stamp .38s var(--ease) forwards}
+@keyframes cs-stamp{0%{opacity:0;transform:rotate(5deg) scale(1.65)}60%{opacity:1;transform:rotate(-4deg) scale(.93)}100%{opacity:1;transform:rotate(-4deg) scale(1)}}
+.cs-demo-list{list-style:none;margin:14px 0 0;padding:0}
+.cs-demo-list li{position:relative;padding:10px 0 10px 36px;font-size:15.5px;font-weight:550;color:var(--ink700);border-top:1px solid var(--hair);opacity:.35;transition:opacity .3s var(--ease),color .3s var(--ease)}
+.cs-demo-list li:before{content:"";position:absolute;left:1px;top:10px;width:20px;height:20px;border:2px solid var(--ink600);border-radius:6px;box-sizing:border-box}
+.cs-demo-list li.on{opacity:1;color:var(--ink950)}
+.cs-tick{position:absolute;left:4px;top:11px;width:18px;height:18px}
+.cs-tick path{fill:none;stroke:var(--ember);stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:26;stroke-dashoffset:26;transition:stroke-dashoffset .35s var(--ease)}
+.cs-demo-list li.on .cs-tick path{stroke-dashoffset:0}
+.cs-marquee{overflow:hidden;margin:24px 0 6px;padding:13px 0;border-top:1px solid var(--hair);border-bottom:1px solid var(--hair);-webkit-mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent);mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent)}
+.cs-marquee-track{display:flex;width:max-content;animation:cs-scroll 48s linear infinite}
+.cs-marquee:hover .cs-marquee-track{animation-play-state:paused}
+.cs-marquee-track span{white-space:nowrap;font-size:14.5px;font-weight:600;color:var(--ink600);padding-right:14px}
+@keyframes cs-scroll{to{transform:translateX(-50%)}}
+ol.steps li:before{transition:background .45s var(--ease)}
+ol.steps.lit li:before{background:var(--ember)}
+ol.steps.lit li:nth-child(1):before{transition-delay:.05s}
+ol.steps.lit li:nth-child(2):before{transition-delay:.5s}
+ol.steps.lit li:nth-child(3):before{transition-delay:.95s}
+@media (prefers-reduced-motion:reduce){.cta:after{display:none}.cs-marquee-track{animation:none}.cs-caret{animation:none}.cs-demo-stamp.show{animation:none;opacity:1;transform:rotate(-4deg)}.card{transition:none}.cs-meter-fill{transition:none!important}ol.steps li:before{transition:none}}
+</style>
 </head>
 <body>
 <header><a class="logo" href="/"><svg aria-hidden="true" viewBox="0 0 24 24" width="26" height="26"><path d="M3 13 L12 4 L21 13" fill="none" stroke="#0A1120" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/><path d="M7.5 16.5 L10.8 20 L17 12.5" fill="none" stroke="#C2410C" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg>claimstead</a><a class="navcta" href="/start/">Free Claim Review</a></header>
@@ -157,6 +194,7 @@ h1,h2,.clockbox .big,.card .price{font-family:"Source Serif 4","Source Serif Fal
 <input type="date" class="cs-date" style="display:block;width:100%;margin-top:8px;min-height:56px;border-radius:12px;border:none;padding:0 16px;font-size:19px;font-weight:700;color:#0A1120;background:#fff;box-sizing:border-box">
 </label>
 <div class="cs-out" aria-live="polite" style="margin-top:16px;font-size:15.5px;line-height:1.65;color:rgba(255,255,255,.9)">Your deadlines appear the moment you pick a date.</div>
+<div class="cs-meter" style="display:none;margin-top:14px"><div style="font-size:11.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:rgba(255,255,255,.6);margin-bottom:6px">Share of the day-14 window left</div><div style="height:8px;border-radius:999px;background:rgba(255,255,255,.16);overflow:hidden"><div class="cs-meter-fill" style="height:100%;width:0;border-radius:999px;background:#fff;transition:width .8s cubic-bezier(.23,1,.32,1)"></div></div></div>
 <p style="margin:14px 0 0"><a class="cta" href="/start/">Get my free claim review</a></p>
 </div>
 <script>
@@ -164,23 +202,26 @@ h1,h2,.clockbox .big,.card .price{font-family:"Source Serif 4","Source Serif Fal
   var box=document.currentScript.previousElementSibling;
   var plat='airbnb', dateEl=box.querySelector('.cs-date'), out=box.querySelector('.cs-out');
   function fmt(d){return d.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});}
+  var meter=box.querySelector('.cs-meter'), mfill=box.querySelector('.cs-meter-fill');
+  function setMeter(left){ if(!meter||!mfill)return; if(left===null){meter.style.display='none';return;} meter.style.display='block'; var pct=Math.max(0,Math.min(100,left/14*100)); mfill.style.width=pct+'%'; mfill.style.background=left<=3?'#C2410C':'#fff'; }
   function render(){
     box.querySelectorAll('.cs-plat').forEach(function(b){
       var on=b.getAttribute('data-p')===plat;
       b.style.background=on?'#fff':'rgba(255,255,255,.08)';
       b.style.color=on?'#0A1120':'rgba(255,255,255,.88)';
     });
-    if(!dateEl.value){out.textContent='Your deadlines appear the moment you pick a date.';return;}
+    if(!dateEl.value){out.textContent='Your deadlines appear the moment you pick a date.';setMeter(null);return;}
     var co=new Date(dateEl.value+'T00:00:00'); if(isNaN(co.getTime()))return;
     var today=new Date(); today.setHours(0,0,0,0);
     var since=Math.round((today-co)/86400000);
-    if(since<0){out.textContent='That date is in the future. Checkout dates are in the past; pick the day your guest actually checked out.';return;}
+    if(since<0){out.textContent='That date is in the future. Checkout dates are in the past; pick the day your guest actually checked out.';setMeter(null);return;}
     var d14=new Date(co); d14.setDate(d14.getDate()+14);
     var left14=14-since;
     if(plat==='vrbo'){
       out.innerHTML= left14>0
         ? '<strong style="color:#fff">'+left14+' days left</strong> to file the one Vrbo damage claim for this stay, due '+fmt(d14)+'. Vrbo allows one claim per stay, so the first filing is the whole case. Counted from checkout, the latest start; damage earlier in the stay moves the wall sooner.'
         : '<strong style="color:#fff">The 14-day window for this stay has passed</strong> (it closed '+fmt(d14)+'). The free review will tell you honestly what, if anything, is still possible.';
+      setMeter(left14);
       return;
     }
     var d30=new Date(co); d30.setDate(d30.getDate()+30);
@@ -192,12 +233,30 @@ h1,h2,.clockbox .big,.card .price{font-family:"Source Serif 4","Source Serif Fal
     } else {
       out.innerHTML='<strong style="color:#fff">Both walls have passed for this checkout date</strong> (day 14: '+fmt(d14)+', day 30: '+fmt(d30)+'). On these dates this claim has no route left, and the free review will say so plainly rather than sell you anything.';
     }
+    setMeter(left14);
   }
   box.querySelectorAll('.cs-plat').forEach(function(b){b.addEventListener('click',function(){plat=b.getAttribute('data-p');render();});});
   dateEl.addEventListener('change',render);
   render();
 })();
 </script>
+<div class="cs-demo" aria-label="Example: a denied claim rebuilt as an escalation packet">
+<div class="cs-demo-head"><span class="cs-demo-tag">Example</span><span class="cs-demo-file">A sample case, start to packet</span></div>
+<div class="cs-demo-denial"><span class="cs-demo-label">The denial</span><p class="cs-demo-type"><span class="cs-type-text"></span><span class="cs-caret" aria-hidden="true"></span></p></div>
+<div class="cs-demo-stamp" aria-hidden="true">Escalation case</div>
+<ul class="cs-demo-list">
+<li><svg class="cs-tick" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 13 L10 18 L19 7"/></svg>Photos with timestamps</li>
+<li><svg class="cs-tick" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 13 L10 18 L19 7"/></svg>The denial wording quoted back</li>
+<li><svg class="cs-tick" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 13 L10 18 L19 7"/></svg>The policy article cited</li>
+</ul>
+</div>
+<div class="cs-marquee" aria-hidden="true"><div class="cs-marquee-track"><span>Normal wear and tear &middot; The form was not filed in time &middot; The damage cannot be attributed to this guest &middot; The invoice cannot be verified &middot; Theft is not substantiated &middot; The host did not take reasonable care &middot; Paid at depreciated value &middot; </span><span>Normal wear and tear &middot; The form was not filed in time &middot; The damage cannot be attributed to this guest &middot; The invoice cannot be verified &middot; Theft is not substantiated &middot; The host did not take reasonable care &middot; Paid at depreciated value &middot; </span></div></div>
+<h2>How it works</h2>
+<ol class="steps cs-steps">
+<li><strong>Send us the denial.</strong> The free review always comes before any payment.</li>
+<li><strong>We draft the packet.</strong> Your denial answered point by point, your evidence in order.</li>
+<li><strong>You submit it from your account.</strong> We never ask for your password.</li>
+</ol>
 <h2>The fee, worked</h2>
 <p>Two ways to pay for the packet. The flat fee is cheaper once recovery passes about $667. The success route is cheaper below it, and costs $99 if nothing comes back.</p>
 <table style="width:100%;border-collapse:collapse;font-size:15px;margin:14px 0">
@@ -248,7 +307,43 @@ h1,h2,.clockbox .big,.card .price{font-family:"Source Serif 4","Source Serif Fal
 </main>
 
 <script>
-(function(){if(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;var els=document.querySelectorAll(".card,.faq,.clockbox,main>h2");if(!("IntersectionObserver" in window)||!els.length)return;els.forEach(function(e){e.classList.add("rv")});var io=new IntersectionObserver(function(es){es.forEach(function(en){if(en.isIntersecting){en.target.classList.add("in");io.unobserve(en.target)}})},{threshold:.12});els.forEach(function(e){io.observe(e)});})();
+(function(){if(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;var els=document.querySelectorAll(".card,.faq,.clockbox,main>h2,.cs-demo,.cs-marquee,.cs-steps li");if(!("IntersectionObserver" in window)||!els.length)return;els.forEach(function(e){e.classList.add("rv")});var io=new IntersectionObserver(function(es){var n=0;es.forEach(function(en){if(en.isIntersecting){var t=en.target;t.style.transitionDelay=(n*70)+"ms";t.classList.add("in");io.unobserve(t);setTimeout(function(){t.style.transitionDelay="";},1000);n++;}})},{threshold:.12});els.forEach(function(e){io.observe(e)});})();
+</script>
+<script>
+(function(){
+  var reduce=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var steps=document.querySelector(".cs-steps");
+  if(steps){
+    if(reduce||!("IntersectionObserver" in window)){steps.classList.add("lit");}
+    else{var sio=new IntersectionObserver(function(es){es.forEach(function(en){if(en.isIntersecting){steps.classList.add("lit");sio.disconnect();}});},{threshold:.3});sio.observe(steps);}
+  }
+  var card=document.querySelector(".cs-demo");
+  if(!card)return;
+  var txt=card.querySelector(".cs-type-text"),stamp=card.querySelector(".cs-demo-stamp"),items=card.querySelectorAll(".cs-demo-list li");
+  var DENIAL="declined: normal wear and tear";
+  function finalState(){txt.textContent=DENIAL;stamp.classList.add("show");items.forEach(function(li){li.classList.add("on");});}
+  if(reduce){finalState();return;}
+  var timers=[],running=false;
+  function later(fn,ms){timers.push(setTimeout(fn,ms));}
+  function stop(){timers.forEach(function(t){clearTimeout(t);});timers=[];running=false;}
+  function reset(){txt.textContent="";stamp.classList.remove("show");items.forEach(function(li){li.classList.remove("on");});}
+  function cycle(){
+    stop();running=true;reset();
+    var t=400,i;
+    for(i=1;i<=DENIAL.length;i++){(function(n){later(function(){txt.textContent=DENIAL.slice(0,n);},t+n*42);})(i);}
+    t+=DENIAL.length*42+480;
+    later(function(){stamp.classList.add("show");},t);
+    items.forEach(function(li,j){later(function(){li.classList.add("on");},t+430+j*520);});
+    later(cycle,t+430+items.length*520+2500);
+  }
+  if("IntersectionObserver" in window){
+    var dio=new IntersectionObserver(function(es){es.forEach(function(en){
+      if(en.isIntersecting){if(!running)cycle();}
+      else{stop();}
+    });},{threshold:.25});
+    dio.observe(card);
+  }else{cycle();}
+})();
 </script>
 </body>
 </html>
