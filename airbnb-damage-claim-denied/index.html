@@ -52,7 +52,7 @@ main{animation:cs-in .3s cubic-bezier(.22,.8,.3,1)}
 html{scroll-behavior:smooth}
 body{background:var(--canvas);color:var(--ink900);font-family:"Public Sans",system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
 ::selection{background:#FDEEE3}
-header{position:sticky;top:0;z-index:20;background:rgba(250,249,246,.85);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--hair)}
+header{position:sticky;top:0;z-index:20;background:var(--canvas);border-bottom:1px solid var(--hair)}
 header .logo{font-family:"Source Serif 4",Georgia,serif;font-weight:700;letter-spacing:-.01em}
 header a[href="/start/"]{font-weight:700;color:var(--ember)}
 .wrap{max-width:760px}
@@ -143,9 +143,10 @@ th,td{padding:10px 14px;text-align:left;vertical-align:top;border-bottom:1px sol
 thead th{background:#F1F3F7;color:#0A1120;font-weight:700}
 tbody tr:last-child td{border-bottom:none}
 tbody td:first-child{font-weight:600;color:#0A1120}
+@media (max-width:640px){table.stack3 thead{display:none}table.stack3 tr{display:block;border-bottom:1px solid var(--hair);padding:6px 0}table.stack3 td{display:block;border-bottom:none;padding:4px 14px}table.stack3 tbody tr:last-child{border-bottom:none}}
 </style>
 <style id="cs-motion">
-.hw{display:inline-block;opacity:0;transform:translateY(.38em);animation:cs-hw .65s var(--ease) forwards;animation-delay:calc(var(--i,0)*55ms)}
+.hw{display:inline-block;opacity:.55;transform:translateY(.18em);animation:cs-hw .45s var(--ease) forwards;animation-delay:calc(var(--i,0)*28ms)}
 @keyframes cs-hw{to{opacity:1;transform:none}}
 .dnote{position:relative}
 .dnote.rv{border-left-color:transparent}
@@ -162,6 +163,11 @@ main p a[href^="/"]:not(.cta):hover{background-size:100% 100%}
 main p a[href^="/"]:not(.cta):active{color:var(--ember7)}
 @media (hover:none){.cta:after{display:none}}
 @media (prefers-reduced-motion:reduce){.hw{opacity:1;transform:none;animation:none}.dnote:before{display:none}.dnote.rv{border-left-color:var(--ember)}.toolbox:before{animation:none}.cta:after{display:none}main p a[href^="/"]:not(.cta){transition:none}}
+</style>
+<style id="cs-fix3a">
+.toolbox label{min-width:0}
+.toolbox input[type="date"]{min-width:0;max-width:100%}
+@supports (-webkit-touch-callout:none){.toolbox input[type="date"]{-webkit-appearance:none;appearance:none}}
 </style>
 </head>
 <body>
@@ -184,7 +190,7 @@ main p a[href^="/"]:not(.cta):active{color:var(--ember7)}
 <h2>Why was your Airbnb damage claim denied?</h2>
 <p>Most denials come down to a short list: documentation Airbnb cannot verify, items valued at depreciated cost instead of replacement cost, or real damage classified as wear and tear. Airbnb's evidence standard is “Legitimate and Verifiable Evidence” (Host Damage Protection Terms §3.3), and documentation is provided to Support within 14 days of the damage (Help Center article 279).</p>
 <p>A denial letter rarely says which of these sunk your claim. The escalation has to answer all of them at once: dated before-and-after photos, your cleaner's notes from the turnover, third-party repair or replacement quotes, and a line-by-line argument for the full replacement cost. Read your denial's exact words against this table; each phrase points at the document that was missing.</p>
-<table>
+<table class="stack3">
 <thead><tr><th>What the denial says</th><th>What is usually missing</th><th>What answers it</th></tr></thead>
 <tbody>
 <tr><td>“Normal wear and tear”</td><td>Dated proof the damage was sudden, not gradual</td><td>Before-and-after photos from the same angles, dated, plus the cleaner's turnover note from the day it was found.</td></tr>
@@ -272,7 +278,7 @@ main p a[href^="/"]:not(.cta):active{color:var(--ember7)}
 <footer>
 <p>Claimstead, the escalation desk for rental hosts. We draft, you submit from your own account, we never ask for your password.</p>
 <p>Not a law firm, not an insurer, not affiliated with Airbnb, Vrbo or Booking.com. No outcome is guaranteed. Deadlines as stated in the platforms' own guidance; last read 14 December 2026.</p>
-<p><a href="/privacy/">Privacy</a> &middot; <a href="/terms/">Terms</a></p>
+<p><a href="/pricing/">Pricing</a> &middot; <a href="/privacy/">Privacy</a> &middot; <a href="/terms/">Terms</a></p>
 </footer>
 </main>
 
@@ -280,7 +286,7 @@ main p a[href^="/"]:not(.cta):active{color:var(--ember7)}
 (function(){if(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;var els=document.querySelectorAll(".card,.faq,.clockbox,main>h2");if(!("IntersectionObserver" in window)||!els.length)return;els.forEach(function(e){e.classList.add("rv")});var io=new IntersectionObserver(function(es){es.forEach(function(en){if(en.isIntersecting){en.target.classList.add("in");io.unobserve(en.target)}})},{threshold:.12});els.forEach(function(e){io.observe(e)});})();
 </script>
 <script>
-(function(){if(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;var h=document.querySelector("h1");if(h&&!h.querySelector("*")){var words=h.textContent.split(/\s+/).filter(Boolean);h.textContent="";words.forEach(function(w,i){var sp=document.createElement("span");sp.className="hw";sp.style.setProperty("--i",i);sp.textContent=w;h.appendChild(sp);if(i<words.length-1)h.appendChild(document.createTextNode(" "));});}if(!("IntersectionObserver" in window))return;var els=document.querySelectorAll("table,.toolbox,.dnote,ol.steps li");if(!els.length)return;els.forEach(function(e){e.classList.add("rv")});var io=new IntersectionObserver(function(es){var n=0;es.forEach(function(en){if(en.isIntersecting){var t=en.target;t.style.transitionDelay=Math.min(n*80,400)+"ms";n++;t.classList.add("in");io.unobserve(t);setTimeout(function(){t.style.transitionDelay=""},1200);}})},{threshold:.12});els.forEach(function(e){io.observe(e)});})();
+(function(){if(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;var h=document.querySelector("h1");if(h&&!h.querySelector("*")){var words=h.textContent.split(/\s+/).filter(Boolean);h.textContent="";words.forEach(function(w,i){var sp=document.createElement("span");sp.className="hw";sp.style.setProperty("--i",i);sp.textContent=w;h.appendChild(sp);if(i<words.length-1)h.appendChild(document.createTextNode(" "));});}if(!("IntersectionObserver" in window))return;var els=document.querySelectorAll("table,.dnote,ol.steps li");if(!els.length)return;els.forEach(function(e){e.classList.add("rv")});var io=new IntersectionObserver(function(es){var n=0;es.forEach(function(en){if(en.isIntersecting){var t=en.target;t.style.transitionDelay=Math.min(n*80,400)+"ms";n++;t.classList.add("in");io.unobserve(t);setTimeout(function(){t.style.transitionDelay=""},1200);}})},{threshold:.12});els.forEach(function(e){io.observe(e)});})();
 </script>
 </body>
 </html>
