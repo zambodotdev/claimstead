@@ -7,6 +7,7 @@ We draft, you submit from your own account, we never ask for your password.
 - Refer, https://claimstead.org/refer/, refer a host and earn 20% of their first payment
 - Guide, https://claimstead.org/airbnb-damage-claim-denied/, airbnb damage claim denied
 - Tool, https://claimstead.org/airbnb-denial-decoder/, airbnb denial decoder: paste the denial wording, get the plain-English meaning, the clock, and the route
+- Data, https://claimstead.org/airbnb-claim-denial-data/, airbnb claim denial data: 1,018 host questions counted and sorted by topic, intent, and stage, the full cluster map, and the Avada 2024 outcome figures with their attribution
 - Guide, https://claimstead.org/airbnb-paid-depreciated-value/, airbnb paid depreciated value
 - Guide, https://claimstead.org/aircover-denied-what-to-do/, aircover denied what to do
 - Guide, https://claimstead.org/airbnb-retaliatory-review-removal/, airbnb retaliatory review removal
@@ -30,6 +31,8 @@ We draft, you submit from your own account, we never ask for your password.
 - Guide, https://claimstead.org/airbnb-claim-went-quiet/, airbnb claim went quiet: what each case state means and the clocks that run while you wait
 - Guide, https://claimstead.org/airbnb-support-closed-my-case/, airbnb support closed my case: the four failure shapes and the routes that still exist
 - Guide, https://claimstead.org/airbnb-damage-claims-across-a-portfolio/, airbnb damage claims across a portfolio: who files, who signs, who gets paid under full-access co-hosting
+- Tool, https://claimstead.org/airbnb-evidence-strength-check/, airbnb evidence strength check: answer the ten evidence questions, get your missing items named and how to gather each before the 14-day clock runs out
+- Tool, https://claimstead.org/airbnb-depreciated-value-estimator/, airbnb depreciated value estimator: planning math on standard useful-life ranges, your item's value range against its documented replacement cost and the gap
 - Guides index, https://claimstead.org/guides/, how-to guides for Airbnb and Vrbo hosts
 - Guide, https://claimstead.org/guides/airbnb-damage-claim-denied-what-to-do/, airbnb damage claim denied what to do
 - Guide, https://claimstead.org/guides/airbnb-aircover-claim-14-day-deadline/, airbnb aircover claim 14 day deadline
