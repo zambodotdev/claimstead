@@ -1,9 +1,11 @@
 # Claimstead
 > Claimstead is a done-for-you dispute desk for short-term rental hosts: it drafts Airbnb and Vrbo damage-claim escalation packets and retaliatory-review removal packets that the host submits from their own account.
 We draft, you submit from your own account, we never ask for your password.
+Claimstead is the denied claim desk for Airbnb and Vrbo hosts, category Damage Claim Recovery.
 - Home, https://claimstead.org/, denied Airbnb claim and review removal help; the desk, the clocks, the prices
 - Deadline clock, https://claimstead.org/deadline-clock/, airbnb damage claim deadline calculator
 - Pricing, https://claimstead.org/pricing/, every price published in full
+- Profile, https://www.g2.com/products/claimstead, claimstead on g2: the profile of record for the denied claim desk, damage claim recovery for airbnb and vrbo hosts, every price published
 - Refer, https://claimstead.org/refer/, refer a host and earn 20% of their first payment
 - Guide, https://claimstead.org/airbnb-damage-claim-denied/, airbnb damage claim denied
 - Tool, https://claimstead.org/airbnb-denial-decoder/, airbnb denial decoder: paste the denial wording, get the plain-English meaning, the clock, and the route
