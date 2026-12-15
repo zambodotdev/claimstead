@@ -51,7 +51,7 @@ main{animation:cs-in .3s cubic-bezier(.22,.8,.3,1)}
 html{scroll-behavior:smooth}
 body{background:var(--canvas);color:var(--ink900);font-family:"Public Sans",system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
 ::selection{background:#FDEEE3}
-header{position:sticky;top:0;z-index:20;background:rgba(250,249,246,.85);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--hair)}
+header{position:sticky;top:0;z-index:20;background:var(--canvas);border-bottom:1px solid var(--hair)}
 header .logo{font-family:"Source Serif 4",Georgia,serif;font-weight:700;letter-spacing:-.01em}
 header a[href="/start/"]{font-weight:700;color:var(--ember)}
 .wrap{max-width:760px}
@@ -147,16 +147,16 @@ h1,h2,.clockbox .big,.card .price{font-family:"Source Serif 4","Source Serif Fal
 .cs-demo-head{display:flex;align-items:center;gap:10px;margin-bottom:14px}
 .cs-demo-tag{background:var(--ink950);color:#fff;font-size:11.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:5px 11px;border-radius:999px}
 .cs-demo-file{font-size:13.5px;color:var(--ink600);font-weight:600}
-.cs-demo-denial{background:var(--wash);border-radius:14px;padding:14px 16px;min-height:100px}
+.cs-demo-denial{position:relative;background:var(--wash);border-radius:14px;padding:14px 16px;min-height:100px;margin-bottom:10px}
 .cs-demo-label{display:block;font-size:11.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--ink600);margin-bottom:4px}
-.cs-demo-type{margin:0;font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:16.5px;font-weight:600;color:var(--ink950);padding-right:104px;min-height:26px}
+.cs-demo-type{margin:0;font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:16.5px;font-weight:600;color:var(--ink950);min-height:26px}
 .cs-caret{display:inline-block;width:2px;height:1em;background:var(--ember);vertical-align:-2px;margin-left:2px;animation:cs-blink 1s steps(1) infinite}
 @keyframes cs-blink{50%{opacity:0}}
-.cs-demo-stamp{position:absolute;top:66px;right:16px;opacity:0;border:2.5px solid var(--ember);color:var(--ember);font-weight:800;font-size:13.5px;letter-spacing:.09em;text-transform:uppercase;padding:7px 11px;border-radius:8px;background:rgba(255,255,255,.92);transform:rotate(5deg) scale(1.6);pointer-events:none}
+.cs-demo-stamp{position:absolute;bottom:-15px;right:12px;opacity:0;border:2.5px solid var(--ember);color:var(--ember);font-weight:800;font-size:13.5px;letter-spacing:.09em;text-transform:uppercase;padding:7px 11px;border-radius:8px;background:rgba(255,255,255,.92);transform:rotate(5deg) scale(1.6);pointer-events:none}
 .cs-demo-stamp.show{animation:cs-stamp .38s var(--ease) forwards}
 @keyframes cs-stamp{0%{opacity:0;transform:rotate(5deg) scale(1.65)}60%{opacity:1;transform:rotate(-4deg) scale(.93)}100%{opacity:1;transform:rotate(-4deg) scale(1)}}
 .cs-demo-list{list-style:none;margin:14px 0 0;padding:0}
-.cs-demo-list li{position:relative;padding:10px 0 10px 36px;font-size:15.5px;font-weight:550;color:var(--ink700);border-top:1px solid var(--hair);opacity:.35;transition:opacity .3s var(--ease),color .3s var(--ease)}
+.cs-demo-list li{position:relative;padding:10px 0 10px 36px;font-size:15.5px;font-weight:550;color:var(--ink700);border-top:1px solid var(--hair);opacity:.82;transition:opacity .3s var(--ease),color .3s var(--ease)}
 .cs-demo-list li:before{content:"";position:absolute;left:1px;top:10px;width:20px;height:20px;border:2px solid var(--ink600);border-radius:6px;box-sizing:border-box}
 .cs-demo-list li.on{opacity:1;color:var(--ink950)}
 .cs-tick{position:absolute;left:4px;top:11px;width:18px;height:18px}
@@ -174,13 +174,20 @@ ol.steps.lit li:nth-child(2):before{transition-delay:.5s}
 ol.steps.lit li:nth-child(3):before{transition-delay:.95s}
 @media (prefers-reduced-motion:reduce){.cta:after{display:none}.cs-marquee-track{animation:none}.cs-caret{animation:none}.cs-demo-stamp.show{animation:none;opacity:1;transform:rotate(-4deg)}.card{transition:none}.cs-meter-fill{transition:none!important}ol.steps li:before{transition:none}}
 </style>
+<style id="cs-fix3a">
+.toolbox label{min-width:0}
+.toolbox input[type="date"]{min-width:0;max-width:100%}
+@supports (-webkit-touch-callout:none){.toolbox input[type="date"]{-webkit-appearance:none;appearance:none}}
+@media (max-width:640px){.cs-marquee{-webkit-mask-image:none;mask-image:none}}
+@media (max-width:560px){.cs-demo-type{font-size:14.5px}}
+</style>
 </head>
 <body>
 <header><a class="logo" href="/"><svg aria-hidden="true" viewBox="0 0 24 24" width="26" height="26"><path d="M3 13 L12 4 L21 13" fill="none" stroke="#0A1120" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/><path d="M7.5 16.5 L10.8 20 L17 12.5" fill="none" stroke="#C2410C" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg>claimstead</a><a class="navcta" href="/start/">Free Claim Review</a></header>
 <main class="wrap">
 <h1>Denied? The clock is still running.</h1>
 <p class="standfirst">We draft, you submit from your own account, we never ask for your password.</p>
-<p>You have 14 days from checkout. The free review gives you a verdict before you pay anything.</p>
+<p>The day-14 clock runs from the damage, and checkout is the latest it can start. The free review gives you a verdict before you pay anything.</p>
 <div class="toolbox" style="background:linear-gradient(150deg,#131E33 0%,#0A1120 70%);border-radius:24px;padding:clamp(22px,4vw,32px);margin:20px 0;color:#fff;box-shadow:0 2px 4px rgba(10,17,32,.05),0 24px 48px -16px rgba(10,17,32,.22)">
 <p style="margin:0;font-family:Georgia,serif;font-size:clamp(26px,4vw,34px);font-weight:600;line-height:1.1">How many days do you have left?</p>
 <p style="margin:8px 0 0;font-size:15px;line-height:1.6;color:rgba(255,255,255,.82)">Pick the platform and the checkout date. Your walls appear here, free, no account, no email.</p>
@@ -240,8 +247,7 @@ ol.steps.lit li:nth-child(3):before{transition-delay:.95s}
 </script>
 <div class="cs-demo" aria-label="Example: a denied claim rebuilt as an escalation packet">
 <div class="cs-demo-head"><span class="cs-demo-tag">Example</span><span class="cs-demo-file">A sample case, start to packet</span></div>
-<div class="cs-demo-denial"><span class="cs-demo-label">The denial</span><p class="cs-demo-type"><span class="cs-type-text"></span><span class="cs-caret" aria-hidden="true"></span></p></div>
-<div class="cs-demo-stamp" aria-hidden="true">Escalation case</div>
+<div class="cs-demo-denial"><span class="cs-demo-label">The denial</span><p class="cs-demo-type"><span class="cs-type-text"></span><span class="cs-caret" aria-hidden="true"></span></p><div class="cs-demo-stamp" aria-hidden="true">Escalation case</div></div>
 <ul class="cs-demo-list">
 <li><svg class="cs-tick" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 13 L10 18 L19 7"/></svg>Photos with timestamps</li>
 <li><svg class="cs-tick" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 13 L10 18 L19 7"/></svg>The denial wording quoted back</li>
@@ -268,7 +274,7 @@ ol.steps.lit li:nth-child(3):before{transition-delay:.95s}
 <p>$99 now. If money comes back, you owe 30% of what comes back, and the $99 you already paid counts toward the $1,500 all-in cap, so you never pay more than $1,500 total. Nothing back, nothing more owed.</p>
 <h2>The free evidence checklist, by email</h2>
 <p>The eight items Airbnb's evidence standard actually reads, in filing order, with the originals rule explained. One email, the checklist. No list, no pitch sequence.</p>
-<form action="https://formsubmit.co/rambozambo@muse.ai" method="POST" style="display:flex;flex-wrap:wrap;gap:8px;margin:14px 0">
+<form id="cs-checklist-form" action="https://formsubmit.co/rambozambo@muse.ai" method="POST" style="display:flex;flex-wrap:wrap;gap:8px;margin:14px 0">
 <input type="hidden" name="_subject" value="Free evidence checklist request (claimstead.org)">
 <input type="hidden" name="_template" value="table">
 <input type="hidden" name="_next" value="https://claimstead.org/">
@@ -276,6 +282,7 @@ ol.steps.lit li:nth-child(3):before{transition-delay:.95s}
 <input type="email" name="email" required placeholder="you@example.com" aria-label="Email for the free evidence checklist" style="flex:1 1 240px;min-height:52px;border-radius:12px;border:1px solid rgba(10,17,32,.16);padding:0 16px;font-size:16px">
 <button type="submit" class="cta" style="border:none;cursor:pointer">Send me the checklist</button>
 </form>
+<p id="cs-checklist-status" role="status" aria-live="polite" style="display:none;margin:10px 0 0;font-size:15px;line-height:1.55"></p>
 <p style="font-size:13px;color:var(--dim)">Delivered through our form provider (FormSubmit); what we collect and why is in <a href="/privacy/">Privacy</a>.</p>
 
 <h2>Pricing</h2>
@@ -341,6 +348,36 @@ ol.steps.lit li:nth-child(3):before{transition-delay:.95s}
     });},{threshold:.25});
     dio.observe(card);
   }else{cycle();}
+})();
+</script>
+<script>
+(function(){
+  var form=document.getElementById("cs-checklist-form");
+  if(!form)return;
+  var status=document.getElementById("cs-checklist-status");
+  var btn=form.querySelector('button[type="submit"]');
+  form.addEventListener("submit",function(ev){
+    ev.preventDefault();
+    var emailEl=form.querySelector('input[name="email"]');
+    var email=emailEl?emailEl.value.trim():"";
+    if(!email)return;
+    if(btn){btn.disabled=true;btn.textContent="Sending...";}
+    status.style.display="block";status.textContent="Sending...";
+    fetch("https://formsubmit.co/ajax/rambozambo@muse.ai",{
+      method:"POST",
+      headers:{"Content-Type":"application/json","Accept":"application/json"},
+      body:JSON.stringify({_subject:"Free evidence checklist request (claimstead.org)",_template:"table",email:email})
+    }).then(function(r){
+      if(!r.ok)throw new Error("send failed");
+      form.style.display="none";
+      status.style.display="block";
+      status.innerHTML="<strong>Check your email, the checklist is on its way.</strong>";
+    }).catch(function(){
+      if(btn){btn.disabled=false;btn.textContent="Send me the checklist";}
+      status.style.display="block";
+      status.innerHTML="That did not go through. Email us at <a href=\"mailto:rambozambo@muse.ai?subject="+encodeURIComponent("Free evidence checklist request")+"&body="+encodeURIComponent("Please send the free evidence checklist to: "+email)+"\">rambozambo@muse.ai</a> and we will send it straight over.";
+    });
+  });
 })();
 </script>
 </body>
