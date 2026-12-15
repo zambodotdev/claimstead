@@ -621,7 +621,7 @@
     ];
     var OFFERS = [
       {
-        id: "review-removal", name: "Retaliatory Review Removal", price: "$49", cadence: "to start \u00b7 +$100 only if the review is removed, $149 total",
+        id: "review-removal", name: "Retaliatory Review Removal", price: "$49", cadence: "to start \u00b7 +$100 only if the review is removed",
         blurb: "For a review left because you charged the guest or enforced your rules. Generic requests get rejected, ours maps the review line by line against Airbnb\u2019s own policy. You pay the success part only if it comes off.",
         points: [
           "The review checked line by line against Airbnb\u2019s policy, with your message record attached",
@@ -2515,6 +2515,7 @@
       var cases = loadCases();
       cases.push(c);
       saveCases(cases);
+      fireFunnelEvent(c, "intake_completed");
       clearDraft();
       refreshCaseCount();
       renderVerdictView(id);
@@ -2537,7 +2538,7 @@
         return { offerName: name, amount: 449, priceLabel: "$449 one-off: $299 packet + $150 rush (48 hours)" };
       }
       if (c.offer === "review-removal") {
-        return { offerName: name, amount: 49, priceLabel: "$49 to start \u00b7 +$100 only if the review is removed, $149 total" };
+        return { offerName: name, amount: 49, priceLabel: "$49 to start \u00b7 +$100 only if the review is removed" };
       }
       if (c.offer === "pro") {
         return { offerName: name, amount: 97, kind: "subscription", planId: SUBSCRIPTION_PLANS.pro, priceLabel: "$97/month \u00b7 auto-renews monthly until you cancel" };
@@ -2669,6 +2670,47 @@
         outcome_amount: c.outcomeAmount == null ? "" : String(c.outcomeAmount),
         outcome_review: c.outcomeReview || ""
       };
+    }
+    // Anonymous funnel analytics. Three milestones on the road from
+    // intake to a paid case POST a counter record to the same desk
+    // endpoint: intake completed, verdict shown, payment panel viewed.
+    // The record carries no email, no case facts, no amounts, and no
+    // free text: only the milestone name, the platform and claim type
+    // labels, the verdict tone where one exists, the whole days since
+    // checkout, and a random per-case event key. Each milestone fires
+    // at most once per case: the key is written onto the stored case
+    // before the POST goes out, so re-renders and reloads find it
+    // there and never fire again. Like every desk record it is
+    // fire-and-forget; a failed or throwing send changes nothing on
+    // screen and nothing in the flow.
+    function funnelEventPayload(c, name, tone, key) {
+      var clocks = clocksFor(c.checkoutDate);
+      var payload = {
+        _subject: "Claimstead funnel event: " + name,
+        _template: "table",
+        record_type: "funnel_event",
+        event: name,
+        event_key: key,
+        platform: platformLabel(c.platform),
+        claim_type: claimTypeLabel(c.claimType),
+        day_bucket: clocks ? clocks.daysSince : ""
+      };
+      if (tone) payload.verdict_tone = tone;
+      return payload;
+    }
+    function fireFunnelEvent(c, name, tone) {
+      try {
+        if (!c || c.id == null) return;
+        var fired = (c.funnelEvents && typeof c.funnelEvents === "object") ? c.funnelEvents : {};
+        if (fired[name]) return;
+        var key = "fe-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 10);
+        var next = {};
+        Object.keys(fired).forEach(function (k) { next[k] = fired[k]; });
+        next[name] = key;
+        c.funnelEvents = next;
+        try { updateCase(c.id, { funnelEvents: next }); } catch (e) {}
+        postDeskRecord(funnelEventPayload(c, name, tone, key));
+      } catch (e) {}
     }
     function mailtoFallback(c, orderId) {
       var p = casePayload(c, orderId);
@@ -2886,6 +2928,14 @@
       }
 
       function renderMethods() {
+        // Real payment methods are on screen from here on (the
+        // subscription body included, by the delegation below). The
+        // no-checkout fallback, the already-recorded notice, the
+        // covered notice, and the email gate never reach this
+        // function, so the panel-viewed milestone fires only when a
+        // payable panel truly renders, and the stored key keeps it
+        // to once per case however often this re-renders.
+        fireFunnelEvent(c, "payment_panel_viewed", verdictForCase(c).tone);
         if (isSub) { renderSubscriptionBody(); return; }
         clearEl(bodyBox);
         bodyBox.classList.remove("anim-fade"); void bodyBox.offsetWidth; bodyBox.classList.add("anim-fade");
@@ -3312,6 +3362,7 @@
       }
       // verdict panel
       root.appendChild(makeVerdictPanel(v));
+      fireFunnelEvent(c, "verdict_shown", v.tone);
       if (winnable && c.offer === "packet" && c.feeRoute === "success-fee" && c.amountAtStake > 0) {
         var keepBox = h("div", { style: "margin-top:12px;border-radius:12px;padding:12px 16px;background:var(--surface-wash)" });
         keepBox.appendChild(h("p", { class: "tnum", style: "margin:0;font-size:14px;font-weight:700;line-height:1.65;color:var(--ink-950)", text: successFeeKeepLine(c.amountAtStake, c.rush) }));
@@ -3705,7 +3756,7 @@
           line = "The accounting: you paid $" + fmtAmount(paidTotal) + " upfront. The platform paid $" + fmtAmount(recovered) + ". The success fee on it is $" + fmtAmount(Math.max(0, fee)) + ", invoiced only after the itemized accounting and your confirm-or-correct window. Your all-in total stays under the $1,500 cap.";
         } else if (c.offer === "review-removal") {
           line = recovered > 0
-            ? "The accounting: you paid $49 to start. Removal is verified on your public listing, so the $100 success part is invoiced, only after the removal was verified on your public listing and shown to you. $149 total, and if the review is reinstated within 30 days the $100 comes back."
+            ? "The accounting: you paid $49 to start. Removal is verified on your public listing, so the $100 success part is invoiced, only after the removal was verified on your public listing and shown to you. If the review is reinstated within 30 days the $100 comes back."
             : "The accounting: you paid $49 to start. The review stayed up, so the $100 success part is never invoiced. Your total is $49.";
         } else {
           line = "The accounting: you paid $" + fmtAmount(paidTotal) + " on this case. Nothing further is owed on it.";
