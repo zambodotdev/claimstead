@@ -52,7 +52,7 @@ main{animation:cs-in .3s cubic-bezier(.22,.8,.3,1)}
 html{scroll-behavior:smooth}
 body{background:var(--canvas);color:var(--ink900);font-family:"Public Sans",system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
 ::selection{background:#FDEEE3}
-header{position:sticky;top:0;z-index:20;background:rgba(250,249,246,.85);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--hair)}
+header{position:sticky;top:0;z-index:20;background:var(--canvas);border-bottom:1px solid var(--hair)}
 header .logo{font-family:"Source Serif 4",Georgia,serif;font-weight:700;letter-spacing:-.01em}
 header a[href="/start/"]{font-weight:700;color:var(--ember)}
 .wrap{max-width:760px}
@@ -145,7 +145,7 @@ tbody tr:last-child td{border-bottom:none}
 tbody td:first-child{font-weight:600;color:#0A1120}
 </style>
 <style id="cs-motion">
-.hw{display:inline-block;opacity:0;transform:translateY(.38em);animation:cs-hw .65s var(--ease) forwards;animation-delay:calc(var(--i,0)*55ms)}
+.hw{display:inline-block;opacity:.55;transform:translateY(.18em);animation:cs-hw .45s var(--ease) forwards;animation-delay:calc(var(--i,0)*28ms)}
 @keyframes cs-hw{to{opacity:1;transform:none}}
 .dnote{position:relative}
 .dnote.rv{border-left-color:transparent}
@@ -162,6 +162,11 @@ main p a[href^="/"]:not(.cta):hover{background-size:100% 100%}
 main p a[href^="/"]:not(.cta):active{color:var(--ember7)}
 @media (hover:none){.cta:after{display:none}}
 @media (prefers-reduced-motion:reduce){.hw{opacity:1;transform:none;animation:none}.dnote:before{display:none}.dnote.rv{border-left-color:var(--ember)}.toolbox:before{animation:none}.cta:after{display:none}main p a[href^="/"]:not(.cta){transition:none}}
+</style>
+<style id="cs-fix3a">
+.toolbox label{min-width:0}
+.toolbox input[type="date"]{min-width:0;max-width:100%}
+@supports (-webkit-touch-callout:none){.toolbox input[type="date"]{-webkit-appearance:none;appearance:none}}
 </style>
 </head>
 <body>
@@ -185,7 +190,7 @@ main p a[href^="/"]:not(.cta):active{color:var(--ember7)}
 </table>
 <p>The final dated piece is the Host Damage Protection Payment Request Form, filed with your evidence by day 30 (Host Damage Protection Terms §3.3). That is why the desk works backwards from your checkout date before anything else: enter it in the intake and your days left are computed for you, counted from checkout, the latest start they can run from.</p>
 <h2>What if Airbnb denies my AirCover request?</h2>
-<p>A denial is answered on its own ground, and valuation is the ground most claims shrink on. Platforms commonly pay depreciated value rather than replacement cost, and treat genuine damage as wear and tear. A rebuttal that works is specific: purchase records, pre-stay condition photos, and current replacement quotes, item by item, not a single lump-sum demand.</p>
+<p>A denial is answered on its own ground, and valuation is the ground most claims shrink on. Platforms commonly pay depreciated value rather than replacement cost, and treat genuine damage as wear and tear. A rebuttal is read against the standard, and the standard is specific: purchase records, pre-stay condition photos, and current replacement quotes, item by item, not a single lump-sum demand.</p>
 <h2>Is there a formal appeal after that?</h2>
 <p>No. Airbnb publishes no formal appeal body and no separate appeal deadline after a denial. What the terms do set is the day-30 deadline for the Host Damage Protection Payment Request Form (Host Damage Protection Terms §3.3), and that clock runs from the damage timeline, not from the day the denial arrived. Pages that describe a 30-day appeal window counted from the denial are not describing Airbnb's terms; the escalation above, filed while the real clocks run, is the route the terms leave open.</p>
 <h2>Questions on this claim type</h2>
@@ -260,7 +265,7 @@ main p a[href^="/"]:not(.cta):active{color:var(--ember7)}
 <footer>
 <p>Claimstead, the escalation desk for rental hosts. We draft, you submit from your own account, we never ask for your password.</p>
 <p>Not a law firm, not an insurer, not affiliated with Airbnb, Vrbo or Booking.com. No outcome is guaranteed. Deadlines as stated in the platforms' own guidance; last read 14 December 2026.</p>
-<p><a href="/privacy/">Privacy</a> &middot; <a href="/terms/">Terms</a></p>
+<p><a href="/pricing/">Pricing</a> &middot; <a href="/privacy/">Privacy</a> &middot; <a href="/terms/">Terms</a></p>
 </footer>
 </main>
 
@@ -268,7 +273,7 @@ main p a[href^="/"]:not(.cta):active{color:var(--ember7)}
 (function(){if(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;var els=document.querySelectorAll(".card,.faq,.clockbox,main>h2");if(!("IntersectionObserver" in window)||!els.length)return;els.forEach(function(e){e.classList.add("rv")});var io=new IntersectionObserver(function(es){es.forEach(function(en){if(en.isIntersecting){en.target.classList.add("in");io.unobserve(en.target)}})},{threshold:.12});els.forEach(function(e){io.observe(e)});})();
 </script>
 <script>
-(function(){if(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;var h=document.querySelector("h1");if(h&&!h.querySelector("*")){var words=h.textContent.split(/\s+/).filter(Boolean);h.textContent="";words.forEach(function(w,i){var sp=document.createElement("span");sp.className="hw";sp.style.setProperty("--i",i);sp.textContent=w;h.appendChild(sp);if(i<words.length-1)h.appendChild(document.createTextNode(" "));});}if(!("IntersectionObserver" in window))return;var els=document.querySelectorAll("table,.toolbox,.dnote,ol.steps li");if(!els.length)return;els.forEach(function(e){e.classList.add("rv")});var io=new IntersectionObserver(function(es){var n=0;es.forEach(function(en){if(en.isIntersecting){var t=en.target;t.style.transitionDelay=Math.min(n*80,400)+"ms";n++;t.classList.add("in");io.unobserve(t);setTimeout(function(){t.style.transitionDelay=""},1200);}})},{threshold:.12});els.forEach(function(e){io.observe(e)});})();
+(function(){if(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;var h=document.querySelector("h1");if(h&&!h.querySelector("*")){var words=h.textContent.split(/\s+/).filter(Boolean);h.textContent="";words.forEach(function(w,i){var sp=document.createElement("span");sp.className="hw";sp.style.setProperty("--i",i);sp.textContent=w;h.appendChild(sp);if(i<words.length-1)h.appendChild(document.createTextNode(" "));});}if(!("IntersectionObserver" in window))return;var els=document.querySelectorAll("table,.dnote,ol.steps li");if(!els.length)return;els.forEach(function(e){e.classList.add("rv")});var io=new IntersectionObserver(function(es){var n=0;es.forEach(function(en){if(en.isIntersecting){var t=en.target;t.style.transitionDelay=Math.min(n*80,400)+"ms";n++;t.classList.add("in");io.unobserve(t);setTimeout(function(){t.style.transitionDelay=""},1200);}})},{threshold:.12});els.forEach(function(e){io.observe(e)});})();
 </script>
 </body>
 </html>
