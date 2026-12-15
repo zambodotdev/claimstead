@@ -693,10 +693,10 @@
     var SEQ_KEY = "claimstead-funnel-seq";
     var DRAFT_KEY = "claimstead-intake-draft";
     function loadCases() {
-      try { var raw = localStorage.getItem(CASES_KEY); var arr = raw ? JSON.parse(raw) : []; if (!Array.isArray(arr)) return []; reconcilePaidOrders(arr); return arr; }
+      try { var raw = localStorage.getItem(CASES_KEY); var arr = raw ? JSON.parse(raw) : []; if (!Array.isArray(arr)) return []; reconcilePaidOrders(arr); stripStaleDeleteConfirms(arr); return arr; }
       catch (e) { return []; }
     }
-    function saveCases(cases) { localStorage.setItem(CASES_KEY, JSON.stringify(cases)); }
+    function saveCases(cases) { localStorage.setItem(CASES_KEY, JSON.stringify(cases.map(stripStaleDeleteConfirm))); }
     // ---------- standalone paid-orders record (durability) ----------
     // Written on capture success BEFORE the case itself is updated, in
     // its own storage key. On load, any case with a record here is
@@ -786,32 +786,37 @@
       } catch (e) {}
       refreshCaseCount();
     }
-    // Delete-confirm arm state, keyed by case id and held outside the
-    // DOM. renderCases() rebuilds every card from scratch, so an armed
-    // flag kept on the button element or in its closure is destroyed by
-    // any re-render between the two taps (the live clocks re-render the
-    // list as often as once a second) and the second tap lands on a
-    // fresh unarmed button that only re-arms. The arm lives here with
-    // its own expiry timestamp; every render reads it, so a re-render
-    // can neither reset nor replace the armed confirm, the card's own
-    // once-a-second clock tick re-asserts the button label from this
-    // map while the arm is live, and an expired arm simply reads as
-    // unarmed and re-arms cleanly on the next tap. Every access goes
-    // through the key helper, which normalizes the id to a string, so
-    // a numeric id at one access and a string id at another can never
-    // split one case's arm across two different entries.
+    // Delete-confirm state lives in the data model: a transient
+    // confirmDeleteUntil timestamp on the case object itself. The
+    // first tap on a card's delete button writes the timestamp onto
+    // the case through updateCase and re-renders, so the store every
+    // renderer reads carries it; every render path paints the
+    // button's label from the case object, armed while the timestamp
+    // is live and plain after it lapses; and the click handler reads
+    // the timestamp off the freshly loaded case object, so a second
+    // tap inside the window deletes and a tap after it re-arms.
+    // There is no side table, no per-arm timer, and no tick wiring:
+    // nothing outside the case object can disagree with what the
+    // button says, and a re-render can neither reset nor resurrect
+    // the confirm. The timestamp is self-expiring, and once it has
+    // lapsed it is stripped from the record on load and on save, so
+    // it never outlives its window in storage either.
     var DELETE_ARM_MS = 15000;
-    var deleteArmUntil = {};
-    function deleteArmKey(id) { return String(id); }
-    function deleteArmed(id) {
-      var k = deleteArmKey(id);
-      var until = deleteArmUntil[k];
-      if (until == null) return false;
-      if (Date.now() >= until) { delete deleteArmUntil[k]; return false; }
-      return true;
+    function deleteConfirmLive(c) {
+      return !!(c && typeof c.confirmDeleteUntil === "number" && Date.now() < c.confirmDeleteUntil);
     }
-    function armDelete(id) { deleteArmUntil[deleteArmKey(id)] = Date.now() + DELETE_ARM_MS; }
-    function clearDeleteArm(id) { delete deleteArmUntil[deleteArmKey(id)]; }
+    function deleteLabelFor(c) {
+      return deleteConfirmLive(c) ? "Tap again to delete case #" + c.id + " for good" : "Delete this case";
+    }
+    function stripStaleDeleteConfirm(cs) {
+      if (!cs || cs.confirmDeleteUntil == null || deleteConfirmLive(cs)) return cs;
+      var copy = Object.assign({}, cs);
+      delete copy.confirmDeleteUntil;
+      return copy;
+    }
+    function stripStaleDeleteConfirms(cases) {
+      for (var i = 0; i < cases.length; i++) cases[i] = stripStaleDeleteConfirm(cases[i]);
+    }
     function refreshCaseCount() {
       var n = loadCases().length;
       var badge = $("#cases-count");
@@ -1130,7 +1135,7 @@
     /** Isolated per-second countdown: updates only its own text nodes,
      *  recomputes from the deadline (never accumulates drift), pauses
      *  while the tab is hidden. Returns a stop function. */
-    function startCountdown(checkoutDate, offsetDays, nodes, onTick) {
+    function startCountdown(checkoutDate, offsetDays, nodes) {
       var timer = null, interval = null, stopped = false;
       function render() {
         var p = remainingParts(checkoutDate, offsetDays, Date.now());
@@ -1138,7 +1143,6 @@
         if (nodes.h) nodes.h.textContent = pad2(p.h);
         if (nodes.m) nodes.m.textContent = pad2(p.m);
         if (nodes.s) nodes.s.textContent = pad2(p.s);
-        if (onTick) onTick();
       }
       function start() {
         if (stopped) return;
@@ -1156,7 +1160,7 @@
     function registerStop(fn) { liveStops.push(fn); }
     function stopAllLive() { liveStops.forEach(function (f) { try { f(); } catch (e) {} }); liveStops = []; }
 
-    function makeLiveTicker(checkoutDate, dark, onTick) {
+    function makeLiveTicker(checkoutDate, dark) {
       var clocks = clocksFor(checkoutDate);
       var wrap = h("div");
       if (!clocks) return wrap;
@@ -1180,7 +1184,7 @@
         dN, h("span", { style: "font-size:18px;font-weight:600;opacity:.6", text: "d " }), hN, document.createTextNode(":"), mN, document.createTextNode(":"), sN
       ]);
       wrap.appendChild(head); wrap.appendChild(fig);
-      registerStop(startCountdown(checkoutDate, offset, { d: dN, h: hN, m: mN, s: sN }, onTick));
+      registerStop(startCountdown(checkoutDate, offset, { d: dN, h: hN, m: mN, s: sN }));
       return wrap;
     }
 
@@ -1195,9 +1199,9 @@
       ]);
     }
     /** The two-clock readout (Airbnb): live ticker + day-14 / day-30 cells. */
-    function makeClockReadout(clocks, checkoutDate, compact, onTick) {
+    function makeClockReadout(clocks, checkoutDate, compact) {
       var wrap = h("div", { style: compact ? "" : "margin-top:16px" });
-      if (checkoutDate) { var t = makeLiveTicker(checkoutDate, false, onTick); t.style.marginBottom = "12px"; wrap.appendChild(t); }
+      if (checkoutDate) { var t = makeLiveTicker(checkoutDate, false); t.style.marginBottom = "12px"; wrap.appendChild(t); }
       var pct14 = checkoutDate ? Math.max(0, Math.min(100, (clocks.daysSince / 14) * 100)) : 0;
       var pct30 = checkoutDate ? Math.max(0, Math.min(100, (clocks.daysSince / 30) * 100)) : 0;
       var grid = h("div", { style: "display:grid;grid-template-columns:1fr 1fr;gap:12px" }, [
@@ -1267,20 +1271,26 @@
       return panel;
     }
 
-    /** The published guarantee, rendered per case state. The wording
-     *  follows the product the case can actually buy, never the
-     *  request count: an Airbnb review case buys the $49 review
-     *  removal product, so it gets the $49 refund line, the review
-     *  product re-draft line, and the escalation line (escalation
-     *  rounds free, and a second review-removal request free while
-     *  one of the two requests is still unspent), whether its
-     *  requests are spent or not. A review case on any other
-     *  platform buys no removal product, because review removal is
-     *  Airbnb only, so it gets the generic full-refund line, the
-     *  generic re-draft line, and the removal-honesty line, never a
-     *  $49 promise and never Airbnb's two-request mechanics. Every
-     *  other case gets the generic lines, unchanged. */
-    function makeGuaranteeBlock(airbnbReview, nonAirbnbReview) {
+    /** The published guarantee, rendered per case state. The block
+     *  takes the case's platform and claim type and derives which
+     *  wording applies in this one place, so no call site can pass
+     *  a flag that disagrees with the case: the wording follows the
+     *  product the case can actually buy, never the request count.
+     *  An Airbnb review case buys the $49 review removal product,
+     *  so it gets the $49 refund line, the review product re-draft
+     *  line, and the escalation line (escalation rounds free, and a
+     *  second review-removal request free while one of the two
+     *  requests is still unspent), whether its requests are spent
+     *  or not. A review case on any other platform buys no removal
+     *  product, because review removal is Airbnb only, so it gets
+     *  the generic full-refund line, the generic re-draft line, and
+     *  the removal-honesty line, never a $49 promise and never
+     *  Airbnb's two-request mechanics. Every other case (and the
+     *  home page, which passes no case) gets the generic lines,
+     *  unchanged. */
+    function makeGuaranteeBlock(platform, claimType) {
+      var airbnbReview = platform === "airbnb" && claimType === "retaliatory-review";
+      var nonAirbnbReview = platform !== "airbnb" && claimType === "retaliatory-review";
       var box = h("div", { class: "card", style: "padding:20px;border-radius:16px" });
       box.appendChild(h("p", { class: "eyebrow", style: "color:var(--ink-600)", text: "The published guarantee" }));
       var ul = h("ul", { style: "margin:8px 0 0;padding:0;list-style:none;display:grid;gap:6px;font-size:14px;font-weight:600;line-height:1.6;color:var(--ink-900)" });
@@ -1581,7 +1591,7 @@
       });
       // guarantee + offers
       var gh = $("#home-guarantee"); gh.id = "home-prices";
-      gh.appendChild(makeGuaranteeBlock(false, false));
+      gh.appendChild(makeGuaranteeBlock());
       var grid = $("#offers-grid");
       var order = ["packet", "elite", "review-removal", "pro"];
       order.forEach(function (id) { grid.appendChild(makeOfferCard(offerById(id))); });
@@ -2102,7 +2112,7 @@
     }
 
     function buildStep3(panel) {
-      panel.appendChild(makeGuaranteeBlock(S.platform === "airbnb" && S.claimType === "retaliatory-review", S.platform !== "airbnb" && S.claimType === "retaliatory-review"));
+      panel.appendChild(makeGuaranteeBlock(S.platform, S.claimType));
       // offer choice
       var fs = h("fieldset", { style: "border:none;margin:0;padding:0" });
       fs.appendChild(h("legend", { class: "font-display", style: "font-size:20px;font-weight:700;color:var(--ink-950)", text: "How do you want it handled?" }));
@@ -3171,7 +3181,7 @@
       }
       if (winnable && (c.offer === "packet" || c.offer === "review-removal")) root.appendChild(makeSamplePacket(c.offer));
       if (winnable && !isPaid(c)) {
-        root.appendChild(makeGuaranteeBlock(c.platform === "airbnb" && c.claimType === "retaliatory-review", c.platform !== "airbnb" && c.claimType === "retaliatory-review"));
+        root.appendChild(makeGuaranteeBlock(c.platform, c.claimType));
         if (!c.contactEmail) root.appendChild(makeDeliveryEmailStrip(c));
         root.appendChild(makePaymentPanel(c, { onPaid: function () { refreshCaseCount(); } }));
       }
@@ -3411,19 +3421,10 @@
       var winnable = v.tone === "go" || v.tone === "tight";
       var isReview = c.claimType === "retaliatory-review";
       var card = h("article", { class: "card anim-rise", style: "padding:20px" });
-      // The delete confirm at the foot of this card: the card's own
-      // live ticker re-asserts its label from the arm map once a
-      // second (syncDeleteLabel rides the countdown tick built
-      // below), so the per-second tick can never leave an armed
-      // confirm showing the unarmed label, and any rebuild of the
-      // card reads the same map. The holder exists before the clock
-      // is built because the countdown's first tick fires during
-      // construction, while the button is still to come.
-      var delBtnRef = { el: null };
-      function syncDeleteLabel() {
-        var b = delBtnRef.el;
-        if (b && b.isConnected) b.textContent = deleteArmed(c.id) ? "Tap again to delete case #" + c.id + " for good" : "Delete this case";
-      }
+      // The delete confirm at the foot of this card is painted from
+      // the case object itself (deleteLabelFor): the label is
+      // whatever the case's confirmDeleteUntil says at render time,
+      // so this card and any rebuild of it always agree.
       var top = h("div", { style: "display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:12px" });
       var left = h("div");
       left.appendChild(h("p", { class: "font-display", style: "margin:0;font-size:19px;font-weight:700;color:var(--ink-950)", text: "Case #" + c.id + " \u00b7 " + claimTypeLabel(c.claimType) }));
@@ -3453,7 +3454,7 @@
         card.appendChild(h("p", { role: "alert", style: "margin:12px 0 0;font-size:13.5px;font-weight:600;line-height:1.65;color:var(--ember-700)", text: dateProblem }));
       } else if (clocks) {
         var cb = h("div", { style: "margin-top:12px" });
-        cb.appendChild(c.platform === "airbnb" ? makeClockReadout(clocks, c.checkoutDate, false, syncDeleteLabel) : makePlatformClockNote(c.platform, c.claimType, c.checkoutDate, clocks));
+        cb.appendChild(c.platform === "airbnb" ? makeClockReadout(clocks, c.checkoutDate, false) : makePlatformClockNote(c.platform, c.claimType, c.checkoutDate, clocks));
         card.appendChild(cb);
       }
       if (c.evidence && c.evidence.length > 0) {
@@ -3488,30 +3489,28 @@
         card.appendChild(makeVerdictPanel(v));
         if (winnable) {
           if (c.offer === "packet" || c.offer === "review-removal") card.appendChild(makeSamplePacket(c.offer));
-          card.appendChild(makeGuaranteeBlock(isReview && c.platform === "airbnb", isReview && c.platform !== "airbnb"));
+          card.appendChild(makeGuaranteeBlock(c.platform, c.claimType));
           card.appendChild(makePaymentPanel(c, { onPaid: function () { refreshCaseCount(); renderCases(); } }));
         }
       }
-      var del = h("button", { type: "button", class: "btn btn-danger pressable", style: "margin-top:16px", text: deleteArmed(c.id) ? "Tap again to delete case #" + c.id + " for good" : "Delete this case" });
-      delBtnRef.el = del;
+      var del = h("button", { type: "button", class: "btn btn-danger pressable", style: "margin-top:16px", text: deleteLabelFor(c) });
       del.addEventListener("click", function () {
-        if (deleteArmed(c.id)) {
-          clearDeleteArm(c.id);
+        // The handler reads the confirm off the case object, freshly
+        // loaded, never off the element: the element is only a
+        // painting of the case, and any number of rebuilds may have
+        // replaced it since the first tap. A live timestamp deletes;
+        // anything else (re)writes the timestamp onto the case and
+        // re-renders, so the armed label the user sees next is
+        // painted from the same object the next tap will read.
+        var fresh = getCase(c.id) || c;
+        if (deleteConfirmLive(fresh)) {
           deleteCase(c.id);
           delete sessionWording[c.id];
           renderCases();
           refreshCaseCount();
         } else {
-          armDelete(c.id);
-          del.textContent = "Tap again to delete case #" + c.id + " for good";
-          // If no re-render replaces this button first, revert its label
-          // once the arm has expired. A re-rendered button reads the arm
-          // map instead, so this timer only ever touches a live element,
-          // and the click handler re-checks the timestamp either way.
-          var armBtn = del;
-          window.setTimeout(function () {
-            if (armBtn.isConnected && !deleteArmed(c.id)) armBtn.textContent = "Delete this case";
-          }, DELETE_ARM_MS + 50);
+          updateCase(c.id, { confirmDeleteUntil: Date.now() + DELETE_ARM_MS });
+          renderCases();
         }
       });
       card.appendChild(del);
