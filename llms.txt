@@ -6,6 +6,7 @@ We draft, you submit from your own account, we never ask for your password.
 - Pricing, https://claimstead.org/pricing/, every price published in full
 - Refer, https://claimstead.org/refer/, refer a host and earn 20% of their first payment
 - Guide, https://claimstead.org/airbnb-damage-claim-denied/, airbnb damage claim denied
+- Tool, https://claimstead.org/airbnb-denial-decoder/, airbnb denial decoder: paste the denial wording, get the plain-English meaning, the clock, and the route
 - Guide, https://claimstead.org/airbnb-paid-depreciated-value/, airbnb paid depreciated value
 - Guide, https://claimstead.org/aircover-denied-what-to-do/, aircover denied what to do
 - Guide, https://claimstead.org/airbnb-retaliatory-review-removal/, airbnb retaliatory review removal
@@ -17,17 +18,6 @@ We draft, you submit from your own account, we never ask for your password.
 - Guide, https://claimstead.org/vrbo-cancellation-waiver/, vrbo cancellation waiver
 - Guide, https://claimstead.org/airbnb-review-removal-denied/, airbnb review removal denied
 - Guide, https://claimstead.org/booking-com-host-dispute/, booking.com host dispute
-- Guides index, https://claimstead.org/guides/, how-to guides for Airbnb and Vrbo hosts
-- Guide, https://claimstead.org/guides/airbnb-damage-claim-denied-what-to-do/, airbnb damage claim denied what to do
-- Guide, https://claimstead.org/guides/airbnb-aircover-claim-14-day-deadline/, airbnb aircover claim 14 day deadline
-- Guide, https://claimstead.org/guides/vrbo-damage-claim-denied-what-to-do/, vrbo damage claim denied
-- Guide, https://claimstead.org/guides/how-to-remove-retaliatory-airbnb-guest-review/, how to remove retaliatory airbnb guest review
-- Guide, https://claimstead.org/guides/airbnb-resolution-center-request-money-from-guest/, airbnb resolution center request money from guest
-- Guide, https://claimstead.org/guides/airbnb-guest-refuses-to-pay-for-damages/, airbnb guest refuses to pay for damages
-- Guide, https://claimstead.org/guides/airbnb-host-claim-photos-what-to-include/, airbnb host claim evidence photos what to include
-- Guide, https://claimstead.org/guides/airbnb-review-removal-policy-violation/, airbnb review removal policy violation
-- Guide, https://claimstead.org/guides/vrbo-guest-damage-what-to-do/, vrbo guest damage what to do
-- Guide, https://claimstead.org/guides/airbnb-guest-stole-item-theft-claim/, airbnb guest stole item what to do
 ## Prices
 - Claim Packet: $299 flat, or $99 upfront + 30% of what is recovered, total capped at $1,500. Rush +$150 (48 hours).
 - Review Removal: $49 to start + $100 only if the review is removed.
