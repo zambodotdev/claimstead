@@ -7,6 +7,7 @@ We draft, you submit from your own account, we never ask for your password.
 - Refer, https://claimstead.org/refer/, refer a host and earn 20% of their first payment
 - Guide, https://claimstead.org/airbnb-damage-claim-denied/, airbnb damage claim denied
 - Tool, https://claimstead.org/airbnb-denial-decoder/, airbnb denial decoder: paste the denial wording, get the plain-English meaning, the clock, and the route
+- Guide, https://claimstead.org/how-much-does-it-cost-to-appeal-an-airbnb-damage-claim/, how much does it cost to appeal an airbnb damage claim: every route priced, the free appeal, the $299 flat claim packet, review removal at $49 plus $100 only if removed
 - Data, https://claimstead.org/airbnb-claim-denial-data/, airbnb claim denial data: 1,018 host questions counted and sorted by topic, intent, and stage, the full cluster map, and the Avada 2024 outcome figures with their attribution
 - Guide, https://claimstead.org/airbnb-paid-depreciated-value/, airbnb paid depreciated value
 - Guide, https://claimstead.org/aircover-denied-what-to-do/, aircover denied what to do
@@ -17,9 +18,9 @@ We draft, you submit from your own account, we never ask for your password.
 - Guide, https://claimstead.org/aircover-appeal-human-review/, can I appeal an Airbnb damage claim denial
 - Guide, https://claimstead.org/airbnb-damage-claim-evidence-checklist/, airbnb damage claim evidence checklist
 - Guide, https://claimstead.org/vrbo-cancellation-waiver/, vrbo cancellation waiver
-- Guide, https://claimstead.org/airbnb-review-removal-denied/, airbnb review removal denied
+- Guide, https://claimstead.org/airbnb-review-removal-denied/, airbnb rejected both review removal requests: the rebuild against article 2673, senior review, the twice-denied checker, $49 plus $100 only if removed
 - Guide, https://claimstead.org/booking-com-host-dispute/, booking.com host dispute
-- Guide, https://claimstead.org/airbnb-normal-wear-and-tear/, airbnb normal wear and tear: what counts, what counts as damage, the proof that separates them
+- Guide, https://claimstead.org/airbnb-normal-wear-and-tear/, “normal wear and tear”: what the denial wording means, what counts as damage, the dated proof that separates them
 - Tool, https://claimstead.org/vrbo-minimum-standards-calculator/, vrbo minimum standards calculator: your cancellation rate, headroom, and roll off dates
 - Guide, https://claimstead.org/what-does-aircover-cover/, what does aircover cover: the damage type matrix
 - Guide, https://claimstead.org/airbnb-paid-less-than-my-repair-bill/, airbnb paid less than my repair bill: the three gaps in a low payout and the documents that answer each
@@ -33,6 +34,15 @@ We draft, you submit from your own account, we never ask for your password.
 - Guide, https://claimstead.org/airbnb-damage-claims-across-a-portfolio/, airbnb damage claims across a portfolio: who files, who signs, who gets paid under full-access co-hosting
 - Tool, https://claimstead.org/airbnb-evidence-strength-check/, airbnb evidence strength check: answer the ten evidence questions, get your missing items named and how to gather each before the 14-day clock runs out
 - Tool, https://claimstead.org/airbnb-depreciated-value-estimator/, airbnb depreciated value estimator: planning math on standard useful-life ranges, your item's value range against its documented replacement cost and the gap
+- Guide, https://claimstead.org/airbnb-form-not-filed-in-time/, airbnb form not filed in time: the three clocks, which miss spends a step and which spends the claim
+- Guide, https://claimstead.org/airbnb-invoice-cannot-be-verified/, “the invoice cannot be verified”: what the denial wording means, what makes an invoice verifiable, the itemized documents that answer it
+- Guide, https://claimstead.org/airbnb-insufficient-documentation/, “insufficient documentation”: what the denial wording means, the published documentation set, completing it inside the day 30 window
+- Guide, https://claimstead.org/airbnb-reasonable-care-denial/, airbnb failure to exercise reasonable care: the maintenance record that answers a care denial
+- Guide, https://claimstead.org/airbnb-outside-the-scope-of-host-damage-protection/, outside the scope of host damage protection: which scope denials are misreads and which are the program edges
+- Guide, https://claimstead.org/airbnb-pre-existing-damage-denial/, airbnb pre-existing damage denial: the dated before record that closes the timeline
+- Guide, https://claimstead.org/airbnb-unable-to-verify-damage-during-the-stay/, airbnb unable to verify the damage occurred during the stay: the timestamps that place damage inside one stay
+- Guide, https://claimstead.org/airbnb-pet-damage-claim/, airbnb pet damage claim: a named AirCover component, the pet fee trap, and the event proof
+- Guide, https://claimstead.org/airbnb-party-damage-claim/, airbnb party damage claim: the damage and extra cleaning are the claim, the party is not
 - Guides index, https://claimstead.org/guides/, how-to guides for Airbnb and Vrbo hosts
 - Guide, https://claimstead.org/guides/airbnb-damage-claim-denied-what-to-do/, airbnb damage claim denied what to do
 - Guide, https://claimstead.org/guides/airbnb-aircover-claim-14-day-deadline/, airbnb aircover claim 14 day deadline
