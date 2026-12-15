@@ -7,7 +7,7 @@
     <meta name="color-scheme" content="light" />
     <link rel="icon" href="data:," />
     <title>Claimstead, Denied Airbnb Claim &amp; Review Removal Help</title>
-    <meta name="description" content="Denied Airbnb claim or review you can't remove? We draft, you submit from your own account, we never ask for your password. Packet $299, or $99 plus 30%." />
+    <meta name="description" content="Denied Airbnb claim or review you can't remove? We draft, you submit from your own account, we never ask for your password. Packet $99 plus 30%, or $299 flat." />
     <link rel="canonical" href="https://claimstead.org/start/" />
     <meta property="og:title" content="Claimstead, Denied Airbnb Claim & Review Removal Help" />
     <meta property="og:description" content="Denied isn't final. The clock is." />
@@ -18,7 +18,7 @@
     <meta name="twitter:card" content="summary_large_image" />
     <link href="../fonts/fonts.css" rel="stylesheet" />
     <script type="application/ld+json">
-    {"@context":"https://schema.org","@type":"Service","name":"Claimstead","url":"https://claimstead.org/","serviceType":"Short-term rental dispute support","areaServed":"United States","provider":{"@type":"Organization","name":"Claimstead","url":"https://claimstead.org/"},"description":"Claimstead is a done-for-you dispute desk for short-term rental hosts: it drafts Airbnb and Vrbo damage-claim escalation packets and retaliatory-review removal packets that the host submits from their own account. We draft, you submit from your own account, we never ask for your password.","offers":[{"@type":"Offer","name":"Claim Packet, Denied-Claim Escalation","price":"299","priceCurrency":"USD","description":"For a claim Airbnb already denied or underpaid. We rebuild it as a proper escalation, your denial answered point by point, your evidence in order, and you submit it from your own account."},{"@type":"Offer","name":"Retaliatory Review Removal","price":"49","priceCurrency":"USD","description":"For a review left because you charged the guest or enforced your rules. You pay the success part only if it comes off."},{"@type":"Offer","name":"Pro","price":"97","priceCurrency":"USD","description":"Deadline watching and warnings for hosts who file their own claims. One price covers every listing you run."},{"@type":"Offer","name":"Elite, Portfolio, via Co-Host","price":"997","priceCurrency":"USD","description":"Dispute work across a portfolio, delivered through the host's full-access Airbnb co-host invite. Nothing is filed without your approval."}]}
+    {"@context":"https://schema.org","@type":"Service","name":"Claimstead","url":"https://claimstead.org/","serviceType":"Short-term rental dispute support","areaServed":"United States","provider":{"@type":"Organization","name":"Claimstead","url":"https://claimstead.org/"},"description":"Claimstead is a done-for-you dispute desk for short-term rental hosts: it drafts Airbnb and Vrbo damage-claim escalation packets and retaliatory-review removal packets that the host submits from their own account. We draft, you submit from your own account, we never ask for your password.","offers":[{"@type":"Offer","name":"Retaliatory Review Removal","price":"49","priceCurrency":"USD","description":"For a review left because you charged the guest or enforced your rules. You pay the success part only if it comes off."},{"@type":"Offer","name":"Claim Packet, Denied-Claim Escalation","price":"99","priceCurrency":"USD","description":"For a claim Airbnb already denied or underpaid. Start at $99 plus 30% of what is recovered, capped at $1,500 all-in, or pay one flat $299 instead. We rebuild it as a proper escalation, your denial answered point by point, your evidence in order, and you submit it from your own account."},{"@type":"Offer","name":"Pro","price":"97","priceCurrency":"USD","description":"Deadline watching and warnings for hosts who file their own claims. One price covers every listing you run."},{"@type":"Offer","name":"Elite, Portfolio, via Co-Host","price":"997","priceCurrency":"USD","description":"Dispute work across a portfolio, delivered through the host's full-access Airbnb co-host invite. Nothing is filed without your approval."}]}
     </script>
     <style>
       /* Claimstead design system, visual spec tokens. Light theme.
@@ -426,7 +426,7 @@
             <button type="button" class="foot-link" data-nav="home-sample">Sample packet</button>
           </nav>
           <div style="max-width:280px;font-size:14px;color:rgba(255,255,255,.7)">
-            <p class="tnum" style="margin:0;font-weight:600;color:#fff">Claim Packet $299 · Review $49 + $100 if removed<br />Pro $97/mo · Elite $997/mo, auto-renewing monthly until cancelled</p>
+            <p class="tnum" style="margin:0;font-weight:600;color:#fff">Review $49 + $100 if removed · Claim Packet $99 + 30% of recovery<br />Pro $97/mo · Elite $997/mo, auto-renewing monthly until cancelled</p>
             <p style="margin:8px 0 0;line-height:1.6">Claimstead prepares documents and organises your own evidence for platform claims. It is not a law firm, not an insurer, and not affiliated with Airbnb, Vrbo or Booking.com. No outcome is guaranteed. Insurance is out of scope. The desk never asks for your platform password.</p>
           </div>
         </div>
@@ -613,7 +613,17 @@
     ];
     var OFFERS = [
       {
-        id: "packet", name: "Claim Packet, Denied-Claim Escalation", price: "$299", cadence: "one-off, per claim",
+        id: "review-removal", name: "Retaliatory Review Removal", price: "$49", cadence: "to start \u00b7 +$100 only if the review is removed, $149 total",
+        blurb: "For a review left because you charged the guest or enforced your rules. Generic requests get rejected, ours maps the review line by line against Airbnb\u2019s own policy. You pay the success part only if it comes off.",
+        points: [
+          "The review checked line by line against Airbnb\u2019s policy, with your message record attached",
+          "You get 2 removal requests per review, ever, if one is left, that round is free",
+          "Both already spent? The free review tells you honestly if anything remains, before any price",
+          "$100 invoiced only after removal is verified on your listing, and refunded if the review returns within 30 days"
+        ]
+      },
+      {
+        id: "packet", name: "Claim Packet, Denied-Claim Escalation", price: "$99", cadence: "to start \u00b7 +30% only if money comes back, $1,500 all-in cap",
         blurb: "For a claim Airbnb already denied or underpaid. We rebuild it as a proper escalation, your denial answered point by point, your evidence in order, and you submit it from your own account.",
         points: [
           "Written against Airbnb\u2019s exact denial wording",
@@ -622,7 +632,18 @@
           "Built to your day-14 deadline; the day-30 form prepared if they still say no",
           "Rush: in your hands within 48 hours, +$150"
         ],
-        altPrice: "Or pay on results: $99 now. If money comes back, you owe 30% of what comes back, and the $99 you already paid counts toward the $1,500 all-in cap, so you never pay more than $1,500 total. Nothing back, nothing more owed. Under about $667 recovered, this route costs less; above it, the flat $299 does."
+        altPrice: "$99 now. If money comes back, you owe 30% of what comes back, and the $99 you already paid counts toward the $1,500 all-in cap, so you never pay more than $1,500 total. Nothing back, nothing more owed. Prefer one number? The flat route is $299 one-off, per claim. Under about $667 recovered, the success route costs less; above it, the flat $299 does."
+      },
+      {
+        id: "pro", name: "Pro", price: "$97", cadence: "/month, auto-renews monthly until cancelled",
+        blurb: "For hosts who file their own claims. We watch every deadline and your Vrbo numbers, and warn you while there\u2019s still time to act. One price covers every listing you run.",
+        points: [
+          "Warnings 7 days and 3 days before each day-14 deadline, plus a prompt on checkout day",
+          "Vrbo acceptance, cancellation and rating watched against the removal lines",
+          "One missed deadline on a claim over $1,164 costs more than a full year of Pro",
+          "Auto-renews monthly at $97 until you cancel. Cancel anytime from your PayPal account or by emailing the desk; access runs to the end of the paid month"
+        ],
+        fence: "Pro watches and warns. It does not draft."
       },
       {
         id: "elite", name: "Elite, Portfolio, via Co-Host", price: "$997", cadence: "/month, auto-renews monthly until cancelled",
@@ -636,27 +657,6 @@
           "Auto-renews monthly at $997 until you cancel. Cancel anytime from your PayPal account or by emailing the desk; access runs to the end of the paid month"
         ],
         fence: "We file only as your full-access co-host."
-      },
-      {
-        id: "review-removal", name: "Retaliatory Review Removal", price: "$49", cadence: "to start \u00b7 +$100 only if the review is removed, $149 total",
-        blurb: "For a review left because you charged the guest or enforced your rules. Generic requests get rejected, ours maps the review line by line against Airbnb\u2019s own policy. You pay the success part only if it comes off.",
-        points: [
-          "The review checked line by line against Airbnb\u2019s policy, with your message record attached",
-          "You get 2 removal requests per review, ever, if one is left, that round is free",
-          "Both already spent? The free review tells you honestly if anything remains, before any price",
-          "$100 invoiced only after removal is verified on your listing, and refunded if the review returns within 30 days"
-        ]
-      },
-      {
-        id: "pro", name: "Pro", price: "$97", cadence: "/month, auto-renews monthly until cancelled",
-        blurb: "For hosts who file their own claims. We watch every deadline and your Vrbo numbers, and warn you while there\u2019s still time to act. One price covers every listing you run.",
-        points: [
-          "Warnings 7 days and 3 days before each day-14 deadline, plus a prompt on checkout day",
-          "Vrbo acceptance, cancellation and rating watched against the removal lines",
-          "One missed deadline on a claim over $1,164 costs more than a full year of Pro",
-          "Auto-renews monthly at $97 until you cancel. Cancel anytime from your PayPal account or by emailing the desk; access runs to the end of the paid month"
-        ],
-        fence: "Pro watches and warns. It does not draft."
       }
     ];
     function offerById(id) { for (var i = 0; i < OFFERS.length; i++) if (OFFERS[i].id === id) return OFFERS[i]; return null; }
@@ -682,7 +682,7 @@
       { q: "What are the Airbnb damage claim deadlines, really?", a: "Day 14: Airbnb Support involved and your evidence submitted. You can escalate as soon as the guest\u2019s 24-hour window passes. Day 30: the final payment form is due." },
       { q: "Do you need my Airbnb password or account access?", a: "Never. We draft, you submit from your own account, we never ask for your password. Airbnb bans password sharing, the one exception is Elite, which works through Airbnb\u2019s own co-host invite, never your login." },
       { q: "How does Claimstead work?", a: "Start with the free review: two minutes, no account. You get a verdict, is there a case, what\u2019s missing, which deadline matters. If the answer is no, there\u2019s no payment link at all. If it\u2019s yes, you pay, we draft, you submit." },
-      { q: "What does it cost?", a: "Claim Packet: $299 flat, or $99 now plus 30% of what comes back. Review removal: $49 to start, $100 only if it comes off. Pro: $97/month, it watches and warns, it doesn\u2019t draft. Elite: $997/month for portfolios." },
+      { q: "What does it cost?", a: "Review removal: $49 to start, $100 only if it comes off. Claim Packet: $99 now plus 30% of what comes back, capped at $1,500 all-in, or $299 flat. Pro: $97/month, it watches and warns, it doesn\u2019t draft. Elite: $997/month for portfolios." },
       { q: "Which platforms do you cover, and how?", a: "Airbnb: denied damage claims and retaliatory reviews. Vrbo: damage claims (one per stay, 14 days) plus watching your numbers so you don\u2019t get suspended, Vrbo publishes no appeal, so we sell none. Booking.com: we prepare your internal complaint; it has no AirCover equivalent." },
       { q: "Do you create or improve evidence with AI?", a: "Never. Airbnb bans doctored evidence, including AI-edited files. We only organise your genuine photos, receipts and messages, exactly as you captured them." },
       { q: "Are you a law firm, an insurer, or part of Airbnb?", a: "None of the three. We prepare documents from your own evidence. No legal advice, no insurance, no affiliation with the platforms, and no outcome is guaranteed." }
@@ -1571,7 +1571,7 @@
       [
         { t: "Built for the denied claim", b: "The desk exists for the case after Airbnb says no: your denial answered point by point. Not filed yet? The same build sends your first filing in complete the first time." },
         { t: "Built from your denial", b: "Your packet answers Airbnb\u2019s exact wording, with your original evidence in order. See a sample below, before you pay." },
-        { t: "Two ways to pay", b: "$299 flat, or $99 now and 30% only if money comes back. Review removal: $49, plus $100 only if it comes off." }
+        { t: "Two ways to pay", b: "$99 now and 30% only if money comes back, or $299 flat. Review removal: $49, plus $100 only if it comes off." }
       ].forEach(function (c) {
         why.appendChild(h("div", { class: "card", style: "padding:20px" }, [
           h("p", { style: "margin:0;font-size:15px;font-weight:700;color:var(--ink-950)", text: c.t }),
@@ -1600,7 +1600,7 @@
       var gh = $("#home-guarantee"); gh.id = "home-prices";
       gh.appendChild(makeGuaranteeBlock());
       var grid = $("#offers-grid");
-      var order = ["packet", "elite", "review-removal", "pro"];
+      var order = ["review-removal", "packet", "pro", "elite"];
       order.forEach(function (id) { grid.appendChild(makeOfferCard(offerById(id))); });
       // how it works
       var steps = $("#steps-grid");
@@ -1655,7 +1655,7 @@
     function makeOfferCard(offer) {
       var recommended = offer.id === "packet";
       var card = h("article", { class: "card-hover", style: "display:flex;height:100%;flex-direction:column;padding:24px;border-radius:16px;" + (recommended ? "background:var(--ember-050);border:1.5px solid var(--ember-600)" : "background:var(--surface-card);border:1px solid var(--hairline)") });
-      if (recommended) card.appendChild(h("p", { class: "eyebrow", style: "color:var(--ember-700)", text: "Most cases start here" }));
+      if (recommended) card.appendChild(h("p", { class: "eyebrow", style: "color:var(--ember-700)", text: "Lowest cost to start a claim" }));
       card.appendChild(h("h3", { style: "margin:8px 0 0;font-size:17px;line-height:1.35;font-weight:650;letter-spacing:-0.01em;color:var(--ink-950)", text: offer.name }));
       card.appendChild(h("p", { class: "tnum", style: "margin:12px 0 0;display:flex;align-items:baseline;gap:8px" }, [
         h("span", { style: "font-size:32px;line-height:1;font-weight:650;letter-spacing:-0.01em;color:var(--ink-950)", text: offer.price }),
@@ -1704,7 +1704,7 @@
         platform: "airbnb", claimType: "damage-denied", checkoutDate: "", amount: "",
         platformSaid: "", secondRejection: "", retaliationFor: "", evidence: [],
         attempts: "", attemptsChip: "", partialOffer: false,
-        offerId: "packet", feeRoute: "flat", feeTouched: false, rush: false, referrer: "",
+        offerId: "packet", feeRoute: "success-fee", feeTouched: false, rush: false, referrer: "",
         propertyState: "", claimKind: ""
       };
     }
@@ -1806,7 +1806,7 @@
       ex.style.cssText = "margin-top:16px;display:grid;gap:12px;padding:16px";
       [
         ["1 \u00b7 Free Claim Review", "A verdict with the reasons, tied to the platform\u2019s own wording, plus your evidence gaps. Not just a document."],
-        ["2 \u00b7 Price", "Published, in the open: flat $299, or $99 + 30% of recovery. Every price is on the table before the verdict, and nothing is charged until after it."],
+        ["2 \u00b7 Price", "Published, in the open: $99 + 30% of recovery, or flat $299. Every price is on the table before the verdict, and nothing is charged until after it."],
         ["3 \u00b7 Packet", "Drafted to the Legitimate and Verifiable Evidence standard, provenance-checked, ready for you to submit."]
       ].forEach(function (row) {
         ex.appendChild(h("div", null, [
@@ -2242,8 +2242,8 @@
         b.addEventListener("click", function () { S.feeRoute = id; S.feeTouched = true; saveDraft(); renderIntakeStep(); });
         return b;
       }
-      grid.appendChild(routeCard("flat", "Flat, $299 one-off", "One price per claim. No percentage of your recovery is ever taken. Costs less when more than about $667 is recovered."));
       grid.appendChild(routeCard("success-fee", "Success fee, $99 + 30% of recovery", SUCCESS_FEE_SENTENCE + " No recovery, no further fee. $99 is a one-time start, not a subscription."));
+      grid.appendChild(routeCard("flat", "Flat, $299 one-off", "One price per claim. No percentage of your recovery is ever taken. Costs less when more than about $667 is recovered."));
       fs.appendChild(grid);
       var st = document.createElement("style");
       st.textContent = "@media (min-width:640px){.feeroute-grid{grid-template-columns:1fr 1fr !important}}";
@@ -2257,7 +2257,7 @@
       }
       if (S.feeRoute === "success-fee") {
         var detail = h("div", { class: "anim-fade", style: "margin-top:12px;display:grid;gap:12px" });
-        detail.appendChild(h("p", { style: "margin:0;font-size:13.5px;font-weight:600;line-height:1.6;color:var(--ink-900)", text: "The $99 start, preselected by your amount; the flat route stays one tap above if you want it. That trades a higher total on a big win for nothing owed on a loss. You can switch routes any time before you pay; once the $99 start is paid, this case runs on the success-fee route." }));
+        detail.appendChild(h("p", { style: "margin:0;font-size:13.5px;font-weight:600;line-height:1.6;color:var(--ink-900)", text: "The $99 start is the main route; the flat route stays one tap away if you want one number instead. That trades a higher total on a big win for nothing owed on a loss. You can switch routes any time before you pay; once the $99 start is paid, this case runs on the success-fee route." }));
         var box = h("div", { style: "border-radius:12px;padding:12px 16px;font-size:13px;line-height:1.6;background:var(--surface-wash);color:var(--ink-700)" });
         var p1 = h("p", { style: "margin:0" }); p1.appendChild(h("strong", { style: "color:var(--ink-950)", text: "What counts: " })); p1.appendChild(document.createTextNode(RECOVERED_DEFINITION));
         var p2 = h("p", { style: "margin:8px 0 0" }); p2.appendChild(h("strong", { style: "color:var(--ink-950)", text: "How the rest is billed: " })); p2.appendChild(document.createTextNode(SECOND_CHARGE_FLOW));
@@ -2496,6 +2496,12 @@
       }
       if (c.offer === "elite") {
         return { offerName: name, amount: 997, kind: "subscription", planId: SUBSCRIPTION_PLANS.elite, priceLabel: "$997/month \u00b7 auto-renews monthly until you cancel" };
+      }
+      if (c.offer === "packet") {
+        // Flat route without rush. The catalogue price field now
+        // leads with the $99 success-fee start, so the flat amount
+        // is stated here, never parsed out of the display price.
+        return { offerName: name, amount: 299, priceLabel: "$299 one-off, per claim" };
       }
       return { offerName: name, amount: offer ? Number(offer.price.replace(/[^0-9.]/g, "")) || 0 : 0, priceLabel: offer ? offerPriceLabel(offer) : "" };
     }
