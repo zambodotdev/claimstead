@@ -567,7 +567,7 @@
           "Built to your day-14 deadline; the day-30 form prepared if they still say no",
           "Rush: in your hands within 48 hours, +$150"
         ],
-        altPrice: "Or pay on results: $99 now, then 30% of what comes back, never more than $1,500 total. Nothing back, nothing more owed. Under about $667 recovered, this route costs less; above it, the flat $299 does."
+        altPrice: "Or pay on results: $99 now. If money comes back, you owe 30% of what comes back, and the $99 you already paid counts toward the $1,500 all-in cap, so you never pay more than $1,500 total. Nothing back, nothing more owed. Under about $667 recovered, this route costs less; above it, the flat $299 does."
       },
       {
         id: "elite", name: "Elite, Portfolio, via Co-Host", price: "$997", cadence: "/month, first month today, then a monthly invoice by email",
@@ -1708,7 +1708,7 @@
     function buildStep1(panel) {
       // checkout date
       var dateWrap = h("div");
-      dateWrap.appendChild(fieldLabel("When did the guest check out?", "intake-checkout", "Every deadline runs from this date, not from the denial. Tap the closest one:"));
+      dateWrap.appendChild(fieldLabel("When did the guest check out?", "intake-checkout", "Deadlines run from the damage, not from the denial. Your checkout date is the latest they can start, so this count is the most generous one; damage earlier in the stay moves the wall sooner. Tap the closest one:"));
       var chips = h("div", { style: "margin-top:12px;display:flex;flex-wrap:wrap;gap:8px", role: "group", "aria-label": "Quick checkout dates" });
       var pickRef = {};
       var pick = makeDatePick({ id: "intake-checkout", ariaLabel: "Guest checkout date", onDark: false, inputRef: pickRef, onChange: function (v) { S.checkoutDate = v; saveDraft(); renderIntakeStep(); } });
@@ -1728,6 +1728,7 @@
         clockZone.appendChild(h("p", { style: "margin:0;font-size:14px;font-weight:500;color:var(--ember-700)", text: S.platform === "airbnb" ? "Your live countdown appears the moment you pick a date." : "Pick the date. The review works from it, and your platform\u2019s own windows are confirmed in the verdict." }));
       }
       dateWrap.appendChild(clockZone);
+      dateWrap.appendChild(h("p", { class: "fhelp", text: "Managers, and Pro buyers: use your most recent checkout. Pro and Elite are set up after this review, Elite under a written agreement. No single case is filed from this form." }));
       panel.appendChild(dateWrap);
 
       // paste the platform's exact wording
@@ -1738,7 +1739,7 @@
       ta.value = S.platformSaid;
       ta.addEventListener("input", function () { S.platformSaid = ta.value; /* session only, never saved */ });
       pasteWrap.appendChild(ta);
-      pasteWrap.appendChild(h("p", { style: "margin:6px 0 0;font-size:12.5px;font-weight:600;color:var(--ink-600)", text: "A person reads this. It stays with your case, never shared, never sold, never used for anything else." }));
+      pasteWrap.appendChild(h("p", { style: "margin:6px 0 0;font-size:12.5px;font-weight:600;color:var(--ink-600)", text: "It stays with your case, never shared, never sold, never used for anything else." }));
       pasteWrap.appendChild(privacyLine());
       panel.appendChild(pasteWrap);
 
@@ -1765,7 +1766,7 @@
 
       // amount
       var amtWrap = h("div");
-      amtWrap.appendChild(fieldLabel("How much is at stake? (USD)", "amount"));
+      amtWrap.appendChild(fieldLabel("How much are you claiming in total? (USD, the full amount, not what they offered)", "amount"));
       var amt = h("input", { class: "field", id: "amount", type: "text", inputmode: "decimal", placeholder: "e.g. 1450, commas and cents are fine", style: "margin-top:8px" });
       amt.value = S.amount;
       amt.addEventListener("input", function () {
@@ -1846,7 +1847,13 @@
       var fs = h("fieldset", { style: "border:none;margin:0;padding:0" });
       fs.appendChild(h("legend", { class: "font-display", style: "font-size:20px;font-weight:700;color:var(--ink-950)", text: "How do you want it handled?" }));
       var list = h("div", { style: "margin-top:12px;display:grid;gap:8px", role: "radiogroup", "aria-label": "Service" });
-      OFFERS.forEach(function (o) {
+      var visibleOffers = OFFERS.filter(function (o) {
+        if (S.platform === "booking") return o.id === "elite";
+        if (S.claimType === "retaliatory-review") return o.id !== "packet";
+        return o.id !== "review-removal";
+      });
+      if (!visibleOffers.some(function (o) { return o.id === S.offerId; })) S.offerId = visibleOffers[0].id;
+      visibleOffers.forEach(function (o) {
         var on = S.offerId === o.id;
         var card = h("button", {
           type: "button", role: "radio", "aria-checked": String(on), class: "pressable",
@@ -1863,6 +1870,7 @@
         card.addEventListener("click", function () { S.offerId = o.id; saveDraft(); renderIntakeStep(); });
         list.appendChild(card);
       });
+      if (S.platform === "booking") fs.appendChild(h("p", { style: "margin:0 0 12px;font-size:13.5px;line-height:1.6;font-weight:600;color:var(--ink-900)", text: "Booking.com has no escalation process to file into, so there is no per-case Booking packet. Booking complaint preparation runs inside Elite only, and the free review above already told you exactly what exists." }));
       fs.appendChild(list);
       panel.appendChild(fs);
 
@@ -1881,6 +1889,7 @@
         ["The fence:", " Pro watches and warns. It does not draft. A warning opens a pre-filled case with the listing and dates; the packet is still paid."],
         ["Billing:", " the first month is paid at checkout. After that, a monthly invoice by email with a payment link; cover runs while invoices are paid."],
         ["Cancel:", " from My Cases, effective at the end of the paid month. Warnings still fire for stays whose wall falls inside the paid period, and cancelling stops future invoices."],
+        ["The math:", " $1,164 a year, and packets stay separate, Pro never replaces one. What Pro replaces is the missed deadline that can zero out a whole claim."],
         ["", PRO_NO_PRORATE]
       ]));
       if (S.offerId === "elite") panel.appendChild(infoBlock("Elite, before you pick it, the bucket map:", [
@@ -2024,7 +2033,7 @@
 
     function validateStep1() {
       var cl = S.checkoutDate ? clocksFor(S.checkoutDate) : null;
-      if (!S.checkoutDate || !cl) { setIntakeError("Pick the guest\u2019s checkout date. Every deadline runs from it. Tap a chip above if you\u2019re not sure of the exact day."); return false; }
+      if (!S.checkoutDate || !cl) { setIntakeError("Pick the guest\u2019s checkout date. The count runs from it, the latest start your deadlines can have. Tap a chip above if you\u2019re not sure of the exact day."); return false; }
       if (cl.daysSince < 0) { setIntakeError("That date is in the future. Checkout dates are in the past. Pick the day your guest actually checked out; nothing else on this page was cleared."); return false; }
       if (S.amount.trim() !== "" && (isNaN(parseAmount(S.amount)) || parseAmount(S.amount) < 0)) { setIntakeError("Amounts are what\u2019s at stake: a positive number, or leave it blank for $0. Your words above are untouched; fix just this field, or clear it and continue."); return false; }
       return true;
@@ -2035,6 +2044,7 @@
         setIntakeError("Two scope answers first: the property\u2019s state and the kind of claim. They decide whether this desk can take the case at all, and they are asked before any verdict or price.");
         return;
       }
+      if (intakeStep === 0 && scopeDeclined()) { submitScopeVerdict(); return; }
       if (intakeStep === 1 && !validateStep1()) return;
       intakeStep = Math.min(INTAKE_STEPS.length - 1, intakeStep + 1);
       if (intakeStep === INTAKE_STEPS.length - 1) {
@@ -2049,6 +2059,43 @@
     }
     function intakeBack() { setIntakeError(""); intakeStep = Math.max(0, intakeStep - 1); renderIntakeStep(); window.scrollTo({ top: 0, behavior: "smooth" }); }
 
+    function scopeDeclined() {
+      var damageCase = ["damage-denied", "damage-new", "escalation"].indexOf(S.claimType) >= 0;
+      return INSURANCE_KINDS.indexOf(S.claimKind || "") >= 0 || (S.propertyState === "WA" && damageCase);
+    }
+    function submitScopeVerdict() {
+      // Out-of-scope cases get their honest no immediately, at the step
+      // where the answer is known, never after the full intake.
+      var verdict = caseVerdict({
+        platform: S.platform, claimType: S.claimType, checkoutDate: S.checkoutDate || "",
+        platformSaid: "", evidence: [], attemptsUsed: null,
+        partialOffer: false, secondRejection: "",
+        retaliationFor: null,
+        propertyState: S.propertyState || "", claimKind: S.claimKind || ""
+      });
+      var id = nextCaseId();
+      var c = {
+        id: id, createdAt: new Date().toISOString(),
+        platform: S.platform, claimType: S.claimType, checkoutDate: S.checkoutDate || "",
+        amountAtStake: 0, evidence: [], attemptsUsed: null,
+        partialOffer: false, retaliationFor: null,
+        propertyState: S.propertyState || "", claimKind: S.claimKind || "",
+        offer: S.offerId, feeRoute: null, rush: false,
+        contactName: null, contactEmail: "", status: "new",
+        verdict: { tone: verdict.tone, title: verdict.title, lines: verdict.lines, gaps: verdict.gaps },
+        paymentOrderId: null, paidAt: null,
+        outcome: null, outcomeAmount: null, outcomeReview: null,
+        proConnected: [false, false, false], proCancelled: false,
+        eliteInviteState: "not-sent"
+      };
+      var cases = loadCases();
+      cases.push(c);
+      saveCases(cases);
+      clearDraft();
+      refreshCaseCount();
+      renderVerdictView(id);
+      showView("verdict");
+    }
     function submitIntake() {
       setIntakeError("");
       if (!validateStep1()) { intakeStep = 1; renderIntakeStep(); return; }
@@ -2430,7 +2477,31 @@
         state.note = "";
         renderMethods();
       }
-      renderMethods();
+      if (c.contactEmail) {
+        renderMethods();
+      } else {
+        // Nowhere to send the packet means nowhere to send the case:
+        // the delivery email is required before payment can start.
+        clearEl(bodyBox);
+        var gate = h("div", { style: "max-width:520px;margin:0 auto" });
+        gate.appendChild(h("p", { style: "margin:0;font-size:15px;font-weight:700;color:var(--ink-950)", text: "Where does your case go?" }));
+        gate.appendChild(h("p", { style: "margin:6px 0 0;font-size:13.5px;line-height:1.6;color:var(--ink-600)", text: "Your packet, your case page, and your committed delivery date are sent to your email, and the desk works from it. Payment cannot start without it, because there would be nowhere to send your case." }));
+        var gform = h("form", { style: "margin-top:12px;display:flex;flex-wrap:wrap;gap:8px" });
+        var ginput = h("input", { class: "field", type: "email", required: "", autocomplete: "email", placeholder: "you@example.com", "aria-label": "Email your case is delivered to", style: "flex:1 1 240px" });
+        var gbtn = h("button", { type: "submit", class: "btn btn-primary pressable", style: "flex-shrink:0", text: "Continue to payment" });
+        gform.appendChild(ginput); gform.appendChild(gbtn);
+        gform.addEventListener("submit", function (ev) {
+          ev.preventDefault();
+          var em = ginput.value.trim();
+          if (!em || em.indexOf("@") < 0) return;
+          updateCase(c.id, { contactEmail: em });
+          c.contactEmail = em;
+          renderMethods();
+        });
+        gate.appendChild(gform);
+        gate.appendChild(privacyLine());
+        bodyBox.appendChild(gate);
+      }
       return section;
     }
 
@@ -2452,7 +2523,7 @@
         return;
       }
       var v = verdictForCase(c);
-      var winnable = v.tone === "go";
+      var winnable = v.tone === "go" || v.tone === "tight";
       var clocks = clocksFor(c.checkoutDate);
       // case-open banner
       var banner = h("div", { class: "card anim-scale", role: "status", style: "border-color:#CBE8D6;background:var(--state-ok-soft);padding:16px 20px" });
@@ -2530,11 +2601,11 @@
     function makeReminderForm(c) {
       var wrap = h("div", { class: "card", style: "margin-top:20px;padding:20px" });
       if (c.contactEmail) {
-        wrap.appendChild(h("p", { role: "status", style: "margin:0;font-size:14px;font-weight:600;line-height:1.65;color:var(--state-ok)", text: "Deadline reminders and your review reply go to " + c.contactEmail + ". Day 10, before the wall, and once before the day-30 form. Nothing else." }));
+        wrap.appendChild(h("p", { role: "status", style: "margin:0;font-size:14px;font-weight:600;line-height:1.65;color:var(--state-ok)", text: "Deadline reminders and your review reply go to " + c.contactEmail + ". Day 10, before the wall, and once before the day-30 form. Two reminder emails, that is the whole of it." }));
         return wrap;
       }
       wrap.appendChild(h("p", { class: "font-display", style: "margin:0;font-size:17px;font-weight:700;color:var(--ink-950)", text: "Want the deadline reminder and your review reply by email?" }));
-      wrap.appendChild(h("p", { style: "margin:6px 0 0;font-size:13.5px;line-height:1.6;color:var(--ink-600)", text: "Your verdict is above; the email comes after it, on purpose. We email you on day 10, before the wall, and once before the day-30 form. Nothing else, no list, no pitch sequence. Where the review goes, your deadline reminder rides along." }));
+      wrap.appendChild(h("p", { style: "margin:6px 0 0;font-size:13.5px;line-height:1.6;color:var(--ink-600)", text: "Your verdict is above; the email comes after it, on purpose. We email you on day 10, before the wall, and once before the day-30 form. Two emails, that is the whole of it, no list, no pitch sequence. Where the review goes, your deadline reminder rides along." }));
       var form = h("form", { style: "margin-top:12px;display:flex;flex-wrap:wrap;gap:8px" });
       var input = h("input", { class: "field", type: "email", required: "", autocomplete: "email", placeholder: "you@example.com", "aria-label": "Email for the review reply and deadline reminders", style: "flex:1 1 240px" });
       var btn = h("button", { type: "submit", class: "btn btn-primary pressable", style: "flex-shrink:0", text: "Save my email" });
@@ -2726,7 +2797,7 @@
       var clocks = clocksFor(c.checkoutDate);
       var v = verdictForCase(c);
       var paid = isPaid(c);
-      var winnable = v.tone === "go";
+      var winnable = v.tone === "go" || v.tone === "tight";
       var isReview = c.claimType === "retaliatory-review";
       var card = h("article", { class: "card anim-rise", style: "padding:20px" });
       var top = h("div", { style: "display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:12px" });
