@@ -1090,7 +1090,8 @@
         "If a " + (cappedReview ? "filing is bounced as procedurally incomplete" : "packet is rejected on procedural grounds") + ", the re-draft is free.",
         cappedReview
           ? "Nobody can promise the platform removes anything, and this guarantee never pretends to."
-          : "Escalation rounds on the same case are always free; a second review-removal request is free whenever one of your two requests is still unspent."
+          : "Escalation rounds on the same case are always free; a second review-removal request is free whenever one of your two requests is still unspent.",
+        "If the written review reply reverses this verdict, the fee for this case comes back in full."
       ];
       items.forEach(function (t) { ul.appendChild(h("li", { text: "\u00b7 " + t })); });
       box.appendChild(ul);
@@ -1231,6 +1232,7 @@
           ]);
           if (tier === 3) fig.appendChild(h("span", { class: "status-dot", "aria-hidden": "true", style: "margin-left:4px;display:inline-block;height:8px;width:8px;border-radius:999px;background:var(--ember-400)" }));
           figureZone.appendChild(fig);
+          if (state.platform === "airbnb") figureZone.appendChild(h("p", { style: "margin:6px 0 0;font-size:12.5px;font-weight:600;color:rgba(255,255,255,.65)", text: "Counted from checkout, the latest start. Damage earlier in the stay moves the wall sooner." }));
           srStatus.textContent = figureTarget + " days left in the " + (pastWall ? "30-day form" : "14-day") + " window, " + fmtDateFull(state.date, pastWall ? 30 : 14) + ".";
           // count-up: the product's one decorative number animation
           if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
@@ -1564,7 +1566,7 @@
       ex.style.cssText = "margin-top:16px;display:grid;gap:12px;padding:16px";
       [
         ["1 \u00b7 Free Claim Review", "A verdict with the reasons, tied to the platform\u2019s own wording, plus your evidence gaps. Not just a document."],
-        ["2 \u00b7 Price", "Published, in the open: flat $299, or $99 + 30% of recovery. You pick after the verdict, never before it."],
+        ["2 \u00b7 Price", "Published, in the open: flat $299, or $99 + 30% of recovery. Every price is on the table before the verdict, and nothing is charged until after it."],
         ["3 \u00b7 Packet", "Drafted to the Legitimate and Verifiable Evidence standard, provenance-checked, ready for you to submit."]
       ].forEach(function (row) {
         ex.appendChild(h("div", null, [
@@ -1853,7 +1855,9 @@
         return o.id !== "review-removal";
       });
       if (!visibleOffers.some(function (o) { return o.id === S.offerId; })) S.offerId = visibleOffers[0].id;
+      var subDividerDone = false;
       visibleOffers.forEach(function (o) {
+        if ((o.id === "elite" || o.id === "pro") && !subDividerDone) { subDividerDone = true; list.appendChild(h("p", { style: "margin:12px 0 2px;font-size:13px;font-weight:700;letter-spacing:0.04em;text-transform:uppercase;color:var(--ink-600)", text: "For everything you run, not just this case" })); }
         var on = S.offerId === o.id;
         var card = h("button", {
           type: "button", role: "radio", "aria-checked": String(on), class: "pressable",
@@ -1966,7 +1970,7 @@
       fs.appendChild(st);
       if (S.feeRoute === "success-fee") {
         var detail = h("div", { class: "anim-fade", style: "margin-top:12px;display:grid;gap:12px" });
-        detail.appendChild(h("p", { style: "margin:0;font-size:13.5px;font-weight:600;line-height:1.6;color:var(--ink-900)", text: "You picked the $99 start. That trades a higher total on a big win for nothing owed on a loss, and once you pick it, this case stays on it. We stop selling flat here." }));
+        detail.appendChild(h("p", { style: "margin:0;font-size:13.5px;font-weight:600;line-height:1.6;color:var(--ink-900)", text: "The $99 start, preselected by your amount; the flat route stays one tap above if you want it. That trades a higher total on a big win for nothing owed on a loss, and once you pick it, this case stays on it. We stop selling flat here." }));
         var box = h("div", { style: "border-radius:12px;padding:12px 16px;font-size:13px;line-height:1.6;background:var(--surface-wash);color:var(--ink-700)" });
         var p1 = h("p", { style: "margin:0" }); p1.appendChild(h("strong", { style: "color:var(--ink-950)", text: "What counts: " })); p1.appendChild(document.createTextNode(RECOVERED_DEFINITION));
         var p2 = h("p", { style: "margin:8px 0 0" }); p2.appendChild(h("strong", { style: "color:var(--ink-950)", text: "How the rest is billed: " })); p2.appendChild(document.createTextNode(SECOND_CHARGE_FLOW));
@@ -2033,6 +2037,11 @@
 
     function validateStep1() {
       var cl = S.checkoutDate ? clocksFor(S.checkoutDate) : null;
+      if (S.claimType === "retaliatory-review" && !S.checkoutDate) {
+        // A review case has no filing deadline; the date is optional here.
+        if (S.amount.trim() !== "" && (isNaN(parseAmount(S.amount)) || parseAmount(S.amount) < 0)) { setIntakeError("Amounts are a positive number, or leave it blank. Your words above are untouched; fix just this field, or clear it and continue."); return false; }
+        return true;
+      }
       if (!S.checkoutDate || !cl) { setIntakeError("Pick the guest\u2019s checkout date. The count runs from it, the latest start your deadlines can have. Tap a chip above if you\u2019re not sure of the exact day."); return false; }
       if (cl.daysSince < 0) { setIntakeError("That date is in the future. Checkout dates are in the past. Pick the day your guest actually checked out; nothing else on this page was cleared."); return false; }
       if (S.amount.trim() !== "" && (isNaN(parseAmount(S.amount)) || parseAmount(S.amount) < 0)) { setIntakeError("Amounts are what\u2019s at stake: a positive number, or leave it blank for $0. Your words above are untouched; fix just this field, or clear it and continue."); return false; }
@@ -2046,6 +2055,10 @@
       }
       if (intakeStep === 0 && scopeDeclined()) { submitScopeVerdict(); return; }
       if (intakeStep === 1 && !validateStep1()) return;
+      if (intakeStep === 1 && S.platform === "airbnb" && S.claimType !== "retaliatory-review") {
+        var clDead = clocksFor(S.checkoutDate);
+        if (clDead && clDead.fileLeft < 0 && clDead.escLeft < 0) { submitIntake(); return; }
+      }
       intakeStep = Math.min(INTAKE_STEPS.length - 1, intakeStep + 1);
       if (intakeStep === INTAKE_STEPS.length - 1) {
         // Arm the submit 600ms after the step appears, so a double-tap on
@@ -2265,7 +2278,7 @@
       opts = opts || {};
       var cfg = paymentConfigFor(c);
       var paid = paidStateFor(c);
-      var state = { selected: "applepay", interacted: false, payState: "idle", orderId: "", recordFailed: false, deliveryFailed: false, note: "", instance: null, cancelled: false };
+      var state = { selected: (window.ApplePaySession && window.ApplePaySession.canMakePayments && window.ApplePaySession.canMakePayments()) ? "applepay" : "card", interacted: false, payState: "idle", orderId: "", recordFailed: false, deliveryFailed: false, note: "", instance: null, cancelled: false };
       livePaymentPanels.push(state);
 
       var section = h("section", { "aria-label": "Payment", class: "pay-panel anim-scale", style: "margin-top:20px" });
@@ -2274,7 +2287,7 @@
       headBox.appendChild(h("p", { class: "tnum", style: "margin:6px 0 0;font-size:15px;font-weight:600;line-height:1.45;color:var(--ink-950)", text: cfg.offerName + " \u00b7 Claimstead \u00b7 " + cfg.priceLabel }));
       headBox.appendChild(h("p", { style: "margin:4px 0 0;font-size:13px;line-height:1.55;color:var(--ink-600)", text: "The service name and the amount are on the order line itself, so you see both before you approve. Every option below runs through PayPal, here on this page. You approve here. Nothing redirects you anywhere." }));
       if (c.offer === "packet" && c.feeRoute === "success-fee") {
-        headBox.appendChild(h("p", { style: "margin:8px 0 0;font-size:13px;font-weight:600;line-height:1.6;color:var(--ink-900)", text: SUCCESS_FEE_SENTENCE + " " + SECOND_CHARGE_FLOW + " " + SUCCESS_FEE_NONREPORT + " " + SUCCESS_FEE_NOANSWER + " " + SUCCESS_FEE_CHARGEBACK }));
+        headBox.appendChild(h("p", { style: "margin:8px 0 0;font-size:13px;font-weight:600;line-height:1.6;color:var(--ink-900)", text: SUCCESS_FEE_SENTENCE + " Nothing back, nothing more owed." }));
       }
       if (c.offer === "review-removal") {
         headBox.appendChild(h("p", { style: "margin:8px 0 0;font-size:13px;font-weight:600;line-height:1.6;color:var(--ink-900)", text: "Your $100 is invoiced only if the review is confirmed removed, verified on your public listing and shown to you before and after first. It is never charged automatically, we do not keep your payment method, and no other invoice is ever sent on this case. " + REVIEW_EARNED }));
@@ -2505,6 +2518,28 @@
       return section;
     }
 
+    function makeDeliveryEmailStrip(c) {
+      var wrap = h("div", { class: "card", style: "margin-top:20px;padding:20px" });
+      wrap.appendChild(h("p", { class: "font-display", style: "margin:0;font-size:17px;font-weight:700;color:var(--ink-950)", text: "Where your packet and your review reply go" }));
+      wrap.appendChild(h("p", { style: "margin:6px 0 0;font-size:13.5px;line-height:1.6;color:var(--ink-600)", text: "One email, asked once: your packet, your case page, and the written review reply are delivered here. Add it now and the payment panel below opens straight to your payment options." }));
+      var form = h("form", { style: "margin-top:12px;display:flex;flex-wrap:wrap;gap:8px" });
+      var input = h("input", { class: "field", type: "email", required: "", autocomplete: "email", placeholder: "you@example.com", "aria-label": "Email your packet is delivered to", style: "flex:1 1 240px" });
+      var btn = h("button", { type: "submit", class: "btn btn-primary pressable", style: "flex-shrink:0", text: "Save and continue" });
+      form.appendChild(input); form.appendChild(btn);
+      form.addEventListener("submit", function (ev) {
+        ev.preventDefault();
+        var em = input.value.trim();
+        if (!em || em.indexOf("@") < 0) return;
+        updateCase(c.id, { contactEmail: em });
+        renderVerdictView(c.id);
+        showView("verdict");
+        window.setTimeout(function () { var p = document.querySelector('[aria-label="Payment"]'); if (p) p.scrollIntoView({ behavior: "smooth", block: "start" }); }, 60);
+      });
+      wrap.appendChild(form);
+      wrap.appendChild(privacyLine());
+      return wrap;
+    }
+
     // ---------- verdict view (shown right after a case is saved) ----------
     function verdictForCase(c) {
       if (c.verdict) return c.verdict;
@@ -2558,6 +2593,11 @@
         }
         card.appendChild(h("p", { class: "tnum", style: "margin:8px 0 0;font-size:14px;line-height:1.65;color:var(--ink-700)", text: wallLine }));
         card.appendChild(h("p", { class: "tnum", style: "margin:6px 0 0;font-size:14px;font-weight:700;color:var(--ink-950)", text: "Delivery date committed at purchase: " + delivery + "." }));
+        if (c.platform === "airbnb" && !c.rush && clocks.fileLeft - STANDARD_DELIVERY_DAYS < 0) {
+          var rushBtn = h("button", { type: "button", class: "btn btn-primary pressable", style: "margin-top:12px", text: "Switch this case to rush, in your hands within 48 hours (+$150)" });
+          rushBtn.addEventListener("click", function () { updateCase(c.id, { rush: true }); renderVerdictView(c.id); showView("verdict"); });
+          card.appendChild(rushBtn);
+        }
         var proto = h("div", { style: "margin-top:12px;border-radius:12px;padding:12px 16px;background:var(--surface-wash)" });
         proto.appendChild(h("p", { style: "margin:0;font-size:13.5px;font-weight:700;color:var(--ink-950)", text: "Sending originals when your cleaner sends photos" }));
         proto.appendChild(h("p", { style: "margin:4px 0 0;font-size:13px;line-height:1.6;color:var(--ink-700)", text: "Cleaners run photo apps that beautify automatically. A beautified photo is a doctored photo to Airbnb, and it can kill the claim. Ask your cleaner to send the originals straight from the camera roll, untouched, before any app touches them." }));
@@ -2568,6 +2608,7 @@
       if (winnable && !isPaid(c)) {
         var cappedReview = c.claimType === "retaliatory-review" && c.attemptsUsed != null && c.attemptsUsed >= 2;
         root.appendChild(makeGuaranteeBlock(cappedReview));
+        if (!c.contactEmail) root.appendChild(makeDeliveryEmailStrip(c));
         root.appendChild(makePaymentPanel(c, { onPaid: function () { refreshCaseCount(); } }));
       }
       if (winnable && isPaid(c)) {
