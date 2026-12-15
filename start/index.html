@@ -7,7 +7,7 @@
     <meta name="color-scheme" content="light" />
     <link rel="icon" href="data:," />
     <title>Claimstead, Denied Airbnb Claim &amp; Review Removal Help</title>
-    <meta name="description" content="Denied Airbnb claim or review you can't remove? We draft, you submit from your own account, we never ask for your password. Packets from $99." />
+    <meta name="description" content="Denied Airbnb claim or review you can't remove? We draft, you submit from your own account, we never ask for your password. Packet $299, or $99 plus 30%." />
     <link rel="canonical" href="https://claimstead.org/start/" />
     <meta property="og:title" content="Claimstead, Denied Airbnb Claim & Review Removal Help" />
     <meta property="og:description" content="Denied isn't final. The clock is." />
@@ -252,11 +252,11 @@
                 <p class="eyebrow anim-rise" style="color:var(--ember-700)">For hosts whose claim was denied</p>
                 <h1 class="font-display anim-rise stagger-1" style="margin:8px 0 0;font-size:40px;line-height:1.05;font-weight:560;letter-spacing:-0.015em;color:var(--ink-950)">Denied? The clock is still running.</h1>
                 <p class="anim-rise stagger-2" style="margin:16px 0 0;max-width:52ch;font-size:18px;line-height:1.55;color:var(--ink-700)">We draft, you submit from your own account, we never ask for your password.</p>
-                <p class="anim-rise stagger-3 hero-extra" style="margin:16px 0 0;max-width:46ch;font-size:15px;line-height:1.6;color:var(--ink-600)">You have 14 days from checkout. The free review gives you a verdict before you pay anything.</p>
+                <p class="anim-rise stagger-3 hero-extra" style="margin:16px 0 0;max-width:46ch;font-size:15px;line-height:1.6;color:var(--ink-600)">The clock runs from the damage, and checkout is the latest it can start. The free review gives you a verdict before you pay anything.</p>
               </div>
               <div class="anim-rise stagger-2">
                 <div id="hero-clock"></div>
-                <p style="margin:12px 0 0;font-size:12.5px;line-height:1.5;color:var(--ink-600)">We miss the delivery date we commit to, you pay nothing. Free review first.</p>
+                <p style="margin:12px 0 0;font-size:12.5px;line-height:1.5;color:var(--ink-600)">We miss the delivery date we commit to, that case's fee is refunded in full. Free review first.</p>
               </div>
             </div>
           </div>
@@ -336,6 +336,7 @@
                 <li><strong style="color:var(--ink-950)">Original evidence only.</strong> Since 20 April 2026 Airbnb rejects edited or AI-touched files, one flagged photo can kill every claim you have open. We never create or alter evidence.</li>
                 <li><strong style="color:var(--ink-950)">Not a law firm, not an insurer, not Airbnb.</strong> We prepare documents from your own evidence. The platform decides, no outcome is guaranteed.</li>
                 <li><strong style="color:var(--ink-950)">We never ask for your password.</strong> Anyone who does is not us.</li>
+                <li>Claimstead is a document desk in Dunedin, Florida. The person working your case signs your delivery email.</li>
               </ul>
             </div>
           </div>
@@ -355,7 +356,7 @@
               <h2 class="font-display" style="margin:12px auto 0;max-width:22ch;font-size:32px;line-height:1.1;font-weight:560">Get the verdict before you pay anything.</h2>
               <p style="margin:12px auto 0;max-width:46ch;font-size:15px;line-height:1.6;color:rgba(255,255,255,.75)">Two minutes. If there&rsquo;s a case, the review tells you why. If there isn&rsquo;t, it says so, and there&rsquo;s nothing to buy.</p>
               <button type="button" class="btn btn-primary" id="final-cta" style="margin-top:24px;height:56px;padding:0 28px;border-radius:12px;font-size:16px;font-weight:650">Get my free claim review</button>
-              <p style="margin:16px 0 0;font-size:12.5px;color:rgba(255,255,255,.55)">We draft, you submit from your own account, we never ask for your password. We miss the delivery date we commit to, you pay nothing.</p>
+              <p style="margin:16px 0 0;font-size:12.5px;color:rgba(255,255,255,.55)">We draft, you submit from your own account, we never ask for your password. We miss the delivery date we commit to, that case's fee is refunded in full.</p>
             </div>
           </div>
         </section>
@@ -551,9 +552,9 @@
     var SUCCESS_FEE_SENTENCE = "$99 now. If money comes back, you owe 30% of what comes back, and the $99 you already paid counts toward the $1,500 all-in cap, so you never pay more than $1,500 total.";
     var RECOVERED_DEFINITION = "\u201cRecovered\u201d means money Airbnb or the guest pays toward this claim after the packet goes in. Part-payments count. A payment Airbnb later takes back stops counting.";
     var SECOND_CHARGE_FLOW = "Before anything else is billed: you get an itemized accounting by email. You confirm the recovered amount or correct it, and nothing moves while a correction is open. Then the balance is invoiced to your email with a payment link, due on receipt. We never keep your card, so nothing is ever charged automatically.";
-    var SUCCESS_FEE_NONREPORT = "The fee is owed on any money that comes back, whether you tell us or not. If we hear of a payment another way, we show you the evidence before charging anything.";
-    var SUCCESS_FEE_NOANSWER = "No reply within 7 days? The amount stands as sent and the invoice goes out on those numbers.";
-    var SUCCESS_FEE_CHARGEBACK = "If a payment is reversed, the fee is still owed and will be invoiced again. If our numbers are wrong, the confirm-or-correct step fixes it free, before any invoice is sent.";
+    var SUCCESS_FEE_NONREPORT = "When money comes back, we send an itemized accounting first. You confirm it or correct it, and only then does the invoice go out.";
+    var SUCCESS_FEE_NOANSWER = "If we do not hear back, the invoice waits. We re-send the accounting, and the balance is invoiced only on numbers you have confirmed or corrected.";
+    var SUCCESS_FEE_CHARGEBACK = "If Airbnb later takes a payment back, it stops counting as recovered, and any fee already invoiced on it is credited back. If our numbers are wrong, the confirm-or-correct step fixes it free, before any invoice is sent.";
     var REVIEW_EARNED = "The $49 pays for the work itself, delivered on the date on your case page. It isn\u2019t refunded based on Airbnb\u2019s decision.";
     var PRO_NO_PRORATE = "Cancelling stops future invoices. This month isn\u2019t refunded, and watching and warnings run to the end of it.";
     var ELITE_REVOCATION = "If co-host access is removed or lapses on a listing, work there pauses. We tell your contact the same day, work restarts when access does, and the monthly fee doesn\u2019t change.";
@@ -856,7 +857,7 @@
           // itself shows the Article 2673 test was applied by name.
           var policyTestAlreadyRun = second.indexOf("2673") >= 0 || first.indexOf("2673") >= 0 || second.indexOf("article 2673") >= 0;
           var retaliationLinked = input.retaliationFor === "charged-guest" || input.retaliationFor === "filed-claim" || input.retaliationFor === "house-rule";
-          lines.push("Both removal requests are spent, Airbnb caps removal requests at 2 per review (Help Center article 3582), and there is no third generic request to sell you. So this verdict sorts your case into one of three buckets, in writing, before any price:");
+          lines.push("Both removal requests are spent, Airbnb caps removal requests at 2 per review (Help Center article 3582), and there is no third request to sell you. So this verdict sorts your case into one of three buckets, in writing, before any price:");
           if (policyTestAlreadyRun) {
             lines.push("Bucket 3, no route remains. Your second rejection already ran the Article 2673 policy test on this record and Airbnb answered it. There is no further request to file, and we will not take $49 to pretend otherwise, this verdict is the honest-no, and it is free.");
             var followedWhat = input.retaliationFor === "charged-guest" ? "a charge we made through the platform" : input.retaliationFor === "filed-claim" ? "a claim we filed through the platform" : input.retaliationFor === "house-rule" ? "a house rule we enforced during the stay" : "a dispute during the stay";
@@ -866,7 +867,7 @@
             return { tone: "no", title: "Verdict: no route remains, the honest no, free.", lines: lines, gaps: [] };
           }
           if (retaliationLinked) {
-            lines.push("Bucket 1, a procedurally distinct route remains. Your two rejections spent the generic requests; neither ran the Article 2673 retaliation test as a filing in its own right: the policy section named, the violating lines of the review quoted, the notification evidenced, and the timeline, the charge or claim first, the review after, attached. That is a different filing from the two already rejected, and it is what the $49 builds. Why the rejections did not spend it: they decided the requests as sent, not the policy test as documented here.");
+            lines.push("Bucket 1, both requests are spent, and the route that remains is escalation, not another request. What your two rejections never carried is the Article 2673 retaliation test documented as a structured case: the policy section named, the violating lines of the review quoted, the notification evidenced, and the timeline, the charge or claim first, the review after, attached. Airbnb counts requests, not arguments, so that case is never filed as a third removal request, there is no third. It is escalated to senior review instead: the full policy case, put in front of a senior specialist. That escalation packet is what the $49 builds.");
           } else {
             lines.push("Bucket 2, it depends on one checkable fact: whether this review followed a charge you made, a claim you filed, or a house rule you enforced, the retaliation link the Article 2673 test turns on. That fact is checked during this free review, from your file and the guest\u2019s messages, not after payment. If the link is not in the record, the verdict moves to bucket 3 and there is nothing to buy.");
           }
@@ -922,7 +923,7 @@
       var nonEnglish = /[\u00e1\u00e9\u00ed\u00f3\u00fa\u00f1\u00bf\u00a1]/.test(said) || /\b(desgaste|rechazad|denegad|da\u00f1os)\b/.test(said);
       if (input.claimType === "damage-new") {
         var nlines = [
-          "Not filed yet, that is the strongest position there is, because the first filing can be built complete the first time: dated before/after photos, itemised quotes, the condition record, in the order a reviewer reads them. Most denials are manufactured by an incomplete first filing; this one does not have to be."
+          "Not filed yet, that is the strongest position there is, because the first filing can be built complete the first time: dated before/after photos, itemised quotes, the condition record, in the order a reviewer reads them. A filing that goes in complete reads differently from one assembled under pressure; this one goes in complete."
         ];
         if (/denied|declined|unable to|wear and tear|deprecat/.test(said)) {
           nlines.push("One mismatch, named rather than buried: your paste reads as a denial, but this case is marked \u201cnot filed yet.\u201d This verdict reads it the conservative way, as a case the platform has already answered, and a corrected chip re-runs the review in one tap. The case is never discarded over the mismatch.");
@@ -1581,7 +1582,7 @@
       });
       card.appendChild(ul);
       if (offer.altPrice) {
-        card.appendChild(h("p", { style: "margin:16px 0 0;border-radius:12px;padding:10px 14px;font-size:13px;line-height:1.5;font-weight:600;background:var(--surface-card);color:var(--ink-900);border:1px solid var(--hairline)", text: offer.altPrice + " Published here, the success-fee services hide theirs." }));
+        card.appendChild(h("p", { style: "margin:16px 0 0;border-radius:12px;padding:10px 14px;font-size:13px;line-height:1.5;font-weight:600;background:var(--surface-card);color:var(--ink-900);border:1px solid var(--hairline)", text: offer.altPrice + " Our percentage is published here, in full; plenty of success-fee services hide theirs." }));
       }
       if (offer.fence) card.appendChild(h("p", { style: "margin:12px 0 0;font-size:13px;font-weight:600;color:var(--ink-900)", text: offer.fence }));
       var btn = h("button", { type: "button", class: "btn " + (recommended ? "btn-primary" : "btn-navy"), style: "margin-top:24px;width:100%;height:48px;border-radius:12px;font-size:15px;font-weight:650", text: "Start with " + offer.name.split(",")[0].trim() });
@@ -2140,7 +2141,7 @@
       fs.appendChild(st);
       if (S.feeRoute === "success-fee") {
         var detail = h("div", { class: "anim-fade", style: "margin-top:12px;display:grid;gap:12px" });
-        detail.appendChild(h("p", { style: "margin:0;font-size:13.5px;font-weight:600;line-height:1.6;color:var(--ink-900)", text: "The $99 start, preselected by your amount; the flat route stays one tap above if you want it. That trades a higher total on a big win for nothing owed on a loss, and once you pick it, this case stays on it. We stop selling flat here." }));
+        detail.appendChild(h("p", { style: "margin:0;font-size:13.5px;font-weight:600;line-height:1.6;color:var(--ink-900)", text: "The $99 start, preselected by your amount; the flat route stays one tap above if you want it. That trades a higher total on a big win for nothing owed on a loss. You can switch routes any time before you pay; once the $99 start is paid, this case runs on the success-fee route." }));
         var box = h("div", { style: "border-radius:12px;padding:12px 16px;font-size:13px;line-height:1.6;background:var(--surface-wash);color:var(--ink-700)" });
         var p1 = h("p", { style: "margin:0" }); p1.appendChild(h("strong", { style: "color:var(--ink-950)", text: "What counts: " })); p1.appendChild(document.createTextNode(RECOVERED_DEFINITION));
         var p2 = h("p", { style: "margin:8px 0 0" }); p2.appendChild(h("strong", { style: "color:var(--ink-950)", text: "How the rest is billed: " })); p2.appendChild(document.createTextNode(SECOND_CHARGE_FLOW));
