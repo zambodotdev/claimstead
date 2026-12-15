@@ -6,44 +6,91 @@
     "type": "Service"
   },
   "model": "We draft, you submit from your own account, we never ask for your password.",
-  "offers": {
-    "claim_packet_flat_usd": 299,
-    "claim_packet_success_fee": {
-      "upfront_usd": 99,
-      "share_of_recovery": 0.3,
-      "total_cap_usd": 1500
+  "offers": [
+    {
+      "name": "Claim Packet, Denied-Claim Escalation",
+      "price_usd": 299,
+      "unit": "per case",
+      "success_fee_route": {
+        "upfront_usd": 99,
+        "recovery_share_percent": 30,
+        "total_cap_usd": 1500
+      }
     },
-    "rush_addon_usd": 150,
-    "review_removal": {
-      "start_usd": 49,
-      "success_usd": 100
+    {
+      "name": "Rush delivery add-on",
+      "price_usd": 150,
+      "unit": "per case"
     },
-    "pro_monthly_usd": 97,
-    "elite_monthly_usd": 997
-  },
+    {
+      "name": "Review Removal",
+      "price_usd": 49,
+      "success_usd": 100,
+      "unit": "per case"
+    },
+    {
+      "name": "Pro",
+      "price_usd": 97,
+      "unit": "per month"
+    },
+    {
+      "name": "Elite, Portfolio, via Co-Host",
+      "price_usd": 997,
+      "unit": "per month"
+    }
+  ],
   "clocks": {
-    "airbnb_documentation_days": 14,
-    "airbnb_guest_response_hours": 24,
-    "airbnb_payment_form_day": 30,
-    "vrbo_damage_claim_days": 14,
-    "vrbo_waiver_days": 10,
-    "review_removal_max_requests": 2
+    "airbnb_damage_request_days": {
+      "days": 14,
+      "source": "(Host Damage Protection Terms §3.1.2)"
+    },
+    "airbnb_documentation_days": {
+      "days": 14,
+      "source": "(Host Damage Protection Terms §3.1.2)"
+    },
+    "airbnb_form_deadline_days": {
+      "days": 30,
+      "source": "(Host Damage Protection Terms §3.3)"
+    },
+    "guest_response_hours": {
+      "hours": 24,
+      "source": "(Help Center article 279)"
+    },
+    "review_removal_requests_max": {
+      "count": 2,
+      "source": "(Help Center article 3582)"
+    },
+    "vrbo_waiver_window_days": {
+      "days": 10,
+      "source": "(Vrbo Help, \"About Vrbo's minimum standards for listings\")"
+    }
   },
   "gates": {
     "vrbo_minimum_standards": {
       "effective": "2026-09-15",
-      "acceptance_rate_above": 0.5,
-      "host_cancellation_rate_below": 0.1,
-      "rating_above": 2,
+      "acceptance_rate_min_percent": 50,
+      "host_cancellation_rate_max_percent": 10,
+      "rating_min": 2.0,
       "window": "trailing 12 months",
       "appeal_process_published": false
     }
   },
-  "guarantee": "Attaches to Claimstead's work only: missed committed delivery date = full refund; procedural rejection = free re-draft; escalation and second-request rounds free.",
+  "guarantee": {
+    "terms": [
+      "A missed committed delivery date is a full refund.",
+      "A procedural rejection is re-drafted free.",
+      "Escalation rounds and second-request review rounds are free."
+    ],
+    "applies_to": "Claimstead's work only; platform decisions are not guaranteed"
+  },
   "scope_fences": [
-    "Vrbo work is draft-only (no co-host mechanism for individual owners).",
-    "Original unedited evidence only.",
-    "No account access except Elite via the host's full-access co-host invite."
+    "Vrbo work is draft-only",
+    "Original unedited evidence files only",
+    "Claimstead never asks for a host's password",
+    "Elite is delivered via the host's full-access co-host invite",
+    "Elite excludes Japan entirely",
+    "PMS/API-connected listings are routed to Hosting Teams, not co-hosting",
+    "Host Damage Protection payouts are never split through Airbnb"
   ],
   "last_verified": "2026-12-14"
 }
