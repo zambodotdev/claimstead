@@ -1,7 +1,5 @@
 User-agent: *
 Allow: /
 Disallow: /start/
-Disallow: /cases/
-Disallow: /kit/
 
 Sitemap: https://claimstead.org/sitemap.xml

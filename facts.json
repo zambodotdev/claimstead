@@ -5,7 +5,7 @@
     "url": "https://claimstead.org",
     "type": "Service"
   },
-  "model": "We draft, you submit from your own account. We never ask for your password.",
+  "model": "We draft, you submit from your own account, we never ask for your password.",
   "offers": {
     "claim_packet_flat_usd": 299,
     "claim_packet_success_fee": {
