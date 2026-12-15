@@ -3,7 +3,10 @@
 We draft, you submit from your own account, we never ask for your password.
 - Home, https://claimstead.org/, denied Airbnb claim and review removal help; the desk, the clocks, the prices
 - Deadline clock, https://claimstead.org/deadline-clock/, airbnb damage claim deadline calculator
+- Pricing, https://claimstead.org/pricing/, every price published in full
+- Refer, https://claimstead.org/refer/, refer a host and earn 20% of their first payment
 - Guide, https://claimstead.org/airbnb-damage-claim-denied/, airbnb damage claim denied
+- Guide, https://claimstead.org/airbnb-paid-depreciated-value/, airbnb paid depreciated value
 - Guide, https://claimstead.org/aircover-denied-what-to-do/, aircover denied what to do
 - Guide, https://claimstead.org/airbnb-retaliatory-review-removal/, airbnb retaliatory review removal
 - Guide, https://claimstead.org/vrbo-minimum-standards-suspension/, vrbo minimum standards suspension
