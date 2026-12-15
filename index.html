@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<script>document.documentElement.classList.add('js')</script>
 <meta name="msvalidate.01" content="BC8FA9B2A205C9C4AD48381C5F6C5A56">
 <title>Claimstead, Denied Airbnb Claim &amp; Review Removal Help</title>
 <meta name="description" content="Denied Airbnb claim or review you can't remove? We draft, you submit from your own account. Packets from $99, Free Claim Review first.">
@@ -42,10 +43,11 @@ ul{padding-left:20px}li{margin:6px 0}
 ::view-transition-new(root){animation:cs-in .3s cubic-bezier(.22,.8,.3,1)}
 @keyframes cs-out{to{opacity:0}}
 @keyframes cs-in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
-main{animation:cs-in .3s cubic-bezier(.22,.8,.3,1)}
 @media (prefers-reduced-motion:reduce){main{animation:none}::view-transition-old(root),::view-transition-new(root){animation:none}}
 </style>
 
+<link rel="preload" href="fonts/source-serif-4.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/public-sans.woff2" as="font" type="font/woff2" crossorigin>
 <link href="fonts/fonts.css" rel="stylesheet">
 <style id="elite">
 :root{--canvas:#FAF9F6;--card:#FFFFFF;--wash:#F1F3F7;--ink950:#0A1120;--ink900:#131E33;--ink700:#31415E;--ink600:#4A5D7E;--ember:#C2410C;--ember7:#9A3412;--ember050:#FDF6F1;--hair:rgba(10,17,32,.09);--sh-float:0 1px 2px rgba(10,17,32,.06),0 12px 32px -8px rgba(10,17,32,.16);--sh-panel:0 2px 4px rgba(10,17,32,.05),0 24px 48px -16px rgba(10,17,32,.22);--ease:cubic-bezier(.23,1,.32,1)}
@@ -256,8 +258,8 @@ main table th{font-size:12.5px;letter-spacing:.09em;text-transform:uppercase;col
 @media (prefers-reduced-motion:reduce){.cs-marquee-track{animation:none}.rv{transition:none;transform:none}}
 </style>
 <style id="hero-motion">
-.hx{animation:cs-rise .8s var(--ease) both;animation-delay:var(--d,0s)}
-@keyframes cs-rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+.hx{animation:cs-rise .55s var(--ease) both;animation-delay:calc(var(--d,0s)*.55)}
+@keyframes cs-rise{from{transform:translateY(10px)}to{transform:none}}
 .cta-hero{animation:cs-glow 3.6s ease-in-out .9s infinite}
 @keyframes cs-glow{0%,100%{box-shadow:0 1px 2px rgba(59,36,18,.1),0 18px 36px -12px rgba(194,65,12,.55)}50%{box-shadow:0 1px 2px rgba(59,36,18,.1),0 20px 46px -10px rgba(194,65,12,.82),0 0 0 7px rgba(194,65,12,.07)}}
 .hero-prices{margin:0;font-size:13.5px;font-weight:600;letter-spacing:.02em;color:var(--ink600)}
@@ -302,17 +304,17 @@ main table th{font-size:12.5px;letter-spacing:.09em;text-transform:uppercase;col
 .cs-packet-stamp{position:absolute;bottom:13px;right:13px;border:2.5px solid var(--ember);color:var(--ember);font-weight:800;font-size:13px;letter-spacing:.09em;text-transform:uppercase;padding:7px 11px;border-radius:8px;background:rgba(255,255,255,.94);opacity:0;transform:rotate(6deg) scale(1.7);pointer-events:none}
 .cs-case.s-stamp .cs-packet-stamp{animation:cs-slam .45s var(--ease) forwards}
 @keyframes cs-slam{0%{opacity:0;transform:rotate(6deg) scale(1.7)}55%{opacity:1;transform:rotate(-5deg) scale(.92)}78%{transform:rotate(-3.4deg) scale(1.04)}100%{opacity:1;transform:rotate(-4deg) scale(1)}}
-.cs-case.armed .cs-denial{opacity:0;transform:translateY(10px) scale(.98)}
+.js .cs-case .cs-denial{opacity:0;transform:translateY(10px) scale(.98)}
 .cs-case.s-denial .cs-denial{opacity:1;transform:none}
-.cs-case.armed .cs-ev li{opacity:0;transform:translateX(-10px)}
+.js .cs-case .cs-ev li{opacity:0;transform:translateX(-10px)}
 .cs-case.s-ev .cs-ev li{opacity:1;transform:none}
 .cs-case.s-ev .cs-ev li:nth-child(2){transition-delay:.16s}
 .cs-case.s-ev .cs-ev li:nth-child(3){transition-delay:.32s}
-.cs-case.armed .cs-arrow{opacity:0;transform:translateX(-6px)}
+.js .cs-case .cs-arrow{opacity:0;transform:translateX(-6px)}
 .cs-case.s-ev .cs-arrow{opacity:1;transform:none}
-.cs-case.armed .cs-lines li{opacity:0;transform:translateY(8px)}
+.js .cs-case .cs-lines li{opacity:0;transform:translateY(8px)}
 .cs-case.s-packet .cs-lines li{opacity:1;transform:none}
-@media (max-width:640px){.cs-case-grid{grid-template-columns:1fr}.cs-arrow{transform:rotate(90deg);padding:2px 0}.cs-case.armed .cs-arrow{transform:rotate(90deg) translateX(-6px)}.cs-case.s-ev .cs-arrow{transform:rotate(90deg)}.cs-clock-cap{max-width:150px}}
+@media (max-width:640px){.cs-case-grid{grid-template-columns:1fr}.cs-arrow{transform:rotate(90deg);padding:2px 0}.js .cs-case .cs-arrow{transform:rotate(90deg) translateX(-6px)}.cs-case.s-ev .cs-arrow{transform:rotate(90deg)}.cs-clock-cap{max-width:150px}}
 @media (prefers-reduced-motion:reduce){.hx{animation:none}.cta-hero{animation:none}.cs-clock-dot{animation:none}.cs-case-in{transition:none}.cs-case .cs-denial,.cs-case .cs-ev li,.cs-case .cs-lines li,.cs-case .cs-arrow{opacity:1!important;transform:none!important;transition:none!important}.cs-case .cs-ev li:before{border-color:var(--ember);background:#fff center/14px no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 13 L10 18 L19 7' fill='none' stroke='%23C2410C' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}.cs-denial-stamp,.cs-packet-stamp{opacity:1;transform:rotate(-4deg);animation:none}}
 </style>
 <style id="hero-motion-2">
@@ -331,9 +333,9 @@ main table th{font-size:12.5px;letter-spacing:.09em;text-transform:uppercase;col
 /* 5. H1 masked line reveal with a soft blur settle (block lines on wide screens) */
 h1.hx{animation:none}
 .h1-line{display:block;overflow:hidden;padding-bottom:.13em;margin-bottom:-.13em}
-.h1-in{display:block;transform:translateY(112%);filter:blur(7px);animation:cs-lineup .95s var(--ease) forwards;animation-delay:var(--ld,0s)}
+.h1-in{display:block;transform:translateY(112%);filter:blur(2px);animation:cs-lineup .5s var(--ease) both;animation-delay:var(--ld,0s)}
 @keyframes cs-lineup{to{transform:translateY(0);filter:blur(0)}}
-@media (max-width:640px){.h1-line{display:inline;overflow:visible;padding:0;margin:0}.h1-in{display:inline;animation:none;transform:none;filter:none}h1.hx{animation:cs-rise .8s var(--ease) both;animation-delay:var(--d,0s)}}
+@media (max-width:640px){.h1-line{display:inline;overflow:visible;padding:0;margin:0}.h1-in{display:inline;animation:none;transform:none;filter:none}h1.hx{animation:cs-rise .55s var(--ease) both;animation-delay:calc(var(--d,0s)*.55)}}
 /* 4. CTA gravity: sheen sweep, magnetic-ready spring, premium focus */
 .cta-hero{position:relative;overflow:hidden;isolation:isolate;transition:transform .35s var(--ease)}
 .cta-hero:after{content:"";position:absolute;top:0;bottom:0;left:-70%;width:45%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.35),transparent);transform:skewX(-18deg);animation:cs-sheen 5.2s var(--ease) 1.6s infinite;pointer-events:none}
@@ -386,7 +388,7 @@ header.cs-cond{padding-top:7px;padding-bottom:7px;box-shadow:0 12px 30px -18px r
 <header><a class="logo" href="/"><svg aria-hidden="true" viewBox="0 0 24 24" width="26" height="26"><path d="M3 13 L12 4 L21 13" fill="none" stroke="#0A1120" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/><path d="M7.5 16.5 L10.8 20 L17 12.5" fill="none" stroke="#C2410C" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg>claimstead</a><a class="navcta" href="/start/">Free Claim Review</a></header>
 <main class="wrap">
 <p class="kicker hx" style="--d:.02s">For Airbnb and Vrbo hosts</p>
-<h1 class="hx" style="--d:.09s"><span class="h1-line"><span class="h1-in" style="--ld:.1s">Denied?</span></span> <span class="h1-line"><span class="h1-in" style="--ld:.22s">The clock is</span></span> <span class="h1-line"><span class="h1-in" style="--ld:.34s">still running.</span></span></h1>
+<h1 class="hx" style="--d:.09s"><span class="h1-line"><span class="h1-in" style="--ld:.03s">Denied?</span></span> <span class="h1-line"><span class="h1-in" style="--ld:.1s">The clock is</span></span> <span class="h1-line"><span class="h1-in" style="--ld:.17s">still running.</span></span></h1>
 <p class="standfirst hx" style="--d:.17s">Airbnb denied your damage claim, or a guest's review is punishing you for enforcing your own rules? We build the escalation packet for you, and the review of your case is free.</p>
 <p class="human hx" style="--d:.25s">Most hosts land here the night the denial does: photos still on the phone, guest long gone, clock already ticking. That is the exact week this desk exists for.</p>
 <p class="heroline hx" style="--d:.33s"><a class="cta cta-hero" href="/start/">Start my Free Claim Review</a><span class="micro">Free, start to finish. The verdict comes first.</span></p>
@@ -695,7 +697,6 @@ header.cs-cond{padding-top:7px;padding-bottom:7px;box-shadow:0 12px 30px -18px r
   function fullDenial(){if(dtext){clearInterval(typeTimer);dtext.textContent=full;dtext.classList.remove("typing");}}
   function all(){stages.forEach(function(c){box.classList.add(c);});fullDenial();}
   if(reduce){all();return;}
-  box.classList.add("armed");
   var timers=[],running=false,inview=false;
   function later(fn,ms){timers.push(setTimeout(fn,ms));}
   function stop(){timers.forEach(function(t){clearTimeout(t);});timers=[];running=false;}
