@@ -110,6 +110,32 @@
       .pressable:active { transform: scale(0.98); }
       .card-hover { transition: transform var(--dur-base) var(--ease-out), border-color var(--dur-fast) var(--ease-out); }
       @media (hover: hover) { .card-hover:hover { transform: translateY(-2px); } }
+      /* ---------- Funnel motion pass ---------- */
+      @keyframes stepIn { from { opacity: 0; transform: translateX(16px) translateY(var(--rise-md)); } to { opacity: 1; transform: translateX(0) translateY(0); } }
+      @keyframes captionIn { from { opacity: 0; transform: translateY(3px); } to { opacity: 1; transform: translateY(0); } }
+      @keyframes verdictStamp { 0% { opacity: 0; transform: scale(1.04); box-shadow: 0 20px 44px -12px rgba(10,17,32,0.38); } 55% { opacity: 1; } 100% { opacity: 1; transform: scale(1); box-shadow: 0 0 0 0 rgba(10,17,32,0); } }
+      @keyframes sweepX { from { background-size: 0% 3px; } to { background-size: 100% 3px; } }
+      @keyframes figurePulse { 0% { transform: scale(1); } 35% { transform: scale(1.055); } 100% { transform: scale(1); } }
+      @keyframes ringSettle { from { box-shadow: var(--shadow-float), 0 0 0 10px rgba(194,65,12,0.22); } to { box-shadow: var(--shadow-float), 0 0 0 0 rgba(194,65,12,0); } }
+      @keyframes ringFade { from { box-shadow: 0 0 0 10px rgba(194,65,12,0.20); } to { box-shadow: 0 0 0 0 rgba(194,65,12,0); } }
+      @keyframes payReveal { from { opacity: 0; transform: translateY(10px); max-height: 150px; } to { opacity: 1; transform: translateY(0); max-height: 2200px; } }
+      @keyframes stripIn { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
+      @keyframes circleDraw { from { stroke-dashoffset: 63; } to { stroke-dashoffset: 0; } }
+      .anim-step { animation: stepIn var(--dur-slow) var(--ease-out) backwards; }
+      .anim-caption { animation: captionIn var(--dur-base) var(--ease-out) backwards; }
+      .verdict-panel { animation: verdictStamp 420ms var(--ease-out) backwards; }
+      .sel-ring { animation: ringSettle 460ms var(--ease-out); }
+      .sel-ring-plain { animation: ringFade 460ms var(--ease-out); }
+      .pay-reveal { animation: payReveal 520ms var(--ease-sheet) backwards; }
+      .anim-strip { animation: stripIn var(--dur-sheet) var(--ease-sheet) backwards; }
+      .check-circle-path { stroke-dasharray: 63; stroke-dashoffset: 63; animation: circleDraw 520ms var(--ease-out) 60ms forwards; }
+      .btn, .method-btn { position: relative; overflow: hidden; }
+      .btn::after, .method-btn::after { content: ""; position: absolute; top: 0; bottom: 0; left: 0; width: 45%; background: linear-gradient(105deg, rgba(255,255,255,0) 0%, rgba(255,255,255,0.32) 50%, rgba(255,255,255,0) 100%); transform: translateX(-240%) skewX(-18deg); pointer-events: none; }
+      @media (hover: hover) { .btn:hover::after, .method-btn:hover::after { transition: transform 650ms var(--ease-out); transform: translateX(340%) skewX(-18deg); } }
+      .method-btn { transition: transform var(--dur-instant) var(--ease-out), opacity var(--dur-fast) var(--ease-out); }
+      .method-btn:active { transform: scale(0.98); }
+      .field { background-image: linear-gradient(var(--ember-600), var(--ember-600)); background-repeat: no-repeat; background-position: 0 100%; background-size: 0% 2px; transition: background-size var(--dur-base) var(--ease-out), border-color var(--dur-fast) var(--ease-out); }
+      .field:focus { background-size: 100% 2px; }
       @media (prefers-reduced-motion: reduce) {
         html { scroll-behavior: auto; }
         .anim-page, .anim-rise, .anim-scale { animation-name: fadeIn; }
@@ -118,6 +144,11 @@
         .progress-fill, .progress-step { transition: none; }
         .pressable:active { transform: none; }
         .card-hover:hover { transform: none; }
+        .anim-step, .anim-caption, .anim-strip, .verdict-panel, .sel-ring, .sel-ring-plain, .pay-reveal { animation: none; }
+        .check-circle-path { animation: none; stroke-dashoffset: 0; }
+        .field { transition: none; }
+        .btn::after, .method-btn::after { display: none; }
+        .method-btn:active { transform: none; }
       }
 
       /* ---------- Shell ---------- */
@@ -1050,13 +1081,15 @@
     function makeVerdictPanel(verdict, compact) {
       var isNo = verdict.tone === "no";
       var snapped = false;
+      var RM = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
       var panel = h("div", {
-        role: "status", "aria-label": "Free Claim Review verdict",
+        class: "verdict-panel", role: "status", "aria-label": "Free Claim Review verdict",
         style: "border-radius:16px;padding:24px;border:1px solid " + (isNo ? "var(--hairline)" : "rgba(194,65,12,0.25)") + ";background:" + (isNo ? "var(--surface-wash)" : "var(--ember-050)")
       });
       function anim(delay) { return snapped ? "" : "animation:riseIn var(--dur-slow) var(--ease-out) " + delay + "ms backwards"; }
       var head = h("p", { class: "eyebrow", style: "color:" + (isNo ? "var(--ink-600)" : "var(--ember-700)") + ";" + anim(0), text: "Free Claim Review, the verdict" });
-      var title = h("p", { class: "font-display", style: "margin:8px 0 0;font-size:26px;line-height:1.25;font-weight:540;letter-spacing:-0.005em;color:var(--ink-950);" + anim(0), text: verdict.title });
+      var titleAnim = RM ? anim(0) : "animation:riseIn var(--dur-slow) var(--ease-out) 0ms backwards, sweepX 480ms var(--ease-out) 320ms forwards";
+      var title = h("p", { class: "font-display", style: "margin:8px 0 0;font-size:26px;line-height:1.25;font-weight:540;letter-spacing:-0.005em;color:var(--ink-950);background-image:linear-gradient(var(--ember-500),var(--ember-500));background-repeat:no-repeat;background-position:0 100%;background-size:0% 3px;" + titleAnim, text: verdict.title });
       panel.appendChild(head); panel.appendChild(title);
       var linesWrap = h("div", { style: "margin-top:12px;display:grid;gap:8px" });
       verdict.lines.forEach(function (l, i) {
@@ -1239,6 +1272,8 @@
             state.shownDays = figureTarget;
             fig.firstChild.textContent = String(figureTarget);
           } else {
+            fig.firstChild.style.transformOrigin = "0% 100%";
+            fig.firstChild.style.animation = "figurePulse 520ms var(--ease-out)";
             var from = figureTarget > 14 ? Math.min(30, figureTarget) : 14;
             var start = performance.now();
             if (state.raf) cancelAnimationFrame(state.raf);
@@ -1595,7 +1630,9 @@
       $("#intake-progressbar").style.transform = "scaleX(" + ((intakeStep + 1) / INTAKE_STEPS.length) + ")";
       $("#intake-progress").setAttribute("aria-valuenow", String(intakeStep + 1));
       $("#intake-progress").setAttribute("aria-label", "Step " + (intakeStep + 1) + " of " + INTAKE_STEPS.length + ": " + INTAKE_STEPS[intakeStep]);
-      $("#intake-stepcaption").textContent = "Step " + (intakeStep + 1) + " of " + INTAKE_STEPS.length + " \u00b7 " + INTAKE_STEPS[intakeStep];
+      var capEl = $("#intake-stepcaption");
+      var capText = "Step " + (intakeStep + 1) + " of " + INTAKE_STEPS.length + " \u00b7 " + INTAKE_STEPS[intakeStep];
+      if (capEl.textContent !== capText) { capEl.textContent = capText; capEl.classList.remove("anim-caption"); void capEl.offsetWidth; capEl.classList.add("anim-caption"); }
       // live case summary: the case visibly assembles as answers land
       var clocks = intakeClocks();
       var amt = parseAmount(S.amount);
@@ -1627,7 +1664,7 @@
     function renderIntakeStep() {
       var root = $("#intake-panels");
       clearEl(root);
-      var panel = h("div", { class: "anim-rise" });
+      var panel = h("div", { class: "anim-step" });
       panel.style.display = "grid"; panel.style.gap = "24px";
       root.appendChild(panel);
       if (intakeStep === 0) buildStep0(panel);
@@ -1860,7 +1897,7 @@
         if ((o.id === "elite" || o.id === "pro") && !subDividerDone) { subDividerDone = true; list.appendChild(h("p", { style: "margin:12px 0 2px;font-size:13px;font-weight:700;letter-spacing:0.04em;text-transform:uppercase;color:var(--ink-600)", text: "For everything you run, not just this case" })); }
         var on = S.offerId === o.id;
         var card = h("button", {
-          type: "button", role: "radio", "aria-checked": String(on), class: "pressable",
+          type: "button", role: "radio", "aria-checked": String(on), class: "pressable" + (on ? " sel-ring" : ""),
           style: "width:100%;border-radius:16px;border:1px solid " + (on ? "var(--ember-600)" : "var(--hairline)") + ";padding:16px;text-align:left;cursor:pointer;background:" + (on ? "var(--ember-050)" : "var(--surface-card)") + (on ? ";box-shadow:var(--shadow-float)" : "")
         });
         var top = h("span", { style: "display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 12px" }, [
@@ -1953,7 +1990,7 @@
       function routeCard(id, title, body) {
         var on = S.feeRoute === id;
         var b = h("button", {
-          type: "button", role: "radio", "aria-checked": String(on), class: "pressable",
+          type: "button", role: "radio", "aria-checked": String(on), class: "pressable" + (on ? " sel-ring" : ""),
           style: "border-radius:16px;border:1px solid " + (on ? "var(--ember-600)" : "var(--hairline)") + ";padding:16px;text-align:left;cursor:pointer;background:" + (on ? "var(--ember-050)" : "var(--surface-card)") + (on ? ";box-shadow:var(--shadow-float)" : "")
         }, [
           h("span", { style: "display:block;font-size:15px;font-weight:700;color:var(--ink-950)", text: title }),
@@ -2022,7 +2059,7 @@
       }
       bodyText += S.feeRoute === "flat" ? " Total with rush: $449 flat." : " With the success-fee route: $249 upfront ($99 + $150 rush), plus 30% of recovery, capped at $1,500 total.";
       var b = h("button", {
-        type: "button", role: "checkbox", "aria-checked": String(on), class: "pressable",
+        type: "button", role: "checkbox", "aria-checked": String(on), class: "pressable" + (on ? " sel-ring-plain" : ""),
         style: "display:flex;width:100%;align-items:flex-start;gap:12px;border-radius:16px;border:1px solid " + (on ? "var(--ember-600)" : "var(--hairline)") + ";padding:16px;text-align:left;cursor:pointer;background:" + (on ? "var(--ember-050)" : "var(--surface-card)")
       }, [
         h("span", { "aria-hidden": "true", style: "display:flex;height:24px;width:24px;flex-shrink:0;align-items:center;justify-content:center;border-radius:6px;font-size:13px;font-weight:700;margin-top:2px;" + (on ? "background:var(--ember-600);color:#fff" : "border:2px solid var(--hairline-strong);color:transparent"), text: "\u2713" }),
@@ -2281,7 +2318,7 @@
       var state = { selected: (window.ApplePaySession && window.ApplePaySession.canMakePayments && window.ApplePaySession.canMakePayments()) ? "applepay" : "card", interacted: false, payState: "idle", orderId: "", recordFailed: false, deliveryFailed: false, note: "", instance: null, cancelled: false };
       livePaymentPanels.push(state);
 
-      var section = h("section", { "aria-label": "Payment", class: "pay-panel anim-scale", style: "margin-top:20px" });
+      var section = h("section", { "aria-label": "Payment", class: "pay-panel pay-reveal", style: "margin-top:20px" });
       var headBox = h("div", { style: "padding:16px 20px 12px;background:var(--surface-wash)" });
       headBox.appendChild(h("p", { class: "eyebrow", style: "color:var(--ink-600)", text: "Payment \u00b7 after your case review \u00b7 through PayPal" }));
       headBox.appendChild(h("p", { class: "tnum", style: "margin:6px 0 0;font-size:15px;font-weight:600;line-height:1.45;color:var(--ink-950)", text: cfg.offerName + " \u00b7 Claimstead \u00b7 " + cfg.priceLabel }));
@@ -2320,7 +2357,7 @@
         clearEl(bodyBox);
         var box = h("div", { role: "status", style: "border-radius:12px;border:1px solid var(--hairline);background:var(--surface-card);padding:16px;text-align:center" });
         var svgWrap = h("span", { style: "display:block" });
-        svgWrap.innerHTML = '<svg aria-hidden="true" viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="#177245" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin:0 auto"><circle cx="12" cy="12" r="10" stroke-opacity="0.3"/><path class="check-draw-path" d="M7.5 12.5 L10.8 15.8 L16.8 8.8"/></svg>';
+        svgWrap.innerHTML = '<svg aria-hidden="true" viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="#177245" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin:0 auto"><circle class="check-circle-path" cx="12" cy="12" r="10" stroke-opacity="0.3"/><path class="check-draw-path" d="M7.5 12.5 L10.8 15.8 L16.8 8.8"/></svg>';
         box.appendChild(svgWrap);
         box.appendChild(h("p", { style: "margin:8px 0 0;font-size:17px;font-weight:600;color:var(--state-ok)", text: "Payment approved through PayPal" }));
         var line = h("p", { style: "margin:4px 0 0;font-size:13.5px;line-height:1.6;color:var(--ink-600)" });
@@ -2354,6 +2391,7 @@
 
       function renderMethods() {
         clearEl(bodyBox);
+        bodyBox.classList.remove("anim-fade"); void bodyBox.offsetWidth; bodyBox.classList.add("anim-fade");
         var group = h("div", { style: "display:grid;gap:10px", role: "group", "aria-label": "Choose how to pay, all through PayPal" });
         FUNDING.forEach(function (f) {
           var isSel = state.selected === f.id;
@@ -2519,7 +2557,7 @@
     }
 
     function makeDeliveryEmailStrip(c) {
-      var wrap = h("div", { class: "card", style: "margin-top:20px;padding:20px" });
+      var wrap = h("div", { class: "card anim-strip", style: "margin-top:20px;padding:20px" });
       wrap.appendChild(h("p", { class: "font-display", style: "margin:0;font-size:17px;font-weight:700;color:var(--ink-950)", text: "Where your packet and your review reply go" }));
       wrap.appendChild(h("p", { style: "margin:6px 0 0;font-size:13.5px;line-height:1.6;color:var(--ink-600)", text: "One email, asked once: your packet, your case page, and the written review reply are delivered here. Add it now and the payment panel below opens straight to your payment options." }));
       var form = h("form", { style: "margin-top:12px;display:flex;flex-wrap:wrap;gap:8px" });
@@ -2564,7 +2602,7 @@
       var banner = h("div", { class: "card anim-scale", role: "status", style: "border-color:#CBE8D6;background:var(--state-ok-soft);padding:16px 20px" });
       var bTop = h("div", { style: "display:flex;align-items:center;gap:10px" });
       var chk = h("span", { style: "display:inline-flex" });
-      chk.innerHTML = '<svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#177245" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path class="check-draw-path" d="M8 12.5 L11 15.5 L16 9.5"/></svg>';
+      chk.innerHTML = '<svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#177245" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle class="check-circle-path" cx="12" cy="12" r="10"/><path class="check-draw-path" d="M8 12.5 L11 15.5 L16 9.5"/></svg>';
       bTop.appendChild(chk);
       bTop.appendChild(h("p", { class: "font-display", style: "margin:0;font-size:19px;font-weight:700;color:var(--state-ok)", text: "Case #" + c.id + " is open." }));
       banner.appendChild(bTop);
