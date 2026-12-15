@@ -11,11 +11,7 @@
       "name": "Claim Packet, Denied-Claim Escalation",
       "price_usd": 299,
       "unit": "per case",
-      "success_fee_route": {
-        "upfront_usd": 99,
-        "recovery_share_percent": 30,
-        "total_cap_usd": 1500
-      }
+      "note": "$299 flat. Whatever money comes back is 100% yours. We never take a cut of your recovery."
     },
     {
       "name": "Rush delivery add-on",
