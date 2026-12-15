@@ -146,6 +146,58 @@ h1,h2,.clockbox .big,.card .price{font-family:"Source Serif 4","Source Serif Fal
 <h1>Denied? The clock is still running.</h1>
 <p class="standfirst">We draft, you submit from your own account, we never ask for your password.</p>
 <p>You have 14 days from checkout. The free review gives you a verdict before you pay anything.</p>
+<div class="toolbox" style="background:linear-gradient(150deg,#131E33 0%,#0A1120 70%);border-radius:24px;padding:clamp(22px,4vw,32px);margin:20px 0;color:#fff;box-shadow:0 2px 4px rgba(10,17,32,.05),0 24px 48px -16px rgba(10,17,32,.22)">
+<p style="margin:0;font-family:Georgia,serif;font-size:clamp(26px,4vw,34px);font-weight:600;line-height:1.1">How many days do you have left?</p>
+<p style="margin:8px 0 0;font-size:15px;line-height:1.6;color:rgba(255,255,255,.82)">Pick the platform and the checkout date. Your walls appear here, free, no account, no email.</p>
+<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:16px">
+<button type="button" class="cs-plat" data-p="airbnb" style="flex:1 1 120px;min-height:48px;border-radius:12px;border:1px solid rgba(255,255,255,.25);background:#fff;color:#0A1120;font-weight:700;font-size:15px;cursor:pointer">Airbnb</button>
+<button type="button" class="cs-plat" data-p="vrbo" style="flex:1 1 120px;min-height:48px;border-radius:12px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.08);color:rgba(255,255,255,.88);font-weight:700;font-size:15px;cursor:pointer">Vrbo</button>
+</div>
+<label style="display:block;margin-top:14px;font-size:13px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:rgba(255,255,255,.65)">Guest checkout date
+<input type="date" class="cs-date" style="display:block;width:100%;margin-top:8px;min-height:56px;border-radius:12px;border:none;padding:0 16px;font-size:19px;font-weight:700;color:#0A1120;background:#fff;box-sizing:border-box">
+</label>
+<div class="cs-out" aria-live="polite" style="margin-top:16px;font-size:15.5px;line-height:1.65;color:rgba(255,255,255,.9)">Your deadlines appear the moment you pick a date.</div>
+<p style="margin:14px 0 0"><a class="cta" href="/start/">Get my free claim review</a></p>
+</div>
+<script>
+(function(){
+  var box=document.currentScript.previousElementSibling;
+  var plat='airbnb', dateEl=box.querySelector('.cs-date'), out=box.querySelector('.cs-out');
+  function fmt(d){return d.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});}
+  function render(){
+    box.querySelectorAll('.cs-plat').forEach(function(b){
+      var on=b.getAttribute('data-p')===plat;
+      b.style.background=on?'#fff':'rgba(255,255,255,.08)';
+      b.style.color=on?'#0A1120':'rgba(255,255,255,.88)';
+    });
+    if(!dateEl.value){out.textContent='Your deadlines appear the moment you pick a date.';return;}
+    var co=new Date(dateEl.value+'T00:00:00'); if(isNaN(co.getTime()))return;
+    var today=new Date(); today.setHours(0,0,0,0);
+    var since=Math.round((today-co)/86400000);
+    if(since<0){out.textContent='That date is in the future. Checkout dates are in the past; pick the day your guest actually checked out.';return;}
+    var d14=new Date(co); d14.setDate(d14.getDate()+14);
+    var left14=14-since;
+    if(plat==='vrbo'){
+      out.innerHTML= left14>0
+        ? '<strong style="color:#fff">'+left14+' days left</strong> to file the one Vrbo damage claim for this stay, due '+fmt(d14)+'. Vrbo allows one claim per stay, so the first filing is the whole case. Counted from checkout, the latest start; damage earlier in the stay moves the wall sooner.'
+        : '<strong style="color:#fff">The 14-day window for this stay has passed</strong> (it closed '+fmt(d14)+'). The free review will tell you honestly what, if anything, is still possible.';
+      return;
+    }
+    var d30=new Date(co); d30.setDate(d30.getDate()+30);
+    var left30=30-since;
+    if(left14>0){
+      out.innerHTML='<strong style="color:#fff">'+left14+' days left</strong> to get Support involved and your documentation in, wall: '+fmt(d14)+'. Then the Host Damage Protection Payment Request Form is due by day 30, '+fmt(d30)+'. Counted from checkout, the latest start; damage earlier in the stay moves the day-14 wall sooner.';
+    } else if(left30>0){
+      out.innerHTML='<strong style="color:#fff">The day-14 wall has passed</strong> ('+fmt(d14)+'). The day-30 form window is still open for <strong style="color:#fff">'+left30+' days</strong>, until '+fmt(d30)+'. The free review will tell you honestly what footing is left.';
+    } else {
+      out.innerHTML='<strong style="color:#fff">Both walls have passed for this checkout date</strong> (day 14: '+fmt(d14)+', day 30: '+fmt(d30)+'). On these dates this claim has no route left, and the free review will say so plainly rather than sell you anything.';
+    }
+  }
+  box.querySelectorAll('.cs-plat').forEach(function(b){b.addEventListener('click',function(){plat=b.getAttribute('data-p');render();});});
+  dateEl.addEventListener('change',render);
+  render();
+})();
+</script>
 <h2>The fee, worked</h2>
 <p>Two ways to pay for the packet. The flat fee is cheaper once recovery passes about $667. The success route is cheaper below it, and costs $99 if nothing comes back.</p>
 <table style="width:100%;border-collapse:collapse;font-size:15px;margin:14px 0">
@@ -168,7 +220,7 @@ h1,h2,.clockbox .big,.card .price{font-family:"Source Serif 4","Source Serif Fal
 <button type="submit" class="cta" style="border:none;cursor:pointer">Send me the checklist</button>
 </form>
 <p style="font-size:13px;color:var(--dim)">Delivered through our form provider (FormSubmit); what we collect and why is in <a href="/privacy/">Privacy</a>.</p>
-<div class="clockbox"><p class="big">How many days do you have left?</p><p>Enter your checkout date in the live clock, free, no account, no email to see your deadlines.</p><p><a class="cta" href="/start/">Check my deadline, free</a></p></div>
+
 <h2>Pricing</h2>
 <p>Scope, in plain terms: this desk drafts platform claims only. It does not sell, file, or advise on insurance of any kind, including Washington-state Host Damage Protection (which an insurer reviews), Vrbo Property Damage Protection, Booking.com US Host Property Insurance, Airbnb Host Liability Insurance, or a claim on your own policy. If your case is one of those, the free review says so and there is nothing to buy.</p>
 <p>Every price is on this page. The free review always comes before any payment. If we miss a delivery date we committed to, that case's fee is refunded in full.</p>
