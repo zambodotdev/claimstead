@@ -175,6 +175,7 @@
 
       /* ---------- Buttons ---------- */
       .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; border: none; cursor: pointer; text-decoration: none; min-height: 48px; padding: 10px 22px; border-radius: 12px; font-weight: 650; transition: background-color var(--dur-fast) var(--ease-out), transform var(--dur-instant) var(--ease-out), opacity var(--dur-fast) var(--ease-out); }
+      a, button, input, select, textarea, [role="button"] { touch-action: manipulation; }
       #intake-actions .btn { min-height: 48px; }
       .btn:active { transform: scale(0.98); }
       .btn-primary { background: var(--ember-600); color: #fff; }
@@ -381,6 +382,7 @@
           <h1 class="font-display" style="margin:8px 0 0;font-size:34px;line-height:1.12;font-weight:560;letter-spacing:-0.01em;color:var(--ink-950)">Two minutes. Then it&rsquo;s our problem.</h1>
           <p style="margin:12px 0 0;padding:12px 16px;border-radius:16px;border:1px solid rgba(194,65,12,0.35);background:var(--ember-050);font-size:14.5px;line-height:1.6;font-weight:600;color:var(--ink-900)">We draft, you submit from your own account, we never ask for your password. Airbnb bans credential sharing, and drafting is the legitimate route. (Elite portfolio cases run through your Airbnb co-host invite instead.)</p>
           <p id="intake-carry" hidden style="margin:12px 0 0;border-radius:12px;padding:10px 14px;background:var(--surface-wash);font-size:13.5px;font-weight:600;color:var(--ink-900)"></p>
+          <p id="intake-carry-index" hidden style="margin:8px 0 0;font-size:13.5px;font-weight:600"><a href="/airbnb-denial-wording-index/" style="color:var(--ember-700);text-decoration:underline;text-underline-offset:3px">See every wording hosts have reported in the denial wording index, and report yours</a></p>
           <div class="steps-strip" style="margin-top:16px;display:grid;gap:12px;padding:16px" id="intake-expect" aria-label="How this works"></div>
           <p style="margin:12px 0 0;font-size:13px;font-weight:600;color:var(--ink-600)">No account, no phone, no uploads at intake, the only name we ever ask is optional, on the last step, and only so a cleaner or co-host who sent you gets their referral recorded. Your email is asked only after the verdict, as the deadline reminder.</p>
           <div style="margin-top:16px;border-radius:16px;padding:14px 16px;background:var(--surface-wash);font-size:14px;line-height:1.65;color:var(--ink-900)">
@@ -597,6 +599,20 @@
 
     var STANDARD_DELIVERY_DAYS = 5;
     var RUSH_DELIVERY_DAYS = 2;
+
+    // Pricing-sanity thresholds (2026-12-15 audit, on the record's
+    // own amounts and recovery proxy): the packet price does not
+    // move, its floor does. Judged on the fightable amount (the full
+    // claimed amount on a denied case; the unpaid gap on an
+    // underpaid one). Below the floor the packet is not sold at all:
+    // at that size the $299 fee would eat most or all of what a win
+    // would likely bring back. Through the honest band the packet
+    // sells, with the fee's weight named in the verdict and the
+    // arithmetic. Below the rush gate, rush is offered only when it
+    // is the route that lands inside the binding wall.
+    var PACKET_HONEST_NO_FLOOR = 1000;
+    var PACKET_HONEST_BAND_TOP = 1600;
+    var PACKET_RUSH_GATE = 1582;
 
     function deliveryDateFor(createdAtIso, rush) {
       var d = new Date(createdAtIso);
@@ -898,6 +914,98 @@
       return null;
     }
 
+    // ---------- packet pricing sanity: the floor, the band, the rush gate ----------
+    // The fightable amount: what the packet can actually fight for.
+    // A denied case fights for the full claimed amount. An underpaid
+    // case fights only for the unpaid gap, and the offer on the table
+    // is the amount in the platform's wording the host pasted (the
+    // verdict has always read it that way), so the gap is the claim
+    // minus the first dollar figure in that wording. Where no offer
+    // figure can be read, the full amount stands, the same reading
+    // the funnel has always used.
+    function offeredAmountIn(said) {
+      var m = /\$\s*([0-9][0-9,]*(?:\.[0-9]{1,2})?)/.exec(String(said || ""));
+      if (!m) return null;
+      var n = parseAmount(m[1]);
+      return isNaN(n) ? null : n;
+    }
+    function fightableAmount(amountAtStake, partialOffer, platformSaid) {
+      var amount = Math.max(0, Math.round(Number(amountAtStake) || 0));
+      if (!partialOffer) return amount;
+      var offered = offeredAmountIn(platformSaid);
+      if (offered == null || offered >= amount) return amount;
+      return amount - offered;
+    }
+    function fightableAmountForCase(c) {
+      var w = sessionWording[c.id] || {};
+      return fightableAmount(c.amountAtStake, c.partialOffer, w.platformSaid);
+    }
+    function fightPhrase(amountAtStake, partialOffer, fight) {
+      var claimed = Math.max(0, Math.round(Number(amountAtStake) || 0));
+      return partialOffer
+        ? "the unpaid gap is $" + fmtAmount(fight) + " of the $" + fmtAmount(claimed) + " claimed, and that gap is what the packet can fight for"
+        : "the amount the packet can fight for is $" + fmtAmount(fight);
+    }
+    // The floor and the band apply to the packet on a denied or
+    // underpaid damage case: the cases the pricing audit measured.
+    // A first filing that was never denied is not floored here, and
+    // no other offer is touched.
+    function packetPricingApplies(input) {
+      if (!input || input.offerId !== "packet") return false;
+      if (["damage-denied", "damage-new", "escalation"].indexOf(input.claimType) < 0) return false;
+      return input.claimType !== "damage-new" || !!input.partialOffer;
+    }
+    function applyPacketPricing(input, v) {
+      if (!v || v.tone === "no" || !packetPricingApplies(input)) return v;
+      var fight = fightableAmount(input.amountAtStake, input.partialOffer, input.platformSaid);
+      if (!(fight > 0)) return v;
+      if (fight < PACKET_HONEST_NO_FLOOR) {
+        return {
+          tone: "no",
+          title: "Verdict: the honest no on the packet at this size, free.",
+          lines: [
+            "The packet is not sold on this case, and the reason is the size of the fight: " + fightPhrase(input.amountAtStake, input.partialOffer, fight) + ", and at that size the $299 fee would eat most or all of what a win would likely bring back. A fee that takes the recovery is not a service, so there is no packet and no payment link on this verdict.",
+            "Everything free stays yours: this verdict, the case file below with your dates and your gaps, the decoder where your wording matches its set, and the steps in the lines that follow, which are the desk\u2019s own read and yours to run yourself. If this stay also left a review you are fighting, that is a separate case with its own route, and this answer does not close it."
+          ].concat(v.lines),
+          gaps: v.gaps
+        };
+      }
+      if (fight <= PACKET_HONEST_BAND_TOP) {
+        return {
+          tone: v.tone,
+          title: v.title,
+          lines: v.lines.concat([
+            "One weight on this case, named before any payment: " + fightPhrase(input.amountAtStake, input.partialOffer, fight) + ", and at that size the $299 fee is a large share of what a win would likely bring back. The route is real, which is why the packet is sold at all, and the arithmetic below shows the fee against your number before you decide."
+          ]),
+          gaps: v.gaps
+        };
+      }
+      return v;
+    }
+    // The rush gate, shared by every surface that pitches rush: at
+    // a fightable amount below the gate, rush is offered only when
+    // standard delivery lands after the binding wall and rush lands
+    // inside it. The binding wall is the last deadline the packet
+    // can serve: the day-30 form on Airbnb, the one 14-day filing
+    // date on Vrbo.
+    function bindingWallLeft(platform, clocks) {
+      if (!clocks) return null;
+      if (platform === "airbnb") return clocks.escLeft;
+      if (platform === "vrbo") return clocks.fileLeft;
+      return null;
+    }
+    function rushGate(fight, platform, clocks) {
+      if (!(fight > 0) || fight >= PACKET_RUSH_GATE) return { gated: false, allowed: true, stdInside: true, rushInside: true, wallLeft: bindingWallLeft(platform, clocks) };
+      var left = bindingWallLeft(platform, clocks);
+      if (left == null) return { gated: true, allowed: false, stdInside: true, rushInside: false, wallLeft: null };
+      var stdInside = left >= STANDARD_DELIVERY_DAYS;
+      var rushInside = left >= RUSH_DELIVERY_DAYS;
+      return { gated: true, allowed: !stdInside && rushInside, stdInside: stdInside, rushInside: rushInside, wallLeft: left };
+    }
+    function rushGateForCase(c) {
+      return rushGate(fightableAmountForCase(c), c.platform, clocksFor(c.checkoutDate));
+    }
+
     // ---------- The Free Claim Review verdict (ported logic) ----------
     // A JUDGMENT computed from the host's own inputs, including the
     // honest-no path: no filing path, no payment link.
@@ -1025,7 +1133,7 @@
           "Claimstead is draft-only on Vrbo, forever: Vrbo has no co-host or team mechanism for individual owners, and we never touch a Vrbo credential. Vrbo Property Damage Protection is insurance, and insurance is out of scope for this desk."
         ];
         if (clocks) vlines.push("On this checkout date: " + daysLabel(14 - clocks.daysSince) + " left in the 14-day filing window (file by " + clocks.fileDate + ").");
-        return { tone: clocks && 14 - clocks.daysSince <= 3 ? "tight" : "go", title: "Verdict: a one-shot Vrbo filing.", lines: vlines, gaps: gaps };
+        return applyPacketPricing(input, { tone: clocks && 14 - clocks.daysSince <= 3 ? "tight" : "go", title: "Verdict: a one-shot Vrbo filing.", lines: vlines, gaps: gaps });
       }
       if (input.platform === "vrbo") {
         return {
@@ -1063,7 +1171,7 @@
         if (clocks && clocks.daysSince < 0) nlines.push("That checkout date is still in the future, both clocks start on the checkout date itself. Open the case now and the packet is ready before the clock starts.");
         else if (clocks && clocks.fileLeft < 0) nlines.push("One hard truth on these dates: the day-14 wall has already passed, so Support involvement and documentation would be late. The review will tell you plainly what that costs the filing, and what can still be done inside the day-30 form window (" + daysLabel(clocks.escLeft) + " on that clock).");
         else if (clocks) nlines.push("Inside the wall: " + daysLabel(clocks.fileLeft) + " on day 14, " + daysLabel(clocks.escLeft) + " on the day-30 form. File once, file complete.");
-        return { tone: clocks && clocks.daysSince >= 0 && clocks.fileLeft <= 3 ? "tight" : "go", title: "Verdict: a first filing, build it complete.", lines: nlines, gaps: gaps };
+        return applyPacketPricing(input, { tone: clocks && clocks.daysSince >= 0 && clocks.fileLeft <= 3 ? "tight" : "go", title: "Verdict: a first filing, build it complete.", lines: nlines, gaps: gaps });
       }
       var flines = [];
       if (attempts >= 1 && (input.claimType === "damage-denied" || input.claimType === "escalation")) flines.push("Already denied, this is escalation work, not filing help. The escalation desk is this service\u2019s whole segment: the case after the denial.");
@@ -1091,7 +1199,7 @@
       else if (clocks && clocks.fileLeft < 0) flines.push("The day-14 wall has passed on this checkout date; the live route is the escalation plus the day-30 Payment Request Form, " + daysLabel(clocks.escLeft) + " on that clock.");
       else if (clocks) flines.push("Inside the wall: " + daysLabel(clocks.fileLeft) + " on day 14, " + daysLabel(clocks.escLeft) + " on the day-30 form.");
       if (clocks && clocks.fileLeft > 1) flines.push("The wait, against your wall: your full review and exact price land within 24 hours, " + (clocks.fileLeft - 1) + " days before your wall on " + clocks.fileDate + ". Waiting for the review does not spend your window.");
-      return { tone: clocks && clocks.daysSince >= 0 && clocks.fileLeft <= 3 ? "tight" : "go", title: input.partialOffer ? "Verdict: a partial offer, a lowball, answered on the full amount." : "Verdict: an escalation case.", lines: flines, gaps: gaps };
+      return applyPacketPricing(input, { tone: clocks && clocks.daysSince >= 0 && clocks.fileLeft <= 3 ? "tight" : "go", title: input.partialOffer ? "Verdict: a partial offer, a lowball, answered on the full amount." : "Verdict: an escalation case.", lines: flines, gaps: gaps });
     }
     function verdictInputFor(c, platformSaid, secondRejection) {
       return {
@@ -1100,7 +1208,8 @@
         attemptsUsed: c.attemptsUsed == null ? null : c.attemptsUsed,
         partialOffer: !!c.partialOffer, secondRejection: secondRejection || "",
         retaliationFor: c.retaliationFor || null,
-        propertyState: c.propertyState || "", claimKind: c.claimKind || ""
+        propertyState: c.propertyState || "", claimKind: c.claimKind || "",
+        amountAtStake: c.amountAtStake || 0, offerId: c.offer || ""
       };
     }
     function statusIndexFor(status) {
@@ -2218,6 +2327,11 @@
         if (carryNoteText) { carryEl.textContent = carryNoteText; carryEl.hidden = false; }
         else { carryEl.hidden = true; carryEl.textContent = ""; }
       }
+      // decoder carry-overs get the index link under the pill: the
+      // wording the host decoded sits in a public, counted index, and
+      // a wording the decoder could not read can be reported there.
+      var carryIndexEl = $("#intake-carry-index");
+      if (carryIndexEl) carryIndexEl.hidden = !(urlCarry && urlCarry.from === "denial-decoder");
       // expectation strip
       var ex = $("#intake-expect");
       clearEl(ex);
@@ -2657,14 +2771,33 @@
       return box;
     }
     function buildRushToggle() {
-      var on = S.rush;
       var clocks = intakeClocks();
+      // The rush gate (pricing sanity): below the gate amount, this
+      // toggle exists only when rush is the route that lands inside
+      // the binding wall. Otherwise the slot carries the reason in
+      // plain words, and a rush flag set under a different amount
+      // does not survive into the case.
+      var fightI = fightableAmount(parseAmount(S.amount) || 0, S.partialOffer, S.platformSaid);
+      var gateI = rushGate(fightI, S.platform, clocks);
+      if (gateI.gated && !gateI.allowed) {
+        if (S.rush) { S.rush = false; saveDraft(); }
+        var note = h("div", { class: "card", "data-rush-not-offered": "", style: "padding:16px;border-radius:16px;font-size:13.5px;line-height:1.6" });
+        note.appendChild(h("p", { style: "margin:0;font-weight:700;color:var(--ink-950)", text: "Rush, not offered on this case" }));
+        note.appendChild(h("p", { style: "margin:4px 0 0;color:var(--ink-600)", text: gateI.wallLeft == null
+          ? "At $" + fmtAmount(fightI) + " at stake, the $150 is sold only when rush is the route that lands inside a deadline wall, and no wall on this case needs it. Standard delivery stands."
+          : gateI.stdInside
+            ? "Standard delivery lands inside your wall, so at $" + fmtAmount(fightI) + " at stake the $150 would buy comfort only, and comfort is not sold. Rush is offered at this size only when it is the route that lands inside the wall."
+            : "Even rush lands after your wall on these dates, so it is not sold as a rescue it cannot make. Standard delivery stands, and the milestone table on your verdict measures the same wall." }));
+        return note;
+      }
+      var on = S.rush;
       var bodyText = "Standard delivery is " + STANDARD_DELIVERY_DAYS + " days, published, so rush is priced against a known.";
       if (clocks && S.platform === "airbnb") {
         bodyText += clocks.fileLeft - STANDARD_DELIVERY_DAYS >= 0
           ? " Your wall is in " + clocks.fileLeft + " days: standard makes it with " + (clocks.fileLeft - STANDARD_DELIVERY_DAYS) + " days of margin. Rush buys certainty, not survival."
           : " Your wall is in " + clocks.fileLeft + " days: standard delivery does not make it. Rush is the route that does.";
       }
+      if (gateI.gated && gateI.allowed) bodyText += " At this size rush is offered for one reason only: standard delivery lands after your wall, and rush lands inside it.";
       bodyText += " Total with rush: $449 flat.";
       var b = h("button", {
         type: "button", role: "checkbox", "aria-checked": String(on), class: "pressable" + (on ? " sel-ring-plain" : ""),
@@ -2746,7 +2879,8 @@
         platformSaid: "", evidence: [], attemptsUsed: null,
         partialOffer: false, secondRejection: "",
         retaliationFor: null,
-        propertyState: S.propertyState || "", claimKind: S.claimKind || ""
+        propertyState: S.propertyState || "", claimKind: S.claimKind || "",
+        amountAtStake: 0, offerId: S.offerId || ""
       });
       var id = nextCaseId();
       var c = {
@@ -2787,7 +2921,8 @@
         attemptsUsed: S.attempts.trim() === "" ? null : Math.max(0, Math.min(20, Math.round(Number(S.attempts)) || 0)),
         partialOffer: S.partialOffer, secondRejection: S.secondRejection,
         retaliationFor: S.retaliationFor || null,
-        propertyState: S.propertyState || "", claimKind: S.claimKind || ""
+        propertyState: S.propertyState || "", claimKind: S.claimKind || "",
+        amountAtStake: Math.max(0, Math.round(parseAmount(S.amount) || 0)), offerId: S.offerId || ""
       });
       var id = nextCaseId();
       var c = {
@@ -3628,11 +3763,15 @@
         return rbox;
       }
       if (c.offer !== "packet") return null;
-      var amount = Math.round(c.amountAtStake || 0);
+      // The arithmetic runs on the fightable amount: the full claim
+      // on a denied case, the unpaid gap on an underpaid one.
+      var amount = fightableAmountForCase(c);
       if (!(amount > 0)) return null;
       var total = 299 + (c.rush ? 150 : 0);
       var box = h("div", { "data-keep-table": "packet", style: "margin-top:12px;border-radius:12px;padding:14px 16px;background:var(--surface-wash)" });
-      box.appendChild(h("p", { class: "tnum", style: "margin:0;font-size:14px;font-weight:600;line-height:1.65;color:var(--ink-900)", text: platformLabel(c.platform) + (c.claimType === "damage-new" ? " claim: $" : " denied: $") + fmtAmount(amount) + ", the amount in dispute, in your numbers." }));
+      box.appendChild(h("p", { class: "tnum", style: "margin:0;font-size:14px;font-weight:600;line-height:1.65;color:var(--ink-900)", text: c.partialOffer
+        ? platformLabel(c.platform) + " paid part of the $" + fmtAmount(Math.round(c.amountAtStake || 0)) + ": $" + fmtAmount(amount) + " still unpaid, the amount the packet fights for, in your numbers."
+        : platformLabel(c.platform) + (c.claimType === "damage-new" ? " claim: $" : " denied: $") + fmtAmount(amount) + ", the amount in dispute, in your numbers." }));
       box.appendChild(h("p", { class: "tnum", style: "margin:4px 0 0;font-size:14px;font-weight:600;line-height:1.65;color:var(--ink-900)", text: c.rush ? "The packet with rush: $449, once ($299 + $150 rush). Whatever comes back, that number does not move." : "The packet: $299, once. Whatever comes back, that number does not move." }));
       box.appendChild(h("p", { class: "tnum", style: "margin:6px 0 0;font-size:17px;font-weight:700;line-height:1.55;color:var(--ink-950)", text: "If $" + fmtAmount(amount) + " comes back, you keep $" + fmtAmount(amount) + ". All of it." }));
       box.appendChild(h("p", { style: "margin:4px 0 0;font-size:13.5px;font-weight:600;line-height:1.6;color:var(--ink-900)", text: FLAT_PACKET_LINE }));
@@ -3640,6 +3779,9 @@
         box.appendChild(h("p", { class: "tnum", style: "margin:6px 0 0;font-size:13.5px;line-height:1.6;color:var(--ink-700)", text: "The packet pays for itself if $" + fmtAmount(total) + " of the $" + fmtAmount(amount) + " comes back." }));
       } else {
         box.appendChild(h("p", { class: "tnum", style: "margin:6px 0 0;font-size:13.5px;line-height:1.6;color:var(--ink-700)", text: "Your claim is smaller than the packet price. The math only works if the listing rating and the next bookings matter more than the $" + fmtAmount(amount) + "; the free verdict above says whether we think the case is there." }));
+      }
+      if (amount >= PACKET_HONEST_NO_FLOOR && amount <= PACKET_HONEST_BAND_TOP) {
+        box.appendChild(h("p", { class: "tnum", style: "margin:6px 0 0;font-size:13.5px;font-weight:600;line-height:1.6;color:var(--ink-900)", text: "Honest band: at $" + fmtAmount(amount) + " the packet can fight for, the $299 fee is a large share of what a win would likely bring back. It is named here, in the arithmetic, before you pay, not after." }));
       }
       box.appendChild(h("p", { style: "margin:6px 0 0;font-size:13px;font-weight:600;line-height:1.6;color:var(--ink-900)", text: "If our full read of your file finds no case, the $299 comes back in full." }));
       return box;
@@ -3673,19 +3815,75 @@
         row(1, "Full read and gap list", "Done, free. It is in your case file above.", "Free");
         var stdDate = deliveryDateFor(c.createdAt, false);
         var rushDate = deliveryDateFor(c.createdAt, true);
-        var r2 = row(2, "Escalation packet, drafted against " + (c.platform === "airbnb" ? "Airbnb\u2019s" : "the platform\u2019s") + " exact wording, in your hands by " + (c.rush ? rushDate : stdDate), c.rush ? "Rush is on: 48-hour delivery." : "Standard delivery, " + STANDARD_DELIVERY_DAYS + " days.", c.rush ? "$449 flat" : "$299 flat");
-        var tog = h("button", { type: "button", class: "btn btn-ghost pressable", "data-rush-toggle": "", style: "flex:1 1 100%;margin-top:8px", text: c.rush ? "Rush is on (+$150). Tap to return to standard delivery by " + stdDate + ", $299 flat." : "+$150: in your hands by " + rushDate + " instead." });
-        tog.addEventListener("click", function () {
-          // Rush is priced into the PayPal order, so it can only be
-          // switched while the case is unpaid; a paid case never
-          // gains or sheds it here.
-          var fresh = getCase(c.id);
-          if (!fresh || isPaid(fresh)) return;
-          updateCase(c.id, { rush: !fresh.rush });
-          renderVerdictView(c.id);
-          showView("verdict");
-        });
-        r2.appendChild(tog);
+        // The dated promise in this row is measured against the
+        // case's binding filing wall before it prints (round-2 swarm
+        // fix): for an Airbnb damage case the last deadline the
+        // packet can serve is the day-30 form date; for a Vrbo
+        // damage case it is the one 14-day filing date. A delivery
+        // date that lands after that wall is never presented as
+        // landing in time: the row detail names the wall and says
+        // which route, if any, still lands inside it, and the rush
+        // toggle never pitches rush as a rescue it cannot make.
+        var wall = null;
+        var mClocks = clocksFor(c.checkoutDate);
+        var mDamage = ["damage-denied", "damage-new", "escalation"].indexOf(c.claimType) >= 0;
+        if (mClocks && mDamage && (c.platform === "airbnb" || c.platform === "vrbo")) {
+          var wallDay = addDays(new Date(c.checkoutDate + "T00:00:00"), c.platform === "airbnb" ? 30 : 14);
+          var createdDay = new Date(c.createdAt);
+          if (!isNaN(wallDay.getTime()) && !isNaN(createdDay.getTime())) {
+            var stdDay = new Date(createdDay); stdDay.setDate(stdDay.getDate() + STANDARD_DELIVERY_DAYS);
+            var rushDay = new Date(createdDay); rushDay.setDate(rushDay.getDate() + RUSH_DELIVERY_DAYS);
+            var dayOnly = function (d) { return new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime(); };
+            wall = {
+              name: c.platform === "airbnb" ? "day-30 form date" : "14-day filing date",
+              dateLabel: c.platform === "airbnb" ? mClocks.escDate : mClocks.fileDate,
+              stdLate: dayOnly(stdDay) > dayOnly(wallDay),
+              rushLate: dayOnly(rushDay) > dayOnly(wallDay)
+            };
+          }
+        }
+        var r2detail = c.rush ? "Rush is on: 48-hour delivery." : "Standard delivery, " + STANDARD_DELIVERY_DAYS + " days.";
+        var togText = c.rush ? "Rush is on (+$150). Tap to return to standard delivery by " + stdDate + ", $299 flat." : "+$150: in your hands by " + rushDate + " instead.";
+        // The rush gate (pricing sanity): below the gate amount,
+        // rush is pitched only when it is the route that lands
+        // inside the binding wall, and the row says that is why.
+        // Where standard delivery already lands inside the wall at
+        // that size, there is no toggle and the row says so. A case
+        // already carrying rush keeps its toggle, so it can always
+        // be switched back off.
+        var fightM = fightableAmountForCase(c);
+        var rushGatedM = fightM > 0 && fightM < PACKET_RUSH_GATE;
+        var rushNeededM = !!(wall && wall.stdLate && !wall.rushLate);
+        if (wall && wall.rushLate) {
+          r2detail = (c.rush ? "Rush is on, and even rush lands after your " : "Even rush lands after your ") + wall.name + ", " + wall.dateLabel + ". No delivery route puts the packet in your hands before that date.";
+          if (!c.rush) togText = "+$150: rush brings it to " + rushDate + ", still after the " + wall.name + ".";
+        } else if (wall && wall.stdLate && !c.rush) {
+          r2detail = "Standard delivery lands after your " + wall.name + ", " + wall.dateLabel + ". Rush is the route that lands inside it.";
+          if (rushGatedM) r2detail += " At this size rush is offered only for that reason.";
+        }
+        if (rushGatedM && !rushNeededM && !c.rush && !(wall && wall.rushLate)) {
+          r2detail = wall
+            ? "Rush is not pitched on this case: standard delivery lands inside your " + wall.name + ", " + wall.dateLabel + ", so the $150 would buy comfort only, and at $" + fmtAmount(fightM) + " at stake comfort is not sold. At this size rush is offered only when it is the route that lands inside the wall."
+            : "Rush is not pitched on this case: at $" + fmtAmount(fightM) + " at stake, rush is offered only when it is the route that lands inside a deadline wall, and no wall on this case needs it.";
+        }
+        var r2 = row(2, "Escalation packet, drafted against " + (c.platform === "airbnb" ? "Airbnb\u2019s" : "the platform\u2019s") + " exact wording, in your hands by " + (c.rush ? rushDate : stdDate), r2detail, c.rush ? "$449 flat" : "$299 flat");
+        if (!rushGatedM || rushNeededM || c.rush) {
+          var tog = h("button", { type: "button", class: "btn btn-ghost pressable", "data-rush-toggle": "", style: "flex:1 1 100%;margin-top:8px", text: togText });
+          tog.addEventListener("click", function () {
+            // Rush is priced into the PayPal order, so it can only be
+            // switched while the case is unpaid; a paid case never
+            // gains or sheds it here. A tap on a paid case is not left
+            // dead, though: the verdict view re-renders into the paid
+            // state, where this toggle no longer exists.
+            var fresh = getCase(c.id);
+            if (!fresh) return;
+            if (isPaid(fresh)) { renderVerdictView(c.id); showView("verdict"); return; }
+            updateCase(c.id, { rush: !fresh.rush });
+            renderVerdictView(c.id);
+            showView("verdict");
+          });
+          r2.appendChild(tog);
+        }
         row(3, "Escalation round if " + (c.platform === "airbnb" ? "Airbnb" : "the platform") + " pushes back", c.platform === "airbnb" ? "The day-30 form is prepared if they still say no." : "Prepared from the same file, no second fee.", "Included, $0");
       } else {
         row(1, "Scan and bucket verdict", "Done, free. It is in your case file above.", "Free");
@@ -3698,6 +3896,7 @@
     }
 
     var caseFileSent = null; // { id, email } once this session sent a case file from the verdict view
+    var caseRecordSent = {}; // case id -> true once this session has sent the desk its case record, from either email control
     /** The case file is the email capture (winner mechanic 3): one
      *  ask, under the file, framed as delivery of the file itself.
      *  Sending it fires the same case record the reminder list and
@@ -3724,9 +3923,13 @@
         var fresh = getCase(c.id);
         // Same split as the reminder signup: a paid case forwards
         // the email with its delivery; an unpaid case sends the case
-        // record the desk's follow-up runs from.
+        // record the desk's follow-up runs from. The record goes
+        // once per case per session, whichever email control sends
+        // it first: the desk's reminder sequence runs off this
+        // record, and a duplicate would double the touches the
+        // two-email promise caps.
         if (fresh && isPaid(fresh)) deliverCase(fresh, fresh.paymentOrderId || "");
-        else if (fresh) postDeskRecord(caseRecordPayload(fresh));
+        else if (fresh && !caseRecordSent[c.id]) { caseRecordSent[c.id] = true; postDeskRecord(caseRecordPayload(fresh)); }
         caseFileSent = { id: c.id, email: email };
         renderVerdictView(c.id);
         showView("verdict");
@@ -3761,6 +3964,7 @@
     // ---------- verdict view (shown right after a case is saved) ----------
     function verdictForCase(c) {
       var v = c.verdict;
+      var fromStore = !!v;
       if (!v) {
         var w0 = sessionWording[c.id] || {};
         v = caseVerdict(verdictInputFor(c, w0.platformSaid || "", w0.secondRejection || ""));
@@ -3784,6 +3988,16 @@
           var freshVerdict = caseVerdict(verdictInputFor(c, w.platformSaid || "", w.secondRejection || ""));
           if (freshVerdict.tone === "no") return freshVerdict;
         }
+      }
+      // A verdict stored before the pricing floor existed (or under
+      // an amount the host has since corrected) is re-judged against
+      // the floor here, at the one door every render passes through:
+      // a stored go under the floor must not keep a packet panel in
+      // front of the host. A verdict computed fresh above already
+      // carries the floor, so it is not applied twice.
+      if (fromStore && !isPaid(c)) {
+        var w2 = sessionWording[c.id] || {};
+        return applyPacketPricing(verdictInputFor(c, w2.platformSaid || "", w2.secondRejection || ""), v);
       }
       return v;
     }
@@ -3841,21 +4055,44 @@
         var card = h("div", { class: "card", style: "margin-top:20px;padding:20px" });
         card.appendChild(h("p", { class: "eyebrow", style: "color:var(--ember-700)", text: "Delivery, against your wall" }));
         var wallLine = "Standard delivery is " + STANDARD_DELIVERY_DAYS + " days; rush is in your hands within 48 hours. The exact delivery date committed at purchase prints here and on your case page. It is the guarantee trigger: miss it and you are refunded in full.";
-        if (c.platform === "airbnb") {
+        if (c.platform === "airbnb" && clocks.fileLeft >= 0) {
           wallLine += clocks.fileLeft - (c.rush ? RUSH_DELIVERY_DAYS : STANDARD_DELIVERY_DAYS) >= 0
             ? " Against your wall: " + (c.rush ? "rush" : "standard delivery") + " lands " + (clocks.fileLeft - (c.rush ? RUSH_DELIVERY_DAYS : STANDARD_DELIVERY_DAYS)) + " days before your day-14 wall, and the day-30 form follows it. Order now and it holds."
             : " Against your wall: your day-14 wall is in " + clocks.fileLeft + " days, inside the " + STANDARD_DELIVERY_DAYS + "-day standard window" + (c.rush ? "; rush lands inside it." : ", so the rush route is the one that lands inside it.");
+        } else if (c.platform === "airbnb") {
+          // The day-14 wall has passed, the normal posture of a
+          // denied claim (the filing went in, the denial came back),
+          // so the live wall is the day-30 form and the delivery
+          // promise is measured against that clock (round-2 swarm
+          // fix: this branch previously measured the passed day-14
+          // wall and printed its negative day count). A route that
+          // lands after the form date is named as landing after it.
+          var routeDays = c.rush ? RUSH_DELIVERY_DAYS : STANDARD_DELIVERY_DAYS;
+          var routeName = c.rush ? "Rush" : "Standard delivery";
+          if (clocks.escLeft - routeDays > 0) {
+            wallLine += " Against your wall: the day-14 wall has passed, and the live deadline is the day-30 form on " + clocks.escDate + ". " + routeName + " lands " + (clocks.escLeft - routeDays) + " days before it. Order now and it holds.";
+          } else if (clocks.escLeft - routeDays === 0) {
+            wallLine += " Against your wall: the day-14 wall has passed, and the live deadline is the day-30 form on " + clocks.escDate + ". " + routeName + " lands on that date itself. Order now and it holds.";
+          } else if (!c.rush && clocks.escLeft - RUSH_DELIVERY_DAYS >= 0) {
+            wallLine += " Against your wall: the day-14 wall has passed, and the live deadline is the day-30 form on " + clocks.escDate + ". Standard delivery lands after it, so the rush route is the one that lands inside it.";
+          } else {
+            wallLine += " Against your wall: the day-14 wall has passed, and the day-30 form date, " + clocks.escDate + ", is " + (clocks.escLeft === 0 ? "today" : "in " + clocks.escLeft + (clocks.escLeft === 1 ? " day" : " days")) + ". No delivery route lands before it: even rush arrives after that date. The packet is drafted to the same standard, and it cannot be in your hands before the form is due.";
+          }
         }
         card.appendChild(h("p", { class: "tnum", style: "margin:8px 0 0;font-size:14px;line-height:1.65;color:var(--ink-700)", text: wallLine }));
         card.appendChild(h("p", { class: "tnum", style: "margin:6px 0 0;font-size:14px;font-weight:700;color:var(--ink-950)", text: "Delivery date committed at purchase: " + delivery + "." }));
-        if (c.platform === "airbnb" && !c.rush && !isPaid(c) && clocks.fileLeft - STANDARD_DELIVERY_DAYS < 0) {
+        if (c.platform === "airbnb" && !c.rush && !isPaid(c) && clocks.fileLeft - STANDARD_DELIVERY_DAYS < 0 && rushGateForCase(c).allowed) {
           var rushBtn = h("button", { type: "button", class: "btn btn-primary pressable", style: "margin-top:12px", text: "Switch this case to rush, in your hands within 48 hours (+$150)" });
           rushBtn.addEventListener("click", function () {
             // Rush is priced into the PayPal order, so it can only be
             // switched on while the case is unpaid. A paid case never
-            // gains rush here; there is no second charge to take it with.
+            // gains rush here; there is no second charge to take it
+            // with. A tap on a paid case re-renders the verdict view
+            // into the paid state rather than landing dead.
             var freshCase = getCase(c.id);
-            if (!freshCase || isPaid(freshCase) || freshCase.rush) return;
+            if (!freshCase) return;
+            if (isPaid(freshCase)) { renderVerdictView(c.id); showView("verdict"); return; }
+            if (freshCase.rush) return;
             updateCase(c.id, { rush: true });
             renderVerdictView(c.id);
             showView("verdict");
@@ -3931,9 +4168,11 @@
         // the review reply and reminders can actually reach the buyer.
         // If it is not paid, this signup is the moment the desk first
         // holds anything on the case: send the case record the
-        // reminder list and the pre-payment touches run from.
+        // reminder list and the pre-payment touches run from. Once
+        // per case per session: the case-file capture above sends
+        // the same record, and a duplicate would double the touches.
         if (fresh && isPaid(fresh)) deliverCase(fresh, fresh.paymentOrderId || "");
-        else if (fresh) postDeskRecord(caseRecordPayload(fresh));
+        else if (fresh && !caseRecordSent[c.id]) { caseRecordSent[c.id] = true; postDeskRecord(caseRecordPayload(fresh)); }
       });
       wrap.appendChild(form);
       wrap.appendChild(privacyLine());

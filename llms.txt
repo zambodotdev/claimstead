@@ -7,8 +7,9 @@ We draft, you submit from your own account, we never ask for your password.
 - Refer, https://claimstead.org/refer/, refer a host and earn 20% of their first payment
 - Guide, https://claimstead.org/airbnb-damage-claim-denied/, airbnb damage claim denied
 - Tool, https://claimstead.org/airbnb-denial-decoder/, airbnb denial decoder: paste the denial wording, get the plain-English meaning, the clock, and the route
+- Tool, https://claimstead.org/airbnb-denial-wording-index/, airbnb denial wording index: every way airbnb says no, each wording with what it triggers, the clock it starts, and its report count from 1,018 collected host questions, plus the form where hosts report a wording the desk has not seen
 - Guide, https://claimstead.org/how-much-does-it-cost-to-appeal-an-airbnb-damage-claim/, how much does it cost to appeal an airbnb damage claim: every route priced, the free appeal, the $299 flat claim packet, review removal at $49 plus $100 only if removed
-- Data, https://claimstead.org/airbnb-claim-denial-data/, airbnb claim denial data: 1,018 host questions counted and sorted by topic, intent, and stage, the full cluster map, and the Avada 2024 outcome figures with their attribution
+- Data, https://claimstead.org/airbnb-claim-denial-data/, airbnb claim denial data: 1,018 host questions counted and sorted by topic, intent, and stage, the full cluster map, and the Avada Properties 2023 outcome figures with their attribution
 - Guide, https://claimstead.org/airbnb-paid-depreciated-value/, airbnb paid depreciated value
 - Guide, https://claimstead.org/aircover-denied-what-to-do/, aircover denied what to do
 - Guide, https://claimstead.org/airbnb-retaliatory-review-removal/, airbnb retaliatory review removal
