@@ -774,6 +774,18 @@
       saveCases(cs);
       refreshCaseCount();
     }
+    function deleteCase(id) {
+      saveCases(loadCases().filter(function (cs) { return cs.id !== id; }));
+      // The standalone payment records belong to the case: deleting
+      // the case for good removes them too, so nothing of it is left
+      // on this device. Case IDs are never reused (SEQ_KEY only
+      // climbs), so no future case could inherit them either way.
+      try {
+        var rest = loadPaidOrders().filter(function (r) { return r.caseId !== id; });
+        localStorage.setItem(PAID_ORDERS_KEY, JSON.stringify(rest));
+      } catch (e) {}
+      refreshCaseCount();
+    }
     function refreshCaseCount() {
       var n = loadCases().length;
       var badge = $("#cases-count");
@@ -1461,7 +1473,7 @@
     var currentView = "home";
     function showView(name) {
       stopAllLive();
-      closeAllPaymentPanels();
+      closeAllPaymentPanels($("#view-" + name));
       currentView = name;
       ["home", "intake", "verdict", "cases"].forEach(function (v) {
         var el = $("#view-" + v);
@@ -1888,25 +1900,45 @@
       dateWrap.appendChild(fieldLabel("When did the guest check out?", "intake-checkout", "Deadlines run from the damage, not from the denial. Your checkout date is the latest they can start, so this count is the most generous one; damage earlier in the stay moves the wall sooner. Tap the closest one:"));
       var chips = h("div", { style: "margin-top:12px;display:flex;flex-wrap:wrap;gap:8px", role: "group", "aria-label": "Quick checkout dates" });
       var pickRef = {};
-      var pick = makeDatePick({ id: "intake-checkout", ariaLabel: "Guest checkout date", onDark: false, inputRef: pickRef, onChange: function (v) { S.checkoutDate = v; saveDraft(); renderIntakeStep(); } });
+      var clockZone = h("div", { style: "margin-top:16px" });
+      var dateChips = [];
+      function renderClockZone() {
+        clearEl(clockZone);
+        var clocks = intakeClocks();
+        var dateProblem = S.checkoutDate ? checkoutDateProblem(S.checkoutDate) : "";
+        if (dateProblem) {
+          clockZone.appendChild(h("p", { role: "alert", style: "margin:0;font-size:14px;font-weight:600;line-height:1.6;color:var(--ember-700)", text: dateProblem }));
+        } else if (clocks && S.checkoutDate) {
+          clockZone.classList.add("anim-fade");
+          clockZone.appendChild(S.platform === "airbnb" ? makeClockReadout(clocks, S.checkoutDate, true) : makePlatformClockNote(S.platform, S.claimType, S.checkoutDate, clocks));
+        } else {
+          clockZone.appendChild(h("p", { style: "margin:0;font-size:14px;font-weight:500;color:var(--ember-700)", text: S.platform === "airbnb" ? "Your live countdown appears the moment you pick a date." : "Pick the date. The review works from it, and your platform\u2019s own windows are confirmed in the verdict." }));
+        }
+      }
+      function refreshDateChips() {
+        dateChips.forEach(function (dc) { dc.btn.setAttribute("aria-pressed", String(S.checkoutDate === dc.value)); });
+      }
+      // Typing in this field must never rebuild the step. A native
+      // date input commits a partial year as a change event
+      // mid-typing (the first year digit already reads as a value,
+      // year 0002), and the old handler answered that event with a
+      // full step rebuild: the input was destroyed under the typist,
+      // the partial value locked in, and the remaining digits went
+      // nowhere. The hero field never had the problem because its
+      // change handler only re-renders its readouts. So this handler
+      // updates the clock zone and the quick chips in place, and the
+      // input the user is typing in is never touched.
+      var pick = makeDatePick({ id: "intake-checkout", ariaLabel: "Guest checkout date", onDark: false, inputRef: pickRef, onChange: function (v) { S.checkoutDate = v; saveDraft(); renderClockZone(); refreshDateChips(); } });
       if (S.checkoutDate) { pick.input.value = S.checkoutDate; pick.render(); }
       [{ label: "Today", value: isoDaysAgo(0) }, { label: "Yesterday", value: isoDaysAgo(1) }, { label: "3 days ago", value: isoDaysAgo(3) }, { label: "A week ago", value: isoDaysAgo(7) }, { label: "10 days ago", value: isoDaysAgo(10) }, { label: "13 days ago", value: isoDaysAgo(13) }].forEach(function (c) {
-        chips.appendChild(chipBtn(c.label, S.checkoutDate === c.value, function () { S.checkoutDate = c.value; saveDraft(); renderIntakeStep(); }));
+        var chipEl = chipBtn(c.label, S.checkoutDate === c.value, function () { S.checkoutDate = c.value; saveDraft(); renderIntakeStep(); });
+        dateChips.push({ btn: chipEl, value: c.value });
+        chips.appendChild(chipEl);
       });
       dateWrap.appendChild(chips);
       var pickHolder = h("div", { style: "margin-top:12px" }, [pick.el]);
       dateWrap.appendChild(pickHolder);
-      var clockZone = h("div", { style: "margin-top:16px" });
-      var clocks = intakeClocks();
-      var dateProblem = S.checkoutDate ? checkoutDateProblem(S.checkoutDate) : "";
-      if (dateProblem) {
-        clockZone.appendChild(h("p", { role: "alert", style: "margin:0;font-size:14px;font-weight:600;line-height:1.6;color:var(--ember-700)", text: dateProblem }));
-      } else if (clocks && S.checkoutDate) {
-        clockZone.classList.add("anim-fade");
-        clockZone.appendChild(S.platform === "airbnb" ? makeClockReadout(clocks, S.checkoutDate, true) : makePlatformClockNote(S.platform, S.claimType, S.checkoutDate, clocks));
-      } else {
-        clockZone.appendChild(h("p", { style: "margin:0;font-size:14px;font-weight:500;color:var(--ember-700)", text: S.platform === "airbnb" ? "Your live countdown appears the moment you pick a date." : "Pick the date. The review works from it, and your platform\u2019s own windows are confirmed in the verdict." }));
-      }
+      renderClockZone();
       dateWrap.appendChild(clockZone);
       dateWrap.appendChild(h("p", { class: "fhelp", text: "Managers, and Pro buyers: use your most recent checkout. Pro and Elite are set up after this review, Elite under a written agreement. No single case is filed from this form." }));
       panel.appendChild(dateWrap);
@@ -2162,6 +2194,13 @@
       var st = document.createElement("style");
       st.textContent = "@media (min-width:640px){.feeroute-grid{grid-template-columns:1fr 1fr !important}}";
       fs.appendChild(st);
+      // The success-fee route's own number, stated where the route is
+      // presented, selected or not: at the full claim, what the fees
+      // come to and what the host keeps.
+      var routeClaim = Math.round(parseAmount(S.amount) || 0);
+      if (routeClaim > 0) {
+        fs.appendChild(h("p", { class: "tnum", style: "margin:10px 0 0;font-size:13.5px;font-weight:700;line-height:1.6;color:var(--ink-950)", text: "Success-fee route, in numbers: " + successFeeKeepLine(routeClaim, S.rush) }));
+      }
       if (S.feeRoute === "success-fee") {
         var detail = h("div", { class: "anim-fade", style: "margin-top:12px;display:grid;gap:12px" });
         detail.appendChild(h("p", { style: "margin:0;font-size:13.5px;font-weight:600;line-height:1.6;color:var(--ink-900)", text: "The $99 start, preselected by your amount; the flat route stays one tap above if you want it. That trades a higher total on a big win for nothing owed on a loss. You can switch routes any time before you pay; once the $99 start is paid, this case runs on the success-fee route." }));
@@ -2179,6 +2218,22 @@
       }
       return fs;
     }
+    /** Success-fee math at a given recovery, one definition for every
+     *  surface that presents it: the upfront ($99, plus the $150 rush
+     *  when it is on) comes first, then 30% of what came back, with
+     *  the total never passing the $1,500 all-in cap. "You keep" is
+     *  what is left of the recovery after ALL of it, never just after
+     *  the percentage. */
+    function successFeeFigures(recovered, rush) {
+      var upfront = 99 + (rush ? 150 : 0);
+      var fee = Math.min(Math.round(recovered * 0.3), Math.max(0, 1500 - upfront));
+      var total = upfront + fee;
+      return { upfront: upfront, fee: fee, total: total, keep: Math.max(0, recovered - total) };
+    }
+    function successFeeKeepLine(recovered, rush) {
+      var f = successFeeFigures(recovered, rush);
+      return "If the platform pays your $" + fmtAmount(recovered) + " in full, total fees are $" + fmtAmount(f.total) + " (your $" + fmtAmount(f.upfront) + " upfront plus $" + fmtAmount(f.fee) + "), and you keep $" + fmtAmount(f.keep) + ".";
+    }
     function buildWorkedTable(claim) {
       var upfront = 99 + (S.rush ? 150 : 0);
       var wrap = h("div", { style: "overflow:hidden;border-radius:12px;border:1px solid var(--hairline)" });
@@ -2191,12 +2246,11 @@
       table.appendChild(thead);
       var tbody = h("tbody");
       [0, Math.round(claim / 2), claim].forEach(function (rec) {
-        var fee = Math.min(Math.round(rec * 0.3), Math.max(0, 1500 - upfront));
-        var total = upfront + Math.max(0, fee);
+        var figs = successFeeFigures(rec, S.rush);
         var tr = h("tr", { style: "border-top:1px solid var(--hairline)" }, [
           h("td", { class: "tnum", style: "padding:10px 14px;font-weight:600;color:var(--ink-900)", text: rec === 0 ? "Platform pays $0" : "Platform pays $" + rec.toLocaleString("en-US") }),
-          h("td", { class: "tnum", style: "padding:10px 14px;color:var(--ink-700)", text: "$" + total.toLocaleString("en-US") }),
-          h("td", { class: "tnum", style: "padding:10px 14px;color:var(--ink-700)", text: "$" + Math.max(0, rec - total).toLocaleString("en-US") + " of the recovery" })
+          h("td", { class: "tnum", style: "padding:10px 14px;color:var(--ink-700)", text: "$" + figs.total.toLocaleString("en-US") }),
+          h("td", { class: "tnum", style: "padding:10px 14px;color:var(--ink-700)", text: "$" + figs.keep.toLocaleString("en-US") + " of the recovery" })
         ]);
         tbody.appendChild(tr);
       });
@@ -2486,16 +2540,28 @@
     function loadPayPalSubSdk() {
       if (paypalSubSdk()) return Promise.resolve(true);
       if (paypalSubScriptPromise) return paypalSubScriptPromise;
+      var settled = false;
       paypalSubScriptPromise = new Promise(function (resolve) {
+        function finish(ok) {
+          if (settled) return;
+          settled = true;
+          // A failed attempt must not poison the cache: if it stayed,
+          // the panel's retry would re-read this attempt's failure
+          // instead of loading again. Clearing it makes the next call
+          // a genuinely fresh attempt (and if the script lands late,
+          // the paypalSubSdk() check at the top catches it).
+          if (!ok) paypalSubScriptPromise = null;
+          resolve(ok);
+        }
         var script = document.createElement("script");
         script.src = PAYPAL_SUB_SDK_SRC;
         script.async = true;
         script.setAttribute("data-namespace", "paypal_subscriptions");
         script.setAttribute("data-paypal-sdk", "claimstead-subscriptions");
-        script.onload = function () { resolve(!!paypalSubSdk()); };
-        script.onerror = function () { paypalSubScriptPromise = null; resolve(false); };
+        script.onload = function () { finish(!!paypalSubSdk()); };
+        script.onerror = function () { finish(false); };
         document.head.appendChild(script);
-        window.setTimeout(function () { resolve(!!paypalSubSdk()); }, 4500);
+        window.setTimeout(function () { finish(!!paypalSubSdk()); }, 4500);
       });
       return paypalSubScriptPromise;
     }
@@ -2511,9 +2577,25 @@
     var LOCK_MARK = '<svg aria-hidden="true" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>';
 
     var livePaymentPanels = [];
-    function closeAllPaymentPanels() {
-      livePaymentPanels.forEach(function (p) { try { if (p.instance && p.instance.close) p.instance.close(); } catch (e) {} p.cancelled = true; });
-      livePaymentPanels = [];
+    /** Tear down payment panels. One exception: a panel that was just
+     *  rendered into the view being shown (keepViewEl) is not stale, it
+     *  is the incoming view's own panel. Every entry flow renders first
+     *  and switches views second (submitIntake, the email strip, the
+     *  cases nav), so cancelling the incoming panel here strands it
+     *  mid-mount: its async load resolves, sees the cancelled flag, and
+     *  aborts in silence. Panels whose section has left the document
+     *  are always torn down, kept view or not. */
+    function closeAllPaymentPanels(keepViewEl) {
+      var keep = [];
+      livePaymentPanels.forEach(function (p) {
+        var el = p.sectionEl || null;
+        var detached = !!el && !document.contains(el);
+        var inKeptView = !!(keepViewEl && el && keepViewEl.contains(el));
+        if (inKeptView && !detached) { keep.push(p); return; }
+        try { if (p.instance && p.instance.close) p.instance.close(); } catch (e) {}
+        p.cancelled = true;
+      });
+      livePaymentPanels = keep;
     }
 
     /** The payment panel: funding order Apple Pay, Google Pay, card,
@@ -2528,12 +2610,29 @@
       livePaymentPanels.push(state);
 
       var section = h("section", { "aria-label": "Payment", class: "pay-panel pay-reveal", style: "margin-top:20px" });
+      state.sectionEl = section;
+      if (c.offer === "review-removal" && c.platform !== "airbnb") {
+        // Review removal is an Airbnb-only product: on any other
+        // platform the panel is the routing message alone. It never
+        // carries the $49 price header or a PayPal line, on a fresh
+        // case or on a case saved before this guard existed.
+        var routeBox = h("div", { style: "padding:16px 20px 20px" });
+        var wp0 = h("div", { role: "status", style: "max-width:520px;margin:0 auto;text-align:center" });
+        wp0.appendChild(h("p", { style: "margin:0;font-size:15px;font-weight:700;color:var(--ink-950)", text: "Review removal is an Airbnb-only product" }));
+        wp0.appendChild(h("p", { style: "margin:6px 0 0;font-size:13.5px;line-height:1.6;color:var(--ink-600)", text: "This case sits on " + platformLabel(c.platform) + ", and the removal packet is built on Airbnb's policy test, which has no counterpart there. There is nothing to pay on this case; the verdict above sets out what does exist on your platform." }));
+        routeBox.appendChild(wp0);
+        section.appendChild(routeBox);
+        return section;
+      }
       var headBox = h("div", { style: "padding:16px 20px 12px;background:var(--surface-wash)" });
       headBox.appendChild(h("p", { class: "eyebrow", style: "color:var(--ink-600)", text: cfg.offerName + " \u00b7 $" + fmtAmount(cfg.amount) + " \u00b7 through PayPal" }));
       headBox.appendChild(h("p", { class: "tnum", style: "margin:6px 0 0;font-size:15px;font-weight:600;line-height:1.45;color:var(--ink-950)", text: cfg.offerName + " \u00b7 Claimstead \u00b7 " + cfg.priceLabel }));
       headBox.appendChild(h("p", { style: "margin:4px 0 0;font-size:13px;line-height:1.55;color:var(--ink-600)", text: "The service name and the amount are on the order line itself, so you see both before you approve. Every option below runs through PayPal, here on this page. You approve here. Nothing redirects you anywhere." }));
       if (c.offer === "packet" && c.feeRoute === "success-fee") {
         headBox.appendChild(h("p", { style: "margin:8px 0 0;font-size:13px;font-weight:600;line-height:1.6;color:var(--ink-900)", text: SUCCESS_FEE_SENTENCE + " Nothing back, nothing more owed." }));
+        if (c.amountAtStake > 0) {
+          headBox.appendChild(h("p", { class: "tnum", style: "margin:4px 0 0;font-size:13px;font-weight:600;line-height:1.6;color:var(--ink-900)", text: successFeeKeepLine(c.amountAtStake, c.rush) }));
+        }
       }
       if (c.offer === "review-removal") {
         headBox.appendChild(h("p", { style: "margin:8px 0 0;font-size:13px;font-weight:600;line-height:1.6;color:var(--ink-900)", text: "Your $100 is invoiced only if the review is confirmed removed, verified on your public listing and shown to you before and after first. It is never charged automatically, we do not keep your payment method, and no other invoice is ever sent on this case. " + REVIEW_EARNED }));
@@ -2684,20 +2783,36 @@
       }
 
       function mountSubscriptionButtons() {
+        // Mounting is an explicit (re)activation: a retry after a
+        // failure starts from a clean flag, not from whatever an
+        // earlier teardown left behind.
+        state.cancelled = false;
         state.payState = "loading";
+        var mountSeq = (state.mountSeq || 0) + 1;
+        state.mountSeq = mountSeq;
+        var settled = false;
         var statusLine = bodyBox.children[1];
         if (statusLine) statusLine.textContent = "Connecting PayPal\u2026";
+        function failMount() {
+          if (settled || state.cancelled || state.mountSeq !== mountSeq) return;
+          settled = true;
+          window.clearTimeout(watchdog);
+          state.payState = "unavailable";
+          state.subLoadFailed = true;
+          state.note = "Subscriptions couldn\u2019t load, and nothing was charged. Use the retry button below, or ask in your case reply and the desk sets the subscription up with you by email.";
+          renderSubscriptionBody();
+        }
+        // The mount is bounded end to end, script load and SDK render
+        // alike: a mount that has not produced buttons inside the
+        // window lands in the failure state with the retry, never on
+        // a permanent "Connecting" line.
+        var watchdog = window.setTimeout(failMount, 9000);
         loadPayPalSubSdk().then(function (ok) {
-          if (state.cancelled) return;
+          if (state.cancelled || state.mountSeq !== mountSeq) { window.clearTimeout(watchdog); return; }
+          if (settled) { window.clearTimeout(watchdog); return; }
           var sdk = paypalSubSdk();
           var el = state.sdkZone;
-          if (!ok || !sdk || !el) {
-            state.payState = "unavailable";
-            state.subLoadFailed = true;
-            state.note = "Subscriptions couldn\u2019t load, and nothing was charged. Use the retry button below, or ask in your case reply and the desk sets the subscription up with you by email.";
-            renderSubscriptionBody();
-            return;
-          }
+          if (!ok || !sdk || !el) { failMount(); return; }
           if (state.instance && state.instance.close) { try { state.instance.close(); } catch (e) {} }
           el.innerHTML = "";
           try {
@@ -2744,17 +2859,24 @@
             });
             state.instance = instance;
             instance.render(el).then(function () {
-              if (state.cancelled) return;
+              window.clearTimeout(watchdog);
+              if (settled || state.cancelled || state.mountSeq !== mountSeq) return;
+              settled = true;
               state.payState = "ready";
               var sl = bodyBox.children[1];
               if (sl) sl.textContent = "Confirm the subscription in the PayPal button below. It opens right here on this page.";
             }).catch(function () {
-              if (state.cancelled) return;
+              window.clearTimeout(watchdog);
+              if (settled || state.cancelled || state.mountSeq !== mountSeq) return;
+              settled = true;
               state.payState = "error";
               state.note = "PayPal couldn\u2019t start the subscription here. Nothing was charged. Ask in your case reply and the desk sets it up with you by email.";
               renderSubscriptionBody();
             });
           } catch (e) {
+            window.clearTimeout(watchdog);
+            if (settled) return;
+            settled = true;
             state.payState = "error";
             state.note = "PayPal couldn\u2019t start the subscription here. Nothing was charged. Ask in your case reply and the desk sets it up with you by email.";
             renderSubscriptionBody();
@@ -2946,6 +3068,9 @@
       var v = verdictForCase(c);
       var winnable = v.tone === "go" || v.tone === "tight";
       var clocks = clocksFor(c.checkoutDate);
+      // Same rule as My Cases: a saved case whose checkout date
+      // fails the check renders no day counts here either.
+      var dateProblem = checkoutDateProblem(c.checkoutDate);
       // case-open banner
       var banner = h("div", { class: "card anim-scale", role: "status", style: "border-color:#CBE8D6;background:var(--state-ok-soft);padding:16px 20px" });
       var bTop = h("div", { style: "display:flex;align-items:center;gap:10px" });
@@ -2956,18 +3081,26 @@
       banner.appendChild(bTop);
       banner.appendChild(h("p", { style: "margin:8px 0 0;font-size:14px;line-height:1.65;color:var(--ink-900)", text: "Your Free Claim Review verdict is below, the judgment first, from your own inputs. The personal review reply lands within 24 hours and confirms it line by line. " + (winnable ? "Your price is in the open below, and payment happens on this page when you are ready. Nothing is charged until you approve it in the PayPal panel." : "On an honest-no verdict there is no payment step at all.") }));
       banner.appendChild(h("p", { class: "tnum", style: "margin:6px 0 0;font-size:13px;line-height:1.6;font-weight:600;color:var(--ink-700)", text: platformLabel(c.platform) + " \u00b7 " + claimTypeLabel(c.claimType) + (c.amountAtStake > 0 ? " \u00b7 $" + fmtAmount(c.amountAtStake) + " at stake" : "") + (c.checkoutDate ? " \u00b7 checkout " + c.checkoutDate : "") }));
-      if (c.platform === "airbnb" && clocks) {
+      if (c.platform === "airbnb" && clocks && !dateProblem) {
         banner.appendChild(h("p", { class: "tnum", style: "margin:2px 0 0;font-size:13px;font-weight:600;color:var(--ember-700)", text: "Day-14 wall: " + clocks.fileDate + " \u00b7 Day-30 form: " + clocks.escDate + "." }));
-      } else if (clocks && c.platform === "vrbo" && ["damage-denied", "damage-new", "escalation"].indexOf(c.claimType) >= 0) {
+      } else if (clocks && !dateProblem && c.platform === "vrbo" && ["damage-denied", "damage-new", "escalation"].indexOf(c.claimType) >= 0) {
         banner.appendChild(h("p", { class: "tnum", style: "margin:2px 0 0;font-size:13px;font-weight:600;color:var(--ember-700)", text: "One damage claim for this stay, due " + clocks.fileDate + "." }));
       } else if (c.claimType === "retaliatory-review") {
         banner.appendChild(h("p", { style: "margin:2px 0 0;font-size:13px;font-weight:600;color:var(--ember-700)", text: "A review case has no platform clock. The wall here is the evidence standard, not a date." }));
       }
       root.appendChild(banner);
+      if (dateProblem) {
+        root.appendChild(h("p", { role: "alert", style: "margin:12px 0 0;font-size:13.5px;font-weight:600;line-height:1.65;color:var(--ember-700)", text: dateProblem }));
+      }
       // verdict panel
       root.appendChild(makeVerdictPanel(v));
+      if (winnable && c.offer === "packet" && c.feeRoute === "success-fee" && c.amountAtStake > 0) {
+        var keepBox = h("div", { style: "margin-top:12px;border-radius:12px;padding:12px 16px;background:var(--surface-wash)" });
+        keepBox.appendChild(h("p", { class: "tnum", style: "margin:0;font-size:14px;font-weight:700;line-height:1.65;color:var(--ink-950)", text: successFeeKeepLine(c.amountAtStake, c.rush) }));
+        root.appendChild(keepBox);
+      }
       // packet delivery card + cleaner-originals protocol
-      if (winnable && c.offer === "packet" && clocks) {
+      if (winnable && c.offer === "packet" && clocks && !dateProblem) {
         var delivery = deliveryDateFor(c.createdAt, c.rush);
         var card = h("div", { class: "card", style: "margin-top:20px;padding:20px" });
         card.appendChild(h("p", { class: "eyebrow", style: "color:var(--ember-700)", text: "Delivery, against your wall" }));
@@ -3015,7 +3148,7 @@
         root.appendChild(paidBox);
       }
       // clock readout under the verdict
-      if (clocks) {
+      if (clocks && !dateProblem) {
         var clockBox = h("div", { class: "card", style: "margin-top:20px;padding:16px 20px" });
         clockBox.appendChild(c.platform === "airbnb" ? makeClockReadout(clocks, c.checkoutDate, false) : makePlatformClockNote(c.platform, c.claimType, c.checkoutDate, clocks));
         root.appendChild(clockBox);
@@ -3231,6 +3364,12 @@
 
     function renderCaseCard(c) {
       var clocks = clocksFor(c.checkoutDate);
+      // A case saved before the date gates existed can carry an
+      // absurd checkout date (a mistyped year reads as millennia of
+      // day counts). Saved cases render under the same rule as fresh
+      // ones: no day counts from a date that fails the check, the
+      // plain check-that-date message instead.
+      var dateProblem = checkoutDateProblem(c.checkoutDate);
       var v = verdictForCase(c);
       var paid = isPaid(c);
       var winnable = v.tone === "go" || v.tone === "tight";
@@ -3241,7 +3380,7 @@
       left.appendChild(h("p", { class: "font-display", style: "margin:0;font-size:19px;font-weight:700;color:var(--ink-950)", text: "Case #" + c.id + " \u00b7 " + claimTypeLabel(c.claimType) }));
       left.appendChild(h("p", { class: "tnum", style: "margin:2px 0 0;font-size:13px;color:var(--ink-600)", text: platformLabel(c.platform) + " \u00b7 checkout " + c.checkoutDate + (c.amountAtStake > 0 ? " \u00b7 $" + fmtAmount(c.amountAtStake) + " at stake" : "") + " \u00b7 " + (offerById(c.offer) ? offerById(c.offer).name : c.offer) + (c.rush ? " \u00b7 rush" : "") }));
       top.appendChild(left);
-      if (clocks && c.platform === "airbnb") {
+      if (clocks && !dateProblem && c.platform === "airbnb") {
         var right = h("div", { style: "text-align:right" });
         var urgency = clocks.fileLeft <= 0 ? "var(--state-bad)" : clocks.fileLeft <= 3 ? "var(--ember-700)" : "var(--ink-950)";
         right.appendChild(h("p", { style: "margin:0;font-size:11.5px;font-weight:700;letter-spacing:0.04em;text-transform:uppercase;color:var(--ink-600)", text: clocks.fileLeft <= 0 ? "Day-14 wall passed" : "Day-14 wall" }));
@@ -3261,6 +3400,8 @@
       }
       if (isReview) {
         card.appendChild(h("p", { style: "margin:12px 0 0;font-size:13.5px;font-weight:600;line-height:1.65;color:var(--ink-900)", text: "This case has no deadline clock. The verdict below is the state of it." }));
+      } else if (dateProblem) {
+        card.appendChild(h("p", { role: "alert", style: "margin:12px 0 0;font-size:13.5px;font-weight:600;line-height:1.65;color:var(--ember-700)", text: dateProblem }));
       } else if (clocks) {
         var cb = h("div", { style: "margin-top:12px" });
         cb.appendChild(c.platform === "airbnb" ? makeClockReadout(clocks, c.checkoutDate, false) : makePlatformClockNote(c.platform, c.claimType, c.checkoutDate, clocks));
@@ -3304,16 +3445,18 @@
         }
       }
       var del = h("button", { type: "button", class: "btn btn-danger pressable", style: "margin-top:16px", text: "Delete this case" });
+      var delArmed = false, delTimer = null;
       del.addEventListener("click", function () {
-        if (del.dataset.armed === "1") {
+        if (delArmed) {
+          if (delTimer) window.clearTimeout(delTimer);
           deleteCase(c.id);
           delete sessionWording[c.id];
           renderCases();
           refreshCaseCount();
         } else {
-          del.dataset.armed = "1";
+          delArmed = true;
           del.textContent = "Tap again to delete case #" + c.id + " for good";
-          window.setTimeout(function () { del.dataset.armed = ""; del.textContent = "Delete this case"; }, 4000);
+          delTimer = window.setTimeout(function () { delArmed = false; del.textContent = "Delete this case"; }, 4000);
         }
       });
       card.appendChild(del);
