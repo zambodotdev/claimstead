@@ -1694,6 +1694,15 @@
         var rec = caseFileSection(file, "record", "The record");
         rec.appendChild(h("p", { style: "margin:8px 0 0;font-size:13.5px;line-height:1.65;color:var(--ink-700)", text: "This file is the record of the review, kept for your files. Nothing was sold on this case and nothing is owed." }));
       }
+      // the pass-along, closing the file: hosts find this desk because
+      // another host said so, so both closings carry the route to the
+      // next host. The honest-no line sells nothing on this case; it
+      // speaks only about the next host's free review.
+      if (winnable && !isPaid(c) && (c.offer === "packet" || c.offer === "review-removal")) {
+        file.appendChild(h("p", { style: "margin:14px 0 0;font-size:13.5px;line-height:1.65;color:var(--ink-700)", text: "Know a host in this spot? Send them the free review: claimstead.org/start. If they buy, you earn 20% of their first payment. Details: claimstead.org/refer/" }));
+      } else if (v.tone === "no") {
+        file.appendChild(h("p", { style: "margin:14px 0 0;font-size:13.5px;line-height:1.65;color:var(--ink-700)", text: "If this file helped, pass it on: the review is free for the next host too, claimstead.org/start, and hosts who send us a paying case earn 20% of the first payment (claimstead.org/refer/)." }));
+      }
       file.appendChild(h("p", { style: "margin:18px 0 0;border-top:1px solid var(--hairline);padding-top:12px;font-size:12px;line-height:1.6;color:var(--ink-600)", text: "Claimstead prepares documents from your own evidence and the platform\u2019s own wording. Not a law firm, not an insurer, not affiliated with Airbnb, Vrbo or Booking.com. No outcome is guaranteed." }));
       var actions = h("div", { class: "no-print", style: "margin-top:14px" });
       var printBtn = h("button", { type: "button", class: "btn btn-ghost pressable", text: "Save or print this file" });
@@ -4048,6 +4057,10 @@
       // before the delivery card so the payment panel below follows it
       root.appendChild(makeCaseFile(c, v));
       fireFunnelEvent(c, "case_file_viewed", v.tone);
+      root.appendChild(h("p", { style: "margin:12px 0 0;font-size:13.5px;line-height:1.6;color:var(--ink-600)" }, [
+        document.createTextNode("Hosts find us because another host said so. "),
+        h("a", { href: "https://claimstead.org/refer/", style: "color:var(--ink-900);font-weight:600;text-decoration:underline;text-underline-offset:3px", text: "claimstead.org/refer/" })
+      ]));
       if (!c.contactEmail || (caseFileSent && caseFileSent.id === c.id)) root.appendChild(makeCaseFileEmailStrip(c));
       // packet delivery card + cleaner-originals protocol
       if (winnable && c.offer === "packet" && clocks && !dateProblem) {
