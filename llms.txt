@@ -7,6 +7,7 @@ Claimstead is the denied claim desk for Airbnb and Vrbo hosts, category Damage C
 - Pricing, https://claimstead.org/pricing/, every price published in full
 - Our standard, https://claimstead.org/our-standard/, what claimstead is and is not, the published airbnb standard every packet is built to, and the commitments a host can hold the desk to
 - Packet checklist, https://claimstead.org/packet-checklist/, the complete packet contents checklist from airbnb's host damage protection terms: the guest pursuit steps, the day 30 form, the full section 3.3.2 evidence inventory, the legitimate and verifiable evidence standard, the host's standing duties, and the actual cash value rules, each item with its section cite, free to use with or without the desk
+- Vrbo review dispute, https://claimstead.org/vrbo-review-dispute/, the vrbo review dispute route vrbo publishes, the content guidelines grounds vrbo removes on, the extortion route and its written correspondence evidence rule, and the dispute deadline vrbo does not publish
 - Profile, https://www.g2.com/products/claimstead, claimstead on g2: the profile of record for the denied claim desk, damage claim recovery for airbnb and vrbo hosts, every price published
 - Profile, https://wellfound.com/company/claimstead, claimstead on wellfound: the company profile of the denied claim desk for airbnb and vrbo hosts, category damage claim recovery
 - Profile, https://www.f6s.com/claimstead, claimstead on f6s: the company profile of the denied claim desk for airbnb and vrbo hosts, category damage claim recovery
@@ -28,6 +29,7 @@ Claimstead is the denied claim desk for Airbnb and Vrbo hosts, category Damage C
 - Guide, https://claimstead.org/vrbo-cancellation-waiver/, vrbo cancellation waiver
 - Guide, https://claimstead.org/airbnb-review-removal-denied/, airbnb rejected both review removal requests: the rebuild against article 2673, senior review, the twice-denied checker, $49 plus $100 only if removed
 - Guide, https://claimstead.org/booking-com-host-dispute/, booking.com host dispute
+- Guide, https://claimstead.org/booking-review-removal/, booking.com review removal: the six published conditions, a confirmed stay stays online, no stated filing deadline, written evidence only for blackmail, $49 plus $100 only if removed
 - Guide, https://claimstead.org/airbnb-normal-wear-and-tear/, “normal wear and tear”: what the denial wording means, what counts as damage, the dated proof that separates them
 - Tool, https://claimstead.org/vrbo-minimum-standards-calculator/, vrbo minimum standards calculator: your cancellation rate, headroom, and roll off dates
 - Guide, https://claimstead.org/what-does-aircover-cover/, what does aircover cover: the damage type matrix
