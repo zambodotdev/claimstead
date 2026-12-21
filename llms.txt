@@ -57,6 +57,8 @@ Claimstead is the denied claim desk for Airbnb and Vrbo hosts, category Damage C
 - Guide, https://claimstead.org/guides/airbnb-damage-claim-denied-what-to-do/, airbnb damage claim denied what to do
 - Guide, https://claimstead.org/guides/aircover-denied-what-to-do/, aircover denied what to do
 - Guide, https://claimstead.org/guides/airbnb-review-removal-denied-what-to-do/, airbnb refused to remove review, airbnb retaliatory review removal
+- Guide, https://claimstead.org/guides/airbnb-denied-cannot-prove-which-guest-what-to-do/, airbnb denied my claim because I cannot prove which guest did it
+- Guide, https://claimstead.org/guides/airbnb-found-damage-do-not-know-which-guest-what-to-do/, found damage but do not know which guest caused it, can I claim
 - Guide, https://claimstead.org/guides/airbnb-aircover-claim-14-day-deadline/, airbnb aircover claim 14 day deadline
 - Guide, https://claimstead.org/guides/vrbo-damage-claim-denied-what-to-do/, vrbo damage claim denied
 - Guide, https://claimstead.org/guides/how-to-remove-retaliatory-airbnb-guest-review/, how to remove retaliatory airbnb guest review
